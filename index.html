@@ -7,6 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Filecture" />
+  <link id="apple-touch-icon-link" rel="apple-touch-icon" href="https://placehold.co/192x192/090b10/f59e0b.png?text=FL" />
   <title>Filecture — Résumés de Livres, Culture & Actualités</title>
 
   <!-- Google Fonts : Typographie éditoriale & Polar -->
@@ -545,6 +546,15 @@
         <h4 class="text-sm font-bold text-papier-900 dark:text-white flex items-center gap-2">
           <span>📲</span> Exporter &amp; Installer l'application PWA
         </h4>
+        <div class="space-y-1.5">
+          <label for="github-icon-url-input" class="block text-[11px] font-bold text-slate-600 dark:text-slate-300">URL de votre icône sur GitHub (raw / jsdelivr / Pages)</label>
+          <div class="flex gap-2">
+            <input id="github-icon-url-input" type="url" placeholder="https://raw.githubusercontent.com/.../icon.png" class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-noir-900 border border-papier-200 dark:border-noir-700 text-xs focus:outline-none focus:border-ambre-500" />
+            <button type="button" onclick="saveGithubIconUrl()" class="px-3.5 py-2 rounded-xl font-bold text-xs bg-papier-200 dark:bg-noir-800 hover:border-ambre-500 border border-transparent transition">
+              Appliquer
+            </button>
+          </div>
+        </div>
         <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
           Téléchargez l'application complète en un seul fichier <code>.html</code> autonome (avec tous vos contenus déjà générés inclus !) ou installez-la sur votre écran d'accueil.
         </p>
@@ -597,6 +607,22 @@
     // =========================================================
     // 1. LES 6 RUBRIQUES DE CULTURE GÉNÉRALE
     // =========================================================
+    // Collez ici l'URL directe (Raw) de votre icône sur GitHub :
+    const GITHUB_ICON_URL = "https://raw.githubusercontent.com/VOTRE_PSEUDO/NOM_DU_REPO/main/icon-512.png";
+
+    function getAppIconUrl() {
+      const customUrl = (typeof GITHUB_ICON_URL === 'string' ? GITHUB_ICON_URL.trim() : '');
+      return customUrl || "https://placehold.co/192x192/090b10/f59e0b.png?text=FL";
+    }
+
+    function applyAppIcon() {
+      const iconUrl = getAppIconUrl();
+      const appleIcon = document.getElementById('apple-touch-icon-link');
+      if (appleIcon) {
+        appleIcon.setAttribute('href', iconUrl);
+      }
+    }
+
     const RUBRIQUES_META = [
       {
         id: 'affaire-classee',
@@ -1044,6 +1070,7 @@
     // =========================================================
     const STORAGE_KEY = 'enquete_du_jour_v2_complete';
     const API_KEY_STORAGE = 'enquete_du_jour_gemini_key';
+    const ICON_URL_STORAGE = 'filecture_github_icon_url';
 
     let appState = {
       theme: 'dark',
@@ -2601,35 +2628,76 @@ Réponds UNIQUEMENT en JSON :
     function openSettingsModal() {
       const modal = document.getElementById('settings-modal');
       const input = document.getElementById('gemini-key-input');
+      const iconInput = document.getElementById('github-icon-url-input');
       if (input) input.value = getPersonalApiKey();
-      modal.classList.remove('hidden');
+      if (iconInput) iconInput.value = getSavedIconUrl();
+      if (modal) modal.classList.remove('hidden');
       updateGlobalBadges();
     }
 
     function closeSettingsModal() {
-      document.getElementById('settings-modal').classList.add('hidden');
+      const modal = document.getElementById('settings-modal');
+      if (modal) modal.classList.add('hidden');
     }
 
     function saveApiKey() {
-      const val = (document.getElementById('gemini-key-input').value || '').trim();
-      if (!val) {
-        showToast('Veuillez coller une clé API valide.', 'error');
-        return;
+      const input = document.getElementById('gemini-key-input');
+      const val = (input?.value || '').trim();
+      try {
+        if (val) {
+          localStorage.setItem(API_KEY_STORAGE, val);
+          showToast('Clé API Gemini sauvegardée.', 'success');
+        } else {
+          localStorage.removeItem(API_KEY_STORAGE);
+          showToast('Clé API effacée (mode intégré actif).');
+        }
+      } catch (err) {
+        showToast("Impossible d'enregistrer la clé API.", 'error');
       }
-      localStorage.setItem(API_KEY_STORAGE, val);
       updateGlobalBadges();
-      showToast('Clé API Gemini sauvegardée localement !', 'success');
     }
 
     function clearApiKey() {
-      localStorage.removeItem(API_KEY_STORAGE);
-      document.getElementById('gemini-key-input').value = '';
-      updateGlobalBadges();
-      showToast('Clé API effacée de cet appareil.');
+      try {
+        localStorage.removeItem(API_KEY_STORAGE);
+        const input = document.getElementById('gemini-key-input');
+        if (input) input.value = '';
+        updateGlobalBadges();
+        showToast('Clé API effacée.');
+      } catch (err) {
+        showToast("Erreur lors de l'effacement de la clé.", 'error');
+      }
+    }
+
+    function getSavedIconUrl() {
+      try {
+        return (localStorage.getItem(ICON_URL_STORAGE) || '').trim();
+      } catch {
+        return '';
+      }
+    }
+
+    function saveGithubIconUrl() {
+      const input = document.getElementById('github-icon-url-input');
+      const rawUrl = (input?.value || '').trim();
+      if (!rawUrl) {
+        localStorage.removeItem(ICON_URL_STORAGE);
+        setupDynamicPWA();
+        showToast('Icône par défaut rétablie.');
+        return;
+      }
+      if (!/^https?:\/\//i.test(rawUrl)) {
+        showToast('Entrez une URL complète commençant par https://', 'error');
+        return;
+      }
+      localStorage.setItem(ICON_URL_STORAGE, rawUrl);
+      setupDynamicPWA();
+      showToast('Icône GitHub appliquée au manifeste PWA !', 'success');
     }
 
     function setupDynamicPWA() {
       try {
+        const iconUrl = getAppIconUrl();
         const manifestObj = {
           name: "Filecture — Résumés de Livres, Culture & Actualités",
           short_name: "Filecture",
@@ -2640,12 +2708,12 @@ Réponds UNIQUEMENT en JSON :
           theme_color: "#090b10",
           icons: [
             {
-              src: "https://placehold.co/192x192/090b10/f59e0b.png?text=FL",
+              src: iconUrl,
               sizes: "192x192",
               type: "image/png"
             },
             {
-              src: "https://placehold.co/512x512/090b10/f59e0b.png?text=Filecture",
+              src: iconUrl,
               sizes: "512x512",
               type: "image/png"
             }
@@ -2653,10 +2721,13 @@ Réponds UNIQUEMENT en JSON :
         };
         const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
         const manifestUrl = URL.createObjectURL(blob);
-        const link = document.createElement('link');
-        link.rel = 'manifest';
+        let link = document.querySelector('link[rel="manifest"]');
+        if (!link) {
+          link = document.createElement('link');
+          link.rel = 'manifest';
+          document.head.appendChild(link);
+        }
         link.href = manifestUrl;
-        document.head.appendChild(link);
       } catch (e) {
         console.warn('Manifest dynamique ignoré:', e);
       }
@@ -2710,6 +2781,7 @@ Réponds UNIQUEMENT en JSON :
     window.addEventListener('DOMContentLoaded', () => {
       loadState();
       applyTheme();
+      applyAppIcon();
       setupDynamicPWA();
       switchSpace(appState.activeSpace || 'aujourd-hui');
       applyFontSize();
