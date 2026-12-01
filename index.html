@@ -7,6 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Filecture" />
+  <link rel="manifest" href="./manifest.json" />
   <link id="apple-touch-icon-link" rel="apple-touch-icon" href="https://placehold.co/192x192/090b10/f59e0b.png?text=FL" />
   <title>Filecture — Résumés de Livres, Culture & Actualités</title>
 
@@ -608,7 +609,7 @@
     // 1. LES 6 RUBRIQUES DE CULTURE GÉNÉRALE
     // =========================================================
     // Exemple : "https://raw.githubusercontent.com/VOTRE_PSEUDO/NOM_DU_REPO/main/Icon-512.png"
-    const GITHUB_ICON_URL = "https://raw.githubusercontent.com/dwirgow/Filecture/main/Icon-512.png";
+    const GITHUB_ICON_URL = "";
 
     function getAppIconUrl() {
       const customUrl = (typeof GITHUB_ICON_URL === 'string' ? GITHUB_ICON_URL.trim() : '');
@@ -2697,42 +2698,23 @@ Réponds UNIQUEMENT en JSON :
 
     function setupDynamicPWA() {
       try {
-        const iconUrl = getAppIconUrl();
-        const manifestObj = {
-          name: "Filecture — Résumés de Livres, Culture & Actualités",
-          short_name: "Filecture",
-          description: "Résumés de non-fiction, culture générale et actualités décryptés comme un polar.",
-          start_url: "./",
-          scope: "./",
-          id: "./",
-          display: "standalone",
-          background_color: "#090b10",
-          theme_color: "#090b10",
-          icons: [
-            {
-              src: iconUrl,
-              sizes: "192x192",
-              type: "image/png",
-              purpose: "any"
-            },
-            {
-              src: iconUrl,
-              sizes: "512x512",
-              type: "image/png",
-              purpose: "any"
-            }
-          ]
-        };
-        const manifestDataUri = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
+        // On s'appuie sur le fichier ./manifest.json hébergé sur GitHub
         let link = document.querySelector('link[rel="manifest"]');
         if (!link) {
           link = document.createElement('link');
           link.rel = 'manifest';
           document.head.appendChild(link);
         }
-        link.href = manifestDataUri;
+        link.href = './manifest.json';
+
+        // Enregistrement du Service Worker ./sw.js s'il est présent sur le même domaine HTTPS
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+          navigator.serviceWorker.register('./sw.js').catch(err => {
+            console.warn('Enregistrement sw.js ignoré:', err);
+          });
+        }
       } catch (e) {
-        console.warn('Manifest dynamique ignoré:', e);
+        console.warn('Configuration PWA ignorée:', e);
       }
 
       window.addEventListener('beforeinstallprompt', e => {
