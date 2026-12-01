@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#090b10" id="meta-theme-color" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="L'Enquête du Jour" />
-  <title>L'Enquête du Jour — Non-Fiction & Culture façon Polar</title>
+  <meta name="apple-mobile-web-app-title" content="Filecture" />
+  <title>Filecture — Résumés de Livres, Culture & Actualités</title>
 
   <!-- Google Fonts : Typographie éditoriale & Polar -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -147,44 +147,30 @@
     <div id="reading-progress-bar" class="h-full bg-gradient-to-r from-scelle-600 via-ambre-500 to-amber-300 w-0 transition-all duration-150"></div>
   </div>
 
-  <!-- En-tête principal -->
+  <!-- En-tête minimaliste (uniquement logo + réglages essentiels) -->
   <header class="sticky top-1.5 z-40 backdrop-blur-md bg-papier-50/95 dark:bg-noir-950/95 border-b border-papier-200 dark:border-noir-800">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <!-- Identité -->
-      <div class="flex items-center gap-3 cursor-pointer" onclick="switchSpace('livre')">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-ambre-500 via-amber-600 to-scelle-600 flex items-center justify-center shadow-lg shadow-ambre-500/20 text-noir-950 shrink-0">
-          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+    <div class="max-w-4xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchSpace('aujourd-hui')">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-ambre-500 via-amber-600 to-scelle-600 flex items-center justify-center shadow-md shadow-ambre-500/20 shrink-0">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
         </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="font-display font-bold text-lg sm:text-xl tracking-tight text-papier-900 dark:text-white">L'Enquête du Jour</h1>
-            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] seal-stamp font-bold bg-scelle-600/15 text-scelle-600 dark:text-rose-400 border border-scelle-600/30">
-              Cabinet Littéraire
-            </span>
-          </div>
-          <p class="text-xs text-slate-600 dark:text-slate-400 hidden sm:block">Best-sellers & Culture générale racontés comme un polar</p>
-        </div>
+        <h1 class="font-display font-bold text-lg sm:text-xl tracking-tight text-papier-900 dark:text-white">Filecture</h1>
       </div>
 
-      <!-- Actions globales : Série, A-/A+, Thème, IA & PWA -->
       <div class="flex items-center gap-1.5 sm:gap-2">
-        <!-- Série quotidienne -->
-        <div id="streak-badge" title="Jours d'enquête consécutifs" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-papier-100 dark:bg-noir-800 border border-papier-200 dark:border-noir-700 text-xs font-semibold">
-          <span class="text-amber-500">🔥</span>
+        <div id="streak-badge" title="Jours d'enquête consécutifs" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-papier-100 dark:bg-noir-800 border border-papier-200 dark:border-noir-700 text-xs font-bold">
+          <span>🔥</span>
           <span id="streak-count">1</span>
-          <span class="hidden lg:inline text-slate-500 dark:text-slate-400">j. d'enquête</span>
         </div>
 
-        <!-- Contrôles typographiques globaux A- / A+ -->
         <div class="flex items-center rounded-xl bg-papier-100 dark:bg-noir-800 border border-papier-200 dark:border-noir-700 p-0.5">
-          <button onclick="changeFontSize(-1)" title="Réduire la taille de police" class="px-2 py-1 rounded-lg text-xs font-bold hover:bg-papier-200 dark:hover:bg-noir-700 transition">A-</button>
-          <button onclick="changeFontSize(1)" title="Agrandir la taille de police" class="px-2 py-1 rounded-lg text-xs font-bold hover:bg-papier-200 dark:hover:bg-noir-700 transition">A+</button>
+          <button onclick="changeFontSize(-1)" title="Réduire la police" class="px-2 py-1 rounded-lg text-xs font-bold hover:bg-papier-200 dark:hover:bg-noir-700 transition">A-</button>
+          <button onclick="changeFontSize(1)" title="Agrandir la police" class="px-2 py-1 rounded-lg text-xs font-bold hover:bg-papier-200 dark:hover:bg-noir-700 transition">A+</button>
         </div>
 
-        <!-- Bascule Polar Sombre / Papier Crème -->
-        <button onclick="toggleTheme()" id="theme-btn" title="Basculer entre Polar Sombre et Papier Crème" class="p-2 rounded-xl bg-papier-100 dark:bg-noir-800 hover:bg-papier-200 dark:hover:bg-noir-700 border border-papier-200 dark:border-noir-700 transition">
+        <button onclick="toggleTheme()" id="theme-btn" title="Polar Sombre / Papier Crème" class="p-2 rounded-xl bg-papier-100 dark:bg-noir-800 hover:bg-papier-200 dark:hover:bg-noir-700 border border-papier-200 dark:border-noir-700 transition">
           <svg class="w-4 h-4 text-ambre-400 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <circle cx="12" cy="12" r="5"></circle>
             <path stroke-linecap="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
@@ -194,38 +180,16 @@
           </svg>
         </button>
 
-        <!-- Bouton IA & PWA -->
-        <button onclick="openSettingsModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-papier-100 dark:bg-noir-800 hover:bg-papier-200 dark:hover:bg-noir-700 border border-papier-200 dark:border-noir-700 transition">
+        <button onclick="openSettingsModal()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-papier-100 dark:bg-noir-800 hover:bg-papier-200 dark:hover:bg-noir-700 border border-papier-200 dark:border-noir-700 transition">
           <span id="api-status-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
-          <span>IA & PWA</span>
+          <span>IA &amp; PWA</span>
         </button>
       </div>
     </div>
-
-    <!-- Navigation claire en 3 Grands Espaces -->
-    <nav class="max-w-5xl mx-auto px-4 flex items-center gap-1 sm:gap-3 overflow-x-auto border-t border-papier-200/70 dark:border-noir-800/80">
-      <button onclick="switchSpace('livre')" id="nav-space-livre" class="py-3 px-3 sm:px-4 text-xs sm:text-sm font-bold border-b-2 border-ambre-500 text-amber-800 dark:text-ambre-400 whitespace-nowrap flex items-center gap-2 transition">
-        <span>📖</span>
-        <span>1. Le Livre du Jour</span>
-        <span class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] bg-ambre-500/20 text-amber-800 dark:text-ambre-300">10-15 min</span>
-      </button>
-
-      <button onclick="switchSpace('pieces')" id="nav-space-pieces" class="py-3 px-3 sm:px-4 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-papier-900 dark:hover:text-white whitespace-nowrap flex items-center gap-2 transition">
-        <span>🕵️</span>
-        <span>2. Les 6 Pièces à Conviction</span>
-        <span class="px-2 py-0.5 rounded-full text-[10px] bg-scelle-600/20 text-scelle-600 dark:text-rose-400 font-semibold">3-5 min</span>
-      </button>
-
-      <button onclick="switchSpace('archives')" id="nav-space-archives" class="py-3 px-3 sm:px-4 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-papier-900 dark:hover:text-white whitespace-nowrap flex items-center gap-2 transition">
-        <span>🗂️</span>
-        <span>3. Archives & Carnet d'Enquête</span>
-        <span id="nav-archives-badge" class="px-2 py-0.5 rounded-full text-[10px] bg-slate-500/20 text-slate-700 dark:text-slate-300 font-semibold">0</span>
-      </button>
-    </nav>
   </header>
 
   <!-- Zone de notifications élégantes (Zéro alert()) -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2.5rem)] pointer-events-none"></div>
+  <div id="toast-container" class="fixed bottom-20 right-5 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2.5rem)] pointer-events-none"></div>
 
   <!-- Écran de génération IA immersif -->
   <div id="loading-overlay" class="hidden fixed inset-0 z-50 bg-noir-950/90 backdrop-blur-md flex items-center justify-center p-4">
@@ -247,238 +211,201 @@
   </div>
 
   <!-- CONTENU PRINCIPAL -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-9">
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 pt-5 pb-28 space-y-8">
 
     <!-- ===================================================================== -->
-    <!-- ESPACE 1 : LE LIVRE DU JOUR (10-15 MIN + QUIZ 8 QCM & 2 OUVERTES)     -->
+    <!-- ESPACE 0 : AUJOURD'HUI — SÉLECTION QUOTIDIENNE ÉPURÉE                 -->
     <!-- ===================================================================== -->
-    <section id="space-livre" class="space-y-8">
+    <section id="space-aujourd-hui" class="space-y-5">
+      <div class="flex items-center justify-between gap-3 pb-3 border-b border-papier-200 dark:border-noir-800">
+        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-papier-900 dark:text-white">Aujourd'hui</h2>
+        <button type="button" onclick="rerollTodayUnreadCapsule()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-700 hover:border-ambre-500 transition">
+          ↻ Autre rubrique
+        </button>
+      </div>
 
-      <!-- Barre de commande IA : Générer un nouveau Livre du Jour -->
-      <div class="rounded-3xl bg-gradient-to-br from-noir-900 via-noir-900 to-stone-900 text-white border border-ambre-500/30 p-5 sm:p-6 shadow-xl">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-4">
-          <div>
-            <div class="flex items-center gap-2 mb-1">
-              <span class="px-2.5 py-0.5 rounded-md text-[10px] seal-stamp font-bold bg-scelle-600 text-white">1 Livre / Jour</span>
-              <span class="text-xs text-ambre-400 font-semibold">Best-sellers accessibles pour débuter</span>
-            </div>
-            <h2 class="font-display text-xl sm:text-2xl font-bold">Générer une nouvelle enquête Livre (10-15 min)</h2>
-          </div>
+      <div id="today-cards-list" class="space-y-4"></div>
+    </section>
 
-          <!-- Sélecteur rapide des livres déjà générés -->
-          <div class="flex items-center gap-2">
-            <label for="saved-books-select" class="text-xs text-slate-300 whitespace-nowrap">Vos livres prêts :</label>
-            <select id="saved-books-select" onchange="selectSavedBook(this.value)" class="px-3 py-2 rounded-xl bg-noir-800 border border-noir-600 text-xs sm:text-sm text-white focus:outline-none focus:border-ambre-500 max-w-[230px] sm:max-w-xs"></select>
-          </div>
+    <!-- ===================================================================== -->
+    <!-- ESPACE 1 : LIVRE — RÉSUMÉ NARRATIF (10-15 MIN) & QUIZ (8 QCM + 2)     -->
+    <!-- ===================================================================== -->
+    <section id="space-livre" class="hidden space-y-6">
+      <!-- Barre supérieure sobre : titre, choix d'archive et bouton nouveau livre -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-papier-200 dark:border-noir-800">
+        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-papier-900 dark:text-white">Livre du Jour</h2>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="book-selector-select" onchange="selectBook(this.value)" class="px-3 py-2 rounded-xl text-xs font-semibold bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-700 focus:outline-none focus:border-ambre-500"></select>
+          <button type="button" onclick="toggleBookGenPanel()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-700 hover:border-ambre-500 transition">
+            + Nouveau livre
+          </button>
         </div>
+      </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
-          <div class="md:col-span-4">
-            <label class="block text-[11px] text-slate-400 mb-1">Thématique souhaitée</label>
-            <select id="book-theme-select" class="w-full px-3.5 py-2.5 rounded-xl bg-noir-950 border border-noir-700 text-xs sm:text-sm text-white focus:outline-none focus:border-ambre-500">
-              <option value="Surprise (Incontournable captivant)">🎲 Surprise (Best-seller captivant)</option>
-              <option value="Psychologie & Comportement humain">🧠 Psychologie & Comportement</option>
-              <option value="Habitudes & Organisation sans effort">⚡ Habitudes & Quotidien</option>
-              <option value="Négociation, Influence & Communication">🗣️ Négociation & Influence</option>
-              <option value="Sciences & Secrets du cerveau">🔬 Sciences & Secrets du cerveau</option>
-              <option value="Histoire mondiale & Grandes enquêtes">🏛️ Histoire & Grandes enquêtes</option>
-              <option value="Finance personnelle & Psychologie de l'argent">💰 Finance accessible & Argent</option>
+      <!-- Tiroir discret de génération IA (masqué par défaut pour garder l'écran épuré) -->
+      <div id="book-gen-panel" class="hidden p-5 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-ambre-500/40 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1 text-slate-600 dark:text-slate-300">Thématique</label>
+            <select id="book-theme-select" class="w-full px-3.5 py-2.5 rounded-xl bg-papier-50 dark:bg-noir-950 border border-papier-200 dark:border-noir-700 text-xs sm:text-sm">
+              <option value="Psychologie & Habitudes">Psychologie &amp; Habitudes</option>
+              <option value="Négociation & Communication">Négociation &amp; Communication</option>
+              <option value="Productivité & Organisation">Productivité &amp; Organisation</option>
+              <option value="Sciences & Histoire vulgarisées">Sciences &amp; Histoire vulgarisées</option>
+              <option value="Finance personnelle & Business accessible">Finance &amp; Business accessible</option>
+              <option value="Santé, Sommeil & Bien-être">Santé, Sommeil &amp; Bien-être</option>
+              <option value="Surprise incontournable tous thèmes">Surprise (Incontournable)</option>
             </select>
           </div>
-          <div class="md:col-span-5">
-            <label class="block text-[11px] text-slate-400 mb-1">Ou titre précis d'un best-seller (optionnel)</label>
-            <input id="custom-book-input" type="text" placeholder="Ex : Atomic Habits, Influence et Manipulation, Sapiens..." class="w-full px-3.5 py-2.5 rounded-xl bg-noir-950 border border-noir-700 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-ambre-500" />
+          <div>
+            <label class="block text-xs font-bold mb-1 text-slate-600 dark:text-slate-300">Ou titre précis (optionnel)</label>
+            <input id="custom-book-input" type="text" placeholder="Ex : Un rien peut tout changer, Sapiens..." class="w-full px-3.5 py-2.5 rounded-xl bg-papier-50 dark:bg-noir-950 border border-papier-200 dark:border-noir-700 text-xs sm:text-sm focus:outline-none focus:border-ambre-500" />
           </div>
-          <div class="md:col-span-3 flex items-end">
-            <button onclick="handleGenerateBookClick()" class="w-full py-2.5 px-4 rounded-xl font-bold text-xs sm:text-sm bg-gradient-to-r from-ambre-500 to-amber-600 hover:from-ambre-400 hover:to-amber-500 text-noir-950 shadow-lg shadow-ambre-500/20 transition">
-              🕵️ Lancer l'Enquête
-            </button>
-          </div>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="toggleBookGenPanel()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-papier-200 dark:bg-noir-800">Annuler</button>
+          <button type="button" onclick="handleGenerateBookClick()" class="px-4 py-2 rounded-xl text-xs font-bold bg-ambre-500 hover:bg-ambre-400 text-noir-950 transition">
+            Générer le résumé (10-15 min) + Quiz
+          </button>
         </div>
       </div>
 
-      <!-- Sous-navigation Livre : Lecture vs Quiz 8+2 -->
-      <div class="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800">
-        <div class="flex items-center gap-2">
-          <button onclick="toggleBookSubView('read')" id="subbtn-book-read" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-ambre-500 text-noir-950 transition">
-            📄 Lecture du Dossier
-          </button>
-          <button onclick="toggleBookSubView('quiz')" id="subbtn-book-quiz" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-papier-200/70 dark:bg-noir-800 text-slate-700 dark:text-slate-300 hover:opacity-90 transition">
-            🎯 Interrogatoire (8 QCM + 2 Ouvertes)
-          </button>
-        </div>
-        <div class="flex items-center gap-2.5 text-xs text-slate-600 dark:text-slate-400">
-          <span id="book-category-pill" class="px-2.5 py-1 rounded-lg bg-papier-200 dark:bg-noir-800 font-medium">Psychologie & Négociation</span>
-          <span id="book-read-time">⏱️ ~12 min</span>
-          <span id="book-word-count" class="hidden sm:inline">• 2 460 mots</span>
-        </div>
+      <!-- Bascule Lecture / Quiz -->
+      <div class="inline-flex p-1 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800">
+        <button type="button" id="btn-book-sub-read" onclick="switchBookSubView('read')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-ambre-500 text-noir-950 transition">
+          Lecture (10-15 min)
+        </button>
+        <button type="button" id="btn-book-sub-quiz" onclick="switchBookSubView('quiz')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 transition">
+          Quiz (8 QCM + 2 ouvertes)
+        </button>
       </div>
 
-      <!-- SOUS-VUE 1A : ARTICLE DU LIVRE -->
-      <article id="book-read-panel" class="rounded-3xl bg-papier-100/80 dark:bg-noir-900/95 border border-papier-200 dark:border-noir-800 p-6 sm:p-10 shadow-xl">
-        <header class="border-b border-papier-200 dark:border-noir-800 pb-7 mb-8">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <div class="flex items-center gap-2">
-              <span id="book-seal-number" class="px-2.5 py-0.5 rounded-md text-[11px] seal-stamp font-bold bg-scelle-600/15 text-scelle-600 dark:text-rose-400 border border-scelle-600/30">
-                Dossier Livre #1
-              </span>
-              <span id="book-completed-tag" class="hidden px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30">
-                ✓ Affaire Classée
-              </span>
-            </div>
-            <button onclick="toggleFavorite('book', appState.currentBookId)" id="fav-book-btn" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-papier-200 dark:border-noir-700 bg-papier-50 dark:bg-noir-800 hover:border-ambre-500 transition flex items-center gap-1.5">
-              <span>☆</span> Épingler aux favoris
-            </button>
+      <!-- Sous-vue 1 : Lecture complète du livre -->
+      <article id="book-read-view" class="rounded-3xl bg-papier-100/85 dark:bg-noir-900/95 border border-papier-200 dark:border-noir-800 p-6 sm:p-9 shadow-xl space-y-7">
+        <div class="flex flex-wrap items-center justify-between gap-2.5 pb-4 border-b border-papier-200 dark:border-noir-800">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span id="book-category" class="px-3 py-1 rounded-lg text-xs font-bold bg-ambre-500 text-noir-950"></span>
+            <span id="book-read-time" class="text-xs text-slate-600 dark:text-slate-400"></span>
+            <span id="book-completed-pill" class="hidden px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-700 dark:text-emerald-400"></span>
           </div>
+          <button type="button" onclick="toggleFavorite('book', appState.currentBookId)" id="fav-book-btn" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-papier-200 dark:border-noir-700 bg-papier-50 dark:bg-noir-800 hover:border-ambre-500 transition flex items-center gap-1.5">
+            <span>☆</span> Épingler aux favoris
+          </button>
+        </div>
 
-          <h2 id="book-title" class="font-display text-3xl sm:text-4xl md:text-5xl font-extrabold text-papier-900 dark:text-white leading-tight mb-3"></h2>
-          <p id="book-author" class="text-sm sm:text-base text-slate-600 dark:text-slate-400 font-medium mb-5"></p>
-
-          <div id="book-hook" class="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-ambre-500/10 via-transparent to-scelle-600/5 border border-ambre-500/30 text-sm sm:text-base italic font-serif text-papier-800 dark:text-amber-100/90"></div>
+        <header class="space-y-2.5">
+          <h3 id="book-title" class="font-display text-2xl sm:text-4xl font-extrabold text-papier-900 dark:text-white leading-tight"></h3>
+          <p id="book-author" class="text-sm sm:text-base font-medium text-amber-800 dark:text-ambre-400"></p>
+          <p id="book-hook" class="pt-2 text-sm sm:text-base italic font-serif text-slate-600 dark:text-slate-300"></p>
         </header>
 
-        <!-- Récit complet en chapitres -->
         <div id="book-content" class="adjustable-prose dossier-prose font-serif text-lg text-papier-800 dark:text-slate-200"></div>
 
-        <!-- Encadré 1 : Idées principales -->
-        <div class="mt-12 pt-8 border-t border-papier-200 dark:border-noir-800">
-          <div class="flex items-center gap-2.5 mb-4">
-            <span class="text-xl">🧭</span>
-            <h3 class="font-display text-2xl font-bold text-papier-900 dark:text-white">Les Idées Principales du Dossier</h3>
+        <!-- Synthèses structurées : Idées principales, Règles d'or & Actions -->
+        <div class="space-y-5 pt-4 border-t border-papier-200 dark:border-noir-800">
+          <div class="p-5 rounded-2xl bg-papier-50 dark:bg-noir-950 border border-ambre-500/35 space-y-2.5">
+            <h4 class="text-xs seal-stamp font-bold text-amber-800 dark:text-ambre-400">Idées Principales</h4>
+            <ul id="book-main-ideas" class="space-y-2 text-xs sm:text-sm text-papier-800 dark:text-slate-200"></ul>
           </div>
-          <div id="book-main-ideas" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+
+          <div class="p-5 rounded-2xl bg-papier-50 dark:bg-noir-950 border border-papier-200 dark:border-noir-800 space-y-2.5">
+            <h4 class="text-xs seal-stamp font-bold text-rose-700 dark:text-rose-400">Les Clés à Retenir</h4>
+            <ul id="book-golden-rules" class="space-y-2 text-xs sm:text-sm text-papier-800 dark:text-slate-200"></ul>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-papier-50 dark:bg-noir-950 border border-papier-200 dark:border-noir-800 space-y-2.5">
+            <h4 class="text-xs seal-stamp font-bold text-emerald-700 dark:text-emerald-400">Passer à l'Action</h4>
+            <ul id="book-action-steps" class="space-y-2 text-xs sm:text-sm text-papier-800 dark:text-slate-200"></ul>
+          </div>
         </div>
 
-        <!-- Encadré 2 : Les 5 Règles d'Or à retenir -->
-        <div class="mt-10 p-6 sm:p-7 rounded-2xl bg-papier-50 dark:bg-noir-950 border border-ambre-500/35">
-          <div class="flex items-center gap-2.5 mb-4">
-            <span class="text-xl">📌</span>
-            <h3 class="font-display text-xl sm:text-2xl font-bold text-amber-800 dark:text-ambre-400">Les 5 Règles d'Or à retenir absolument</h3>
-          </div>
-          <div id="book-golden-rules" class="space-y-3"></div>
-        </div>
-
-        <!-- Encadré 3 : Application immédiate dès demain -->
-        <div class="mt-8 p-6 sm:p-7 rounded-2xl bg-gradient-to-br from-scelle-600/10 to-transparent border border-scelle-600/30">
-          <div class="flex items-center gap-2.5 mb-3">
-            <span class="text-xl">⚡</span>
-            <h3 class="font-display text-xl font-bold text-papier-900 dark:text-white">Application immédiate dès demain matin</h3>
-          </div>
-          <ul id="book-actions" class="space-y-2.5 text-sm sm:text-base"></ul>
-        </div>
-
-        <!-- Passer au Quiz -->
-        <div class="mt-10 pt-6 border-t border-papier-200 dark:border-noir-800 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div>
-            <h4 class="font-display font-bold text-lg text-papier-900 dark:text-white">Lecture terminée ? Place à l'interrogatoire !</h4>
-            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400">8 QCM accessibles + 2 questions ouvertes courtes pour vérifier votre compréhension.</p>
-          </div>
-          <button onclick="toggleBookSubView('quiz'); window.scrollTo({top:0, behavior:'smooth'});" class="w-full sm:w-auto px-6 py-3.5 rounded-xl font-bold text-sm bg-gradient-to-r from-ambre-500 to-amber-600 hover:from-ambre-400 hover:to-amber-500 text-noir-950 shadow-lg shadow-ambre-500/25 transition whitespace-nowrap">
-            Passer au Quiz (8 QCM + 2 Ouvertes) →
+        <div class="pt-4 flex justify-end">
+          <button type="button" onclick="switchBookSubView('quiz')" class="px-6 py-3 rounded-2xl font-bold text-sm bg-ambre-500 hover:bg-ambre-400 text-noir-950 shadow-lg transition">
+            Passer au Quiz de compréhension (8 QCM + 2 questions) →
           </button>
         </div>
       </article>
 
-      <!-- SOUS-VUE 1B : QUIZ DU LIVRE (8 QCM + 2 OUVERTES) -->
-      <div id="book-quiz-panel" class="hidden rounded-3xl bg-papier-100/80 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 p-6 sm:p-8 shadow-xl space-y-6">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-papier-200 dark:border-noir-800 pb-5">
+      <!-- Sous-vue 2 : Quiz de fin de lecture (8 QCM + 2 Questions ouvertes) -->
+      <div id="book-quiz-view" class="hidden rounded-3xl bg-papier-100/85 dark:bg-noir-900/95 border border-papier-200 dark:border-noir-800 p-6 sm:p-9 shadow-xl space-y-7">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-papier-200 dark:border-noir-800">
           <div>
-            <span class="text-xs seal-stamp font-bold text-scelle-600 dark:text-rose-400">Salle d'Interrogatoire Bienveillant</span>
-            <h3 id="quiz-book-heading" class="font-display text-2xl sm:text-3xl font-bold text-papier-900 dark:text-white mt-1"></h3>
+            <h3 class="font-display text-2xl font-extrabold text-papier-900 dark:text-white">Quiz de compréhension</h3>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400">8 QCM et 2 questions ouvertes accessibles pour valider votre lecture.</p>
           </div>
-          <button onclick="toggleBookSubView('read')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-papier-200 dark:bg-noir-800 hover:opacity-90 transition">
-            ← Revenir au texte du résumé
+          <button type="button" onclick="resetBookQuiz()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-papier-200 dark:bg-noir-800 hover:border-ambre-500 border border-transparent transition">
+            Réinitialiser
           </button>
         </div>
 
-        <p class="text-sm text-slate-600 dark:text-slate-400">
-          Aucun piège tordu : répondez aux <strong>8 QCM</strong> puis rédigez 2 ou 3 phrases simples pour les <strong>2 questions ouvertes</strong>. Un corrigé-type complet ainsi qu'une analyse IA (si disponible) s'afficheront aussitôt.
-        </p>
+        <div id="book-quiz-result-banner" class="hidden p-5 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-sm"></div>
 
-        <div id="book-mcq-list" class="space-y-5"></div>
+        <div id="book-mcqs-container" class="space-y-5"></div>
 
-        <div class="pt-6 border-t border-papier-200 dark:border-noir-800 space-y-5">
-          <div>
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-ambre-500/20 text-amber-800 dark:text-ambre-400">Questions 9 & 10</span>
-            <h4 class="font-display text-xl font-bold text-papier-900 dark:text-white mt-1">Questions ouvertes de réflexion (avec vos propres mots)</h4>
-          </div>
-          <div id="book-open-list" class="space-y-5"></div>
+        <div class="pt-4 border-t border-papier-200 dark:border-noir-800 space-y-5">
+          <h4 class="font-display text-xl font-bold text-papier-900 dark:text-white">Questions ouvertes (2)</h4>
+          <div id="book-open-container" class="space-y-5"></div>
         </div>
 
-        <div class="pt-6 border-t border-papier-200 dark:border-noir-800 flex flex-wrap items-center justify-between gap-4">
-          <button onclick="resetBookQuiz()" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-papier-200 dark:bg-noir-800 hover:opacity-90 transition">
-            Réinitialiser le Quiz
+        <div class="pt-4 flex flex-wrap items-center justify-between gap-3">
+          <button type="button" onclick="switchBookSubView('read')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-papier-200 dark:bg-noir-800">
+            ← Revenir au résumé
           </button>
-          <button id="submit-book-quiz-btn" onclick="submitBookQuiz()" class="px-6 py-3.5 rounded-xl font-bold text-sm bg-gradient-to-r from-ambre-500 to-amber-600 hover:from-ambre-400 hover:to-amber-500 text-noir-950 shadow-lg transition">
-            Valider mes réponses & Découvrir le corrigé
+          <button type="button" id="submit-book-quiz-btn" onclick="submitBookQuiz()" class="px-6 py-3 rounded-2xl font-bold text-sm bg-ambre-500 hover:bg-ambre-400 text-noir-950 shadow-lg transition">
+            Valider mes réponses
           </button>
         </div>
-
-        <div id="book-quiz-verdict" class="hidden p-6 rounded-2xl bg-gradient-to-br from-ambre-500/15 to-transparent border border-ambre-500/40"></div>
       </div>
     </section>
 
     <!-- ===================================================================== -->
-    <!-- ESPACE 2 : LES 6 PIÈCES À CONVICTION (DOSSIERS FACTUELS 3-5 MIN)      -->
+    <!-- ESPACE 2 : CULTURE — LISTE ÉPURÉE PUIS LECTURE AU CLIC                -->
     <!-- ===================================================================== -->
-    <section id="space-pieces" class="hidden space-y-8">
+    <section id="space-pieces" class="hidden space-y-6">
 
-      <!-- Bandeau d'introduction + Tirage aléatoire IA -->
-      <div class="rounded-3xl bg-gradient-to-br from-noir-900 via-noir-900 to-red-950/40 text-white border border-ambre-500/30 p-6 sm:p-7 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-5">
-        <div class="space-y-1.5 max-w-2xl">
-          <span class="inline-block px-2.5 py-0.5 rounded-md text-[10px] seal-stamp font-bold bg-scelle-600 text-white">
-            Dossiers Factuels • Culture Générale
-          </span>
-          <h2 class="font-display text-2xl sm:text-3xl font-bold">Les 6 Pièces à Conviction (3 à 5 min)</h2>
-          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-            Six rubriques documentées, racontées comme des enquêtes pour explorer les faits marquants de l'Histoire, de la psychologie, de l'art, de la langue, de la philosophie et de la géopolitique.
-          </p>
+      <!-- Vue 1 : Titre + Filtres courts + Liste des résumés uniquement -->
+      <div id="pieces-list-view" class="space-y-5">
+        <div class="flex items-center justify-between gap-3 pb-3 border-b border-papier-200 dark:border-noir-800">
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-papier-900 dark:text-white">Culture</h2>
+          <button type="button" id="btn-gen-piece" onclick="handleGeneratePiece()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-700 hover:border-ambre-500 transition">
+            + Nouvel épisode
+          </button>
         </div>
-        <button onclick="generateRandomCapsule()" class="shrink-0 px-5 py-3.5 rounded-2xl font-bold text-xs sm:text-sm bg-ambre-500 hover:bg-ambre-400 text-noir-950 shadow-lg shadow-ambre-500/25 transition flex items-center justify-center gap-2">
-          <span>🎲</span> Tirer une nouvelle Pièce au hasard (IA)
-        </button>
+
+        <!-- Filtres sobres en une ligne fluide (sans icônes ni compteurs encombrants) -->
+        <div id="rubriques-pills" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+
+        <!-- Liste calme des dossiers en résumés -->
+        <div id="pieces-cards-list" class="space-y-3.5"></div>
       </div>
 
-      <!-- Grille de sélection des 6 Rubriques -->
-      <div id="rubriques-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
-
-      <!-- Lecteur de la Capsule Active (100 % Récit & Faits) -->
-      <article id="capsule-reader-card" class="rounded-3xl bg-papier-100/85 dark:bg-noir-900/95 border border-papier-200 dark:border-noir-800 p-6 sm:p-9 shadow-xl space-y-7">
-        <!-- Barre supérieure de la rubrique sélectionnée -->
+      <!-- Vue 2 : Dossier complet en grand (affiché uniquement au clic) -->
+      <article id="piece-reader-card" class="hidden rounded-3xl bg-papier-100/85 dark:bg-noir-900/95 border border-papier-200 dark:border-noir-800 p-6 sm:p-9 shadow-xl space-y-7">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-papier-200 dark:border-noir-800">
-          <div class="flex items-center gap-2.5 flex-wrap">
+          <button type="button" onclick="closeCapsuleDetail()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-papier-200 dark:bg-noir-800 hover:border-ambre-500 border border-transparent text-papier-900 dark:text-white transition">
+            ← Retour à Culture
+          </button>
+
+          <div class="flex flex-wrap items-center gap-2.5">
             <span id="cap-rubrique-badge" class="px-3 py-1 rounded-lg text-xs font-bold bg-ambre-500 text-noir-950"></span>
-            <span id="cap-read-time" class="text-xs text-slate-600 dark:text-slate-400">⏱️ 4 min de lecture</span>
+            <span id="cap-read-time" class="text-xs text-slate-600 dark:text-slate-400"></span>
             <span id="cap-completed-pill" class="hidden px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-700 dark:text-emerald-400">✓ Lue</span>
-          </div>
-
-          <!-- Sélecteur d'épisodes dans cette rubrique + Bouton Nouvel Épisode IA -->
-          <div class="flex flex-wrap items-center gap-2">
-            <select id="cap-episodes-select" onchange="selectCapsuleById(this.value)" class="px-3 py-1.5 rounded-xl bg-papier-50 dark:bg-noir-800 border border-papier-200 dark:border-noir-700 text-xs font-medium focus:outline-none focus:border-ambre-500 max-w-[220px]"></select>
-            <button onclick="generateNewEpisodeForCurrentRubrique()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-scelle-600 hover:bg-scelle-500 text-white transition flex items-center gap-1.5">
-              <span>✨</span> Nouvel épisode inédit (IA)
-            </button>
-          </div>
-        </div>
-
-        <!-- Titre & Bouton Épingler -->
-        <header class="space-y-3">
-          <div class="flex flex-wrap items-start justify-between gap-3">
-            <h3 id="cap-title" class="font-display text-2xl sm:text-4xl font-extrabold text-papier-900 dark:text-white leading-tight max-w-2xl"></h3>
-            <button onclick="toggleFavorite('capsule', appState.currentCapsuleId)" id="fav-capsule-btn" class="px-3.5 py-2 rounded-xl text-xs font-bold border border-papier-200 dark:border-noir-700 bg-papier-50 dark:bg-noir-800 hover:border-ambre-500 transition flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="toggleFavorite('capsule', appState.currentCapsuleId)" id="fav-capsule-btn" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-papier-200 dark:border-noir-700 bg-papier-50 dark:bg-noir-800 hover:border-ambre-500 transition flex items-center gap-1.5">
               <span>☆</span> Épingler aux favoris
             </button>
           </div>
-          <p id="cap-subtitle" class="text-sm sm:text-base italic font-serif text-amber-800 dark:text-ambre-400"></p>
+        </div>
+
+        <header class="space-y-3">
+          <h3 id="cap-title" class="font-display text-2xl sm:text-4xl font-extrabold text-papier-900 dark:text-white leading-tight"></h3>
+          <p id="cap-subtitle" class="text-sm sm:text-base italic font-serif text-slate-600 dark:text-slate-300"></p>
         </header>
 
-        <!-- Corps du récit factuel de la capsule -->
         <div id="cap-content" class="adjustable-prose dossier-prose font-serif text-lg text-papier-800 dark:text-slate-200"></div>
 
-        <!-- Pied de dossier sobre : marquer comme lu -->
         <div class="pt-6 border-t border-papier-200 dark:border-noir-800 flex flex-wrap items-center justify-between gap-3">
-          <span class="text-xs text-slate-500 dark:text-slate-400">Fin de la pièce à conviction.</span>
-          <button id="mark-cap-read-btn" onclick="toggleCapsuleReadStatus()" class="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-ambre-500 hover:bg-ambre-400 text-noir-950 shadow-md transition">
+          <span class="text-xs text-slate-500 dark:text-slate-400">Fin du dossier factuel.</span>
+          <button type="button" id="mark-cap-read-btn" onclick="toggleCapsuleReadStatus()" class="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-ambre-500 hover:bg-ambre-400 text-noir-950 shadow-md transition">
             ✓ Classer cette pièce (Marquer comme lue)
           </button>
         </div>
@@ -486,90 +413,104 @@
     </section>
 
     <!-- ===================================================================== -->
-    <!-- ESPACE 3 : ARCHIVES & CARNET D'ENQUÊTE                                -->
+    <!-- ESPACE 3 : ACTUS — ACTUALITÉS DU JOUR (LISTE PUIS LECTURE AU CLIC)    -->
     <!-- ===================================================================== -->
-    <section id="space-archives" class="hidden space-y-8">
-      <!-- Statistiques globales -->
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5">
-        <div class="p-5 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800">
-          <div class="text-xs text-slate-500">Livres classés</div>
-          <div id="stat-books-count" class="font-display text-3xl font-extrabold text-amber-600 dark:text-ambre-400 mt-1">0</div>
+    <section id="space-actus" class="hidden space-y-6">
+
+      <!-- Vue 1 : Titre + Liste des résumés uniquement -->
+      <div id="actus-list-view" class="space-y-5">
+        <div class="flex items-center justify-between gap-3 pb-3 border-b border-papier-200 dark:border-noir-800">
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-papier-900 dark:text-white">Actualités du Jour</h2>
+          <button onclick="generateLiveActu()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-700 hover:border-ambre-500 transition">
+            ↻ Actualiser
+          </button>
         </div>
-        <div class="p-5 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800">
-          <div class="text-xs text-slate-500">Pièces lues</div>
-          <div id="stat-capsules-count" class="font-display text-3xl font-extrabold text-scelle-600 dark:text-rose-400 mt-1">0</div>
-        </div>
-        <div class="p-5 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800">
-          <div class="text-xs text-slate-500">Précision Quiz Livres</div>
-          <div id="stat-avg-quiz" class="font-display text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">—</div>
-        </div>
-        <div class="p-5 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800">
-          <div class="text-xs text-slate-500">Dossiers épinglés</div>
-          <div id="stat-favs-count" class="font-display text-3xl font-extrabold text-papier-900 dark:text-white mt-1">0</div>
-        </div>
+
+        <div id="actus-cards-grid" class="space-y-3.5"></div>
       </div>
 
-      <!-- Favoris épinglés -->
-      <div class="rounded-3xl bg-papier-100 dark:bg-noir-900 border border-ambre-500/35 p-6 sm:p-7 space-y-4">
-        <div class="flex items-center gap-2.5">
-          <span class="text-2xl">📌</span>
-          <div>
-            <h3 class="font-display text-xl sm:text-2xl font-bold text-papier-900 dark:text-white">Vos Dossiers & Pièces Épinglés</h3>
-            <p class="text-xs text-slate-600 dark:text-slate-400">Retrouvez rapidement les résumés de livres et les pièces à conviction que vous avez mis de côté.</p>
+      <!-- Vue 2 : Article complet en grand (affiché uniquement au clic) -->
+      <article id="actu-reader-card" class="hidden rounded-3xl bg-papier-100/85 dark:bg-noir-900/95 border border-papier-200 dark:border-noir-800 p-6 sm:p-9 shadow-xl space-y-7">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-papier-200 dark:border-noir-800">
+          <button onclick="closeActuDetail()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-papier-200 dark:bg-noir-800 hover:border-ambre-500 border border-transparent text-papier-900 dark:text-white transition">
+            ← Retour aux actualités
+          </button>
+
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <span id="actu-badge" class="px-3 py-1 rounded-lg text-xs font-bold bg-emerald-500 text-noir-950"></span>
+            <span id="actu-date" class="text-xs font-semibold text-amber-800 dark:text-ambre-400"></span>
+            <span id="actu-read-time" class="text-xs text-slate-600 dark:text-slate-400"></span>
+            <span id="actu-completed-pill" class="hidden px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-700 dark:text-emerald-400">✓ Lue</span>
+            <button onclick="toggleFavorite('actu', appState.currentActuId)" id="fav-actu-btn" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-papier-200 dark:border-noir-700 bg-papier-50 dark:bg-noir-800 hover:border-ambre-500 transition flex items-center gap-1.5">
+              <span>☆</span> Épingler aux favoris
+            </button>
           </div>
         </div>
-        <div id="favorites-list" class="space-y-3"></div>
+
+        <header class="space-y-3">
+          <h3 id="actu-title" class="font-display text-2xl sm:text-4xl font-extrabold text-papier-900 dark:text-white leading-tight"></h3>
+          <p id="actu-subtitle" class="text-sm sm:text-base italic font-serif text-slate-600 dark:text-slate-300"></p>
+        </header>
+
+        <!-- Synthèse factuelle immédiate (Les 3 faits clés) -->
+        <div class="p-5 rounded-2xl bg-papier-50 dark:bg-noir-950 border border-ambre-500/35 space-y-2.5">
+          <div class="text-xs seal-stamp font-bold text-amber-800 dark:text-ambre-400">L'Essentiel des Faits</div>
+          <ul id="actu-key-facts" class="space-y-2 text-xs sm:text-sm text-papier-800 dark:text-slate-200"></ul>
+        </div>
+
+        <!-- Récit complet du décryptage d'actualité -->
+        <div id="actu-content" class="adjustable-prose dossier-prose font-serif text-lg text-papier-800 dark:text-slate-200"></div>
+
+        <!-- Sources vérifiées issues du Web -->
+        <div id="actu-sources-wrapper" class="hidden pt-4 border-t border-papier-200 dark:border-noir-800 space-y-2">
+          <div class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Sources & Références vérifiées</div>
+          <div id="actu-sources-list" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Pied de dépêche : classer comme lue -->
+        <div class="pt-6 border-t border-papier-200 dark:border-noir-800 flex flex-wrap items-center justify-between gap-3">
+          <span class="text-xs text-slate-500 dark:text-slate-400">Fin du décryptage d'actualité.</span>
+          <button id="mark-actu-read-btn" onclick="toggleActuReadStatus()" class="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-ambre-500 hover:bg-ambre-400 text-noir-950 shadow-md transition">
+            ✓ Classer cette actualité (Marquer comme lue)
+          </button>
+        </div>
+      </article>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ESPACE 4 : ARCHIVES — BILAN ÉPURÉ & ENCARTS DE MOTIVATION CLIQUABLES  -->
+    <!-- ===================================================================== -->
+    <section id="space-archives" class="hidden space-y-6">
+      <div class="flex items-center justify-between gap-3 pb-3 border-b border-papier-200 dark:border-noir-800">
+        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-papier-900 dark:text-white">Archives</h2>
+        <span id="archives-global-pct" class="px-3 py-1 rounded-full text-xs font-bold bg-ambre-500/15 text-amber-800 dark:text-ambre-400">0 % lu</span>
       </div>
 
-      <!-- Historique complet des Livres & Capsules lus -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="rounded-3xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 p-6 space-y-4">
-          <h3 class="font-display text-xl font-bold text-papier-900 dark:text-white flex items-center gap-2">
-            <span>📚</span> Livres disponibles & Scores
-          </h3>
-          <div id="archives-books-list" class="space-y-3"></div>
-        </div>
+      <!-- Résumé global motivant : Lu vs Reste à lire -->
+      <div id="archives-global-summary" class="p-6 rounded-3xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 space-y-4"></div>
 
-        <div class="rounded-3xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 p-6 space-y-4">
-          <h3 class="font-display text-xl font-bold text-papier-900 dark:text-white flex items-center gap-2">
-            <span>🕵️</span> Pièces à Conviction & Scores
-          </h3>
-          <div id="archives-capsules-list" class="space-y-3"></div>
-        </div>
+      <!-- Les 3 encarts synthétiques cliquables (Livres, Culture, Actualités) -->
+      <div id="archives-summary-cards" class="space-y-4"></div>
+
+      <!-- Favoris épinglés (masqué automatiquement s'il n'y en a aucun) -->
+      <div id="favorites-wrapper" class="hidden rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 p-5 space-y-3">
+        <h3 class="font-display text-base font-bold text-papier-900 dark:text-white">Dossiers épinglés</h3>
+        <div id="favorites-list" class="space-y-2.5"></div>
       </div>
     </section>
 
   </main>
 
-  <footer class="border-t border-papier-200 dark:border-noir-800 py-6 mt-12 text-center text-xs text-slate-500 px-4">
-    <p><strong>L'Enquête du Jour</strong> — Cabinet de lecture Non-Fiction & Culture Générale • Sauvegarde locale automatique PWA.</p>
-  </footer>
-
-  <!-- ===================================================================== -->
-  <!-- MODALE : CONFIGURATION CLÉ API GEMINI & EXPORT PWA AUTONOME           -->
-  <!-- ===================================================================== -->
+  <!-- Modale Paramètres IA & Installation PWA -->
   <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-noir-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="max-w-lg w-full rounded-3xl bg-papier-50 dark:bg-noir-900 border border-papier-200 dark:border-noir-700 p-6 sm:p-7 shadow-2xl max-h-[90vh] overflow-y-auto space-y-6">
-      <div class="flex items-center justify-between border-b border-papier-200 dark:border-noir-800 pb-4">
-        <h3 class="font-display text-xl font-bold text-papier-900 dark:text-white flex items-center gap-2">
-          <span>⚙️</span> Clé IA Gemini & Installation PWA
-        </h3>
-        <button onclick="closeSettingsModal()" class="p-1.5 rounded-lg hover:bg-papier-200 dark:hover:bg-noir-800 text-slate-500">✕</button>
+    <div class="max-w-lg w-full rounded-3xl bg-papier-50 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 p-6 sm:p-7 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-xl font-bold text-papier-900 dark:text-white">Paramètres IA &amp; Application</h3>
+        <span id="modal-key-badge" class="text-[11px] px-2.5 py-0.5 rounded-full font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">Mode intégré actif</span>
       </div>
 
-      <!-- Clé API Gemini -->
-      <div class="space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <label for="gemini-key-input" class="text-sm font-bold text-papier-900 dark:text-white">
-            🔑 Clé API Gemini (pour générer de nouveaux livres & capsules)
-          </label>
-          <span id="modal-key-badge" class="text-[11px] px-2.5 py-0.5 rounded-full font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-            Mode intégré actif
-          </span>
-        </div>
-        <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-          Tous les contenus de départ sont disponibles hors-ligne sans aucune clé. Pour générer à l'infini de nouveaux résumés et épisodes (notamment après avoir téléchargé le fichier <code>.html</code> sur votre téléphone ou PC), enregistrez votre clé API Google Gemini ici : elle reste stockée uniquement dans votre <code>localStorage</code> privé.
-        </p>
+      <div class="p-4 rounded-2xl bg-papier-100 dark:bg-noir-950 border border-papier-200 dark:border-noir-800 space-y-3">
+        <label class="block text-xs font-bold text-papier-900 dark:text-white">Clé API Gemini personnelle (optionnelle)</label>
         <div class="flex gap-2">
           <input id="gemini-key-input" type="password" placeholder="AIzaSy..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-white dark:bg-noir-950 border border-papier-200 dark:border-noir-700 text-sm focus:outline-none focus:border-ambre-500" />
           <button onclick="saveApiKey()" class="px-4 py-2.5 rounded-xl font-bold text-xs bg-ambre-500 hover:bg-ambre-400 text-noir-950 transition">
@@ -585,7 +526,7 @@
       <!-- Export & Installation PWA -->
       <div class="p-4 rounded-2xl bg-papier-100 dark:bg-noir-950 border border-papier-200 dark:border-noir-800 space-y-3">
         <h4 class="text-sm font-bold text-papier-900 dark:text-white flex items-center gap-2">
-          <span>📲</span> Exporter & Installer l'application PWA
+          <span>📲</span> Exporter &amp; Installer l'application PWA
         </h4>
         <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
           Téléchargez l'application complète en un seul fichier <code>.html</code> autonome (avec tous vos contenus déjà générés inclus !) ou installez-la sur votre écran d'accueil.
@@ -606,6 +547,32 @@
     </div>
   </div>
 
+  <!-- Bandeau de navigation fixe en bas de l'écran -->
+  <nav aria-label="Navigation principale" class="fixed bottom-0 left-0 right-0 z-40 backdrop-blur-md bg-papier-50/95 dark:bg-noir-950/95 border-t border-papier-200 dark:border-noir-800">
+    <div class="max-w-4xl mx-auto px-2 py-2 grid grid-cols-5 gap-1.5">
+      <button type="button" onclick="switchSpace('aujourd-hui')" id="nav-space-aujourd-hui" class="flex items-center justify-center py-2.5 px-1 rounded-xl text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-papier-900 dark:hover:text-white transition">
+        <span>Aujourd'hui</span>
+      </button>
+
+      <button type="button" onclick="switchSpace('livre')" id="nav-space-livre" class="flex items-center justify-center py-2.5 px-1 rounded-xl text-xs sm:text-sm font-bold bg-ambre-500/15 text-amber-800 dark:text-ambre-400 transition">
+        <span>Livre</span>
+      </button>
+
+      <button type="button" onclick="switchSpace('actus')" id="nav-space-actus" class="flex items-center justify-center py-2.5 px-1 rounded-xl text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-papier-900 dark:hover:text-white transition">
+        <span>Actus</span>
+      </button>
+
+      <button type="button" onclick="switchSpace('pieces')" id="nav-space-pieces" class="flex items-center justify-center py-2.5 px-1 rounded-xl text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-papier-900 dark:hover:text-white transition">
+        <span>Culture</span>
+      </button>
+
+      <button type="button" onclick="switchSpace('archives')" id="nav-space-archives" class="flex items-center justify-center py-2.5 px-1 rounded-xl text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-papier-900 dark:hover:text-white relative transition">
+        <span>Archives</span>
+        <span id="nav-archives-badge" class="hidden">0</span>
+      </button>
+    </div>
+  </nav>
+
   <!-- ===================================================================== -->
   <!-- DONNÉES PRÉ-CHARGÉES & MOTEUR APPLICATIF COMPLET                      -->
   <!-- ===================================================================== -->
@@ -618,6 +585,7 @@
         id: 'affaire-classee',
         num: 1,
         icon: '🕵️‍♂️',
+        shortTitle: 'Affaire Classée',
         title: "L'Affaire Classée",
         subtitle: 'Histoire insolite & coulisses secrètes',
         promptHint: "Une affaire historique vraie, opération secrète, imposture, braquage ou coulisse diplomatique méconnue qui a changé l'Histoire."
@@ -626,6 +594,7 @@
         id: 'profilage-jour',
         num: 2,
         icon: '🧠',
+        shortTitle: 'Profilage',
         title: 'Le Profilage du Jour',
         subtitle: 'Biais cognitifs & psychologie sociale',
         promptHint: "Un biais cognitif ou une expérience de psychologie sociale fascinante décryptée comme en salle d'interrogatoire."
@@ -634,6 +603,7 @@
         id: 'indice-cache',
         num: 3,
         icon: '🖼️',
+        shortTitle: 'Indice Caché',
         title: "L'Indice Caché",
         subtitle: "Œuvre d'art célèbre racontée comme un crime",
         promptHint: "Une peinture mythique, fresque, sculpture ou photographie célèbre analysée à la loupe avec ses symboles cachés et son scandale."
@@ -642,6 +612,7 @@
         id: 'mot-enquete',
         num: 4,
         icon: '✒️',
+        shortTitle: 'Mots',
         title: 'Le Mot sous Enquête',
         subtitle: 'Étymologie sanglante, politique ou mythique',
         promptHint: "L'origine historique surprenante, politique, militaire ou mythologique d'un mot ou d'une expression française courante."
@@ -650,6 +621,7 @@
         id: 'paradoxe-table',
         num: 5,
         icon: '⚖️',
+        shortTitle: 'Paradoxes',
         title: 'Le Grand Paradoxe',
         subtitle: 'Expériences de pensée & dilemmes logiques',
         promptHint: "Un grand paradoxe philosophique, scientifique ou logique exposé rigoureusement à partir de son histoire et de ses faits conceptuels."
@@ -658,6 +630,7 @@
         id: 'geopolitique-express',
         num: 6,
         icon: '🌍',
+        shortTitle: 'Géopolitique',
         title: 'Dossier Géopolitique Express',
         subtitle: 'Enjeux mondiaux façon thriller d’espionnage',
         promptHint: "Un enjeu géopolitique, détroit maritime, ressource stratégique ou rivalité technologique mondiale expliqué clairement comme un roman d'espionnage."
@@ -965,6 +938,91 @@
     ];
 
     // =========================================================
+    // 3B. ACTUALITÉS RÉCENTES PRÉ-CHARGÉES (SCIENCES, IA & MONDE)
+    // =========================================================
+    const INITIAL_ACTUS = [
+      {
+        id: 'actu-riemann-nombres-premiers-ia-2026',
+        group: 'sciences',
+        categoryLabel: '🔬 Mathématiques & IA',
+        dateLabel: 'Semaine du 20–26 nov. 2026',
+        readTime: '5 min de lecture',
+        title: "L'Hypothèse de Riemann et l'énigme des nombres premiers résolues après 167 ans grâce à l'IA",
+        subtitle: "Le mathématicien Levent Alpöge a publié une démonstration formelle en code Lean de 17 millions de lignes — vérifiée par ordinateur — tranchant le plus célèbre problème ouvert des mathématiques.",
+        keyFacts: [
+          "<strong>L'événement :</strong> Le 20 novembre 2026, Levent Alpöge (chercheur chez Anthropic et membre de la Harvard Society of Fellows) a publié une preuve formelle de l'Hypothèse de Riemann, élaborée en six semaines avec l'assistance du modèle d'IA Claude.",
+          "<strong>Ce que cela résout :</strong> Formulée en 1859 par Bernhard Riemann, cette conjecture gouverne la répartition cachée des nombres premiers (2, 3, 5, 7, 11...) et figurait parmi les sept problèmes du prix du millénaire de l'Institut Clay.",
+          "<strong>Une preuve vérifiée par machine :</strong> D'abord longue de 17 millions de lignes dans l'assistant de preuve Lean 4, la démonstration a été validée dès le 21 novembre par la Lean FRO et Mathlib, puis condensée le 26 novembre à 76 000 lignes vérifiées par Andrew Sutherland (MIT)."
+        ],
+        contentHtml: `
+          <p class="dropcap">Depuis cent soixante-sept ans, c'était la citadelle imprenable des mathématiques mondiales. Posée en novembre 1859 par le mathématicien allemand Bernhard Riemann dans un mémoire de huit pages à l'Académie de Berlin, <strong>l'Hypothèse de Riemann</strong> détenait la clé de l'ordre secret qui régit l'apparition des nombres premiers — ces briques élémentaires indivisibles sur lesquelles repose toute l'arithmétique moderne ainsi que la sécurité cryptographique mondiale. Le vendredi 20 novembre 2026, le théoricien des nombres américano-turc <strong>Levent Alpöge</strong>, formé à Harvard et chercheur chez Anthropic, a déposé une note de quatre pages accompagnée d'un fichier informatique hors norme : une démonstration complète du théorème, construite avec une version interne de l'IA Claude.</p>
+
+          <p>Pour saisir l'ampleur du séisme, il faut revenir à l'anomalie apparente des nombres premiers (2, 3, 5, 7, 11, 13...). Plus on avance vers les grands nombres, plus leur apparition semble erratique, comme un tirage de dés imprévisible. Riemann avait découvert que l'écart exact entre la courbe moyenne des nombres premiers et leur position réelle dépendait des « zéros » d'une fonction complexe appelée la <em>fonction zêta</em>. Sa conjecture affirmait que tous les zéros non triviaux de cette fonction s'alignent sans aucune exception sur une unique droite verticale de coordonnée <strong>1/2</strong> (la « droite critique »). Des supercalculateurs avaient vérifié cet alignement pour plus de 12 000 milliards de zéros, mais en mathématiques, mille milliards d'exemples ne font pas une preuve : un seul contre-exemple très loin vers l'infini aurait suffi à faire s'écrouler des centaines de théorèmes.</p>
+
+          <p>Lancée le 6 octobre 2026 — quelques semaines après qu'Axiom Math eut formalisé l'écart borné de 246 entre nombres premiers et qu'OpenAI eut réfuté une conjecture de Paul Erdős vieille de 80 ans —, l'enquête mathématique menée par Alpöge et l'IA a abouti le 16 novembre. Sur le plan théorique, l'idée directrice consiste à transporter vers les nombres entiers certaines méthodes algébriques conçues au XXe siècle pour les conjectures de Weil.</p>
+
+          <p>Mais la véritable rupture historique tient à la nature même de la preuve : <strong>aucun être humain ne peut encore la lire de bout en bout sur papier</strong>. La version initiale générée et assemblée par le tandem humain-IA pesait <strong>17 millions de lignes de code</strong> rédigées en <strong>Lean</strong>, un logiciel de vérification formelle infaillible qui refuse la moindre approximation logique. Dès le 21 novembre 2026, les organisations <em>Lean FRO</em> et <em>Mathlib Initiative</em> ont confirmé que le fichier compilait sans détourner la définition officielle de l'Hypothèse de Riemann ni introduire d'axiome caché. Cinq jours plus tard, le 26 novembre, le mathématicien Andrew Sutherland (MIT) a achevé la vérification indépendante de deux versions drastiquement épurées : une version dite « lisible » de 300 000 lignes et une version compacte de 76 000 lignes. Les mathématiciens entament désormais un travail d'archéologie intellectuelle pour traduire en langage humain ce monument logique validé par la machine.</p>
+        `,
+        sources: [
+          { title: "Lean Community Blog — Lean verification of the Riemann Hypothesis", uri: "https://leanprover-community.github.io/blog/posts/riemann-hypothesis/" },
+          { title: "Monash Lens — The Riemann hypothesis, AI and a proof no human can read", uri: "https://lens.monash.edu/the-sacred-object-in-mathematics-the-riemann-hypothesis-ai-and-a-proof-no-human-can-read/" }
+        ]
+      },
+      {
+        id: 'actu-cop31-antalya-impasse-2026',
+        group: 'monde',
+        categoryLabel: '🌍 Monde & Climat',
+        dateLabel: '22 novembre 2026',
+        readTime: '4 min de lecture',
+        title: "COP31 d'Antalya : autopsie du plus long sommet climatique de l'ONU, achevé sans accord final",
+        subtitle: "En Turquie, les négociations internationales se sont refermées dans la paralysie autour de la sortie des énergies fossiles et du financement climatique.",
+        keyFacts: [
+          "<strong>Un sommet marathon sans déclaration finale :</strong> Clôturée le dimanche 22 novembre 2026 à Antalya (Turquie), la 31e Conférence des Nations Unies sur le climat est devenue la plus longue de l'histoire onusienne, mais s'est achevée sans texte commun adopté.",
+          "<strong>La pierre d'achoppement :</strong> L'effacement des recommandations explicites sur l'abandon progressif des énergies fossiles dans le projet de texte a provoqué une fracture irréconciliable entre États producteurs d'hydrocarbures et pays exigeant le maintien du cap de la COP28.",
+          "<strong>Tensions géopolitiques et énergétiques :</strong> Ces blocages surviennent dans un contexte international alourdi par le renchérissement énergétique lié au conflit en Ukraine et aux tensions militaires dans le golfe Persique."
+        ],
+        contentHtml: `
+          <p class="dropcap">Antalya, côte méditerranéenne turque, dimanche 22 novembre 2026. Après des nuits blanches de prolongations qui ont fait de cette <strong>COP31</strong> la conférence climatique la plus longue jamais organisée sous l'égide des Nations Unies, le coup de marteau final du ministre turc de l'Environnement Murat Kurum, coprésident des débats aux côtés de l'Australien Chris Bowen, est tombé comme un constat d'impuissance : <em>« Je comprends qu'il n'y a pas d'accord sur ce texte. Par conséquent, ces décisions n'ont pas été adoptées. »</em></p>
+
+          <p>Pour comprendre comment près de deux cents délégations diplomatiques ont abouti à cette paralysie, il faut examiner la ligne de faille qui a traversé les couloirs d'Antalya dès l'ouverture du sommet : le sort réservé au charbon, au pétrole et au gaz. Trois ans après l'engagement historique pris à Dubaï lors de la COP28 d'opérer une transition hors des énergies fossiles, la dernière mouture du projet de déclaration soumise en séance plénière avait gommé toute mention contraignante d'abandon des hydrocarbures.</p>
+
+          <p>Cette suppression a immédiatement braqué deux blocs opposés. D'un côté, les États européens, plusieurs nations insulaires menacées par la montée des eaux et des pays comme la Suisse ont refusé de cautionner un recul par rapport aux engagements acquis sous l'Accord de Paris. De l'autre, plusieurs grands pays exportateurs de pétrole et économies émergentes ont fait valoir leurs impératifs de sécurité énergétique et l'insuffisance des transferts financiers promis par les pays industrialisés vers les États les plus vulnérables.</p>
+
+          <p>Réagissant dès la clôture, le secrétaire général de l'ONU António Guterres a qualifié cette impasse de « revers » face à des gouvernements qui ne se sont pas montrés à la hauteur de l'urgence physique mesurée par les climatologues. En coulisses, les diplomates soulignent que ce blocage climatique reflète directement la fragmentation géopolitique de cette fin d'année 2026 : entre les tensions militaires affectant les routes pétrolières du golfe Persique, la poursuite de la guerre en Ukraine et les recompositions politiques américaines issues des élections de mi-mandat de novembre, la coopération multilatérale traverse l'une de ses zones de turbulences les plus sévères depuis 2015.</p>
+        `,
+        sources: [
+          { title: "ONU Info — La COP31 s'achève sans accord final", uri: "https://news.un.org/fr/story/2026/11/1159887" }
+        ]
+      },
+      {
+        id: 'actu-equation-13-novembre-2026-demographie',
+        group: 'sciences',
+        categoryLabel: '📊 Sciences & Démographie',
+        dateLabel: 'Novembre 2026',
+        readTime: '4 min de lecture',
+        title: "Vendredi 13 novembre 2026 : pourquoi « l'équation de la fin du monde » publiée en 1960 a déraillé",
+        subtitle: "Il y a 66 ans, un calcul célèbre paru dans la revue Science prédisait une population humaine infinie en novembre 2026. L'échéance réelle révèle à l'inverse un basculement démographique historique.",
+        keyFacts: [
+          "<strong>L'échéance d'une vieille prophétie mathématique :</strong> Le 4 novembre 1960, le physicien Heinz von Foerster publiait dans la revue <em>Science</em> une équation fixant au vendredi 13 novembre 2026 le point où la population mondiale tendrait mathématiquement vers l'infini.",
+          "<strong>Le verdict du réel en novembre 2026 :</strong> Loin des dizaines de milliards d'habitants extrapolés par la courbe hyperbolique, l'humanité compte environ 8,3 milliards de personnes fin 2026, avec une croissance annuelle retombée sous 0,85 %.",
+          "<strong>Le grand retournement :</strong> Le décrochage s'est amorcé dès le début des années 1990 sous l'effet du recul mondial de la fécondité, annonçant un plafonnement puis un déclin démographique au cours du XXIe siècle."
+        ],
+        contentHtml: `
+          <p class="dropcap">Le 4 novembre 1960, les colonnes de la prestigieuse revue américaine <em>Science</em> publiaient un article au titre volontairement provocateur : <em>« Doomsday: Friday, 13 November, A.D. 2026 »</em>. Ses auteurs, le physicien et cybernéticien américano-autrichien <strong>Heinz von Foerster</strong> accompagné de deux chercheurs de l'Université de l'Illinois, venaient de modéliser deux millénaires de croissance démographique humaine. En novembre 2026, le calendrier mondial a enfin rejoint cette date fatidique — offrant aux démographes réunis en colloque à Vienne l'occasion de confronter ce modèle célèbre aux chiffres réels.</p>
+
+          <p>Sur quoi reposait le calcul de 1960 ? Von Foerster avait observé que depuis l'Antiquité, non seulement la population mondiale augmentait, mais le temps nécessaire pour qu'elle double ne cessait de raccourcir grâce aux progrès agricoles, médicaux et techniques. Traduite en formule hyperbolique, cette accélération permanente atteignait une asymptote verticale — une population mathématiquement infinie — le 13 novembre 2026, jour du 115e anniversaire de naissance du chercheur. L'objectif n'était évidemment pas de prédire une infinité d'êtres humains, mais de démontrer par l'absurde qu'une telle surchauffe démographique allait se heurter à une rupture brutale.</p>
+
+          <p>Le plus troublant est que pendant plus de trente ans, jusque vers 1990, la population réelle de la planète a suivi la courbe de von Foerster avec une précision stupéfiante. Pourtant, l'écrasement redouté n'a pas eu lieu : alors que l'équation projetait plus de 50 milliards d'individus à l'approche de l'échéance, la Terre compte en cet automne 2026 environ <strong>8,3 milliards d'habitants</strong>.</p>
+
+          <p>L'explication tient en une révolution silencieuse que les équations purement physiques de 1960 ne pouvaient pas anticiper : la transition démographique mondiale. Après un pic du taux d'accroissement annuel à 2,28 % en 1963, le nombre moyen d'enfants par femme a chuté sur tous les continents sous l'effet de l'urbanisation, de la scolarisation des jeunes filles et de l'accès à la contraception, cassant net l'emballement hyperbolique à partir de 1993. Selon les projections des Nations Unies discutées cet automne, l'humanité devrait plafonner autour de 10,3 milliards d'habitants vers les années 2080 — voire plus tôt selon des recalculs récents — avant d'entamer une décrue inédite dans l'histoire moderne.</p>
+        `,
+        sources: [
+          { title: "ONU — Perspectives de la population mondiale", uri: "https://population.un.org/wpp/" }
+        ]
+      }
+    ];
+
+    // =========================================================
     // 4. ÉTAT GLOBAL & PERSISTANCE LOCALSTORAGE
     // =========================================================
     const STORAGE_KEY = 'enquete_du_jour_v2_complete';
@@ -973,30 +1031,41 @@
     let appState = {
       theme: 'dark',
       fontSizeStep: 0,
-      activeSpace: 'livre', // 'livre' | 'pieces' | 'archives'
+      activeSpace: 'aujourd-hui', // 'aujourd-hui' | 'livre' | 'actus' | 'pieces' | 'archives'
+      todayUnreadCapsuleId: null,
       bookSubView: 'read',  // 'read' | 'quiz'
       currentBookId: INITIAL_BOOK_1.id,
       activeRubriqueId: 'affaire-classee',
+      cultureFilter: 'all', // 'all' | rubriqueId
       currentCapsuleId: INITIAL_CAPSULES[0].id,
+      currentActuId: INITIAL_ACTUS[0].id,
+      actuFilter: 'all',    // 'all' | 'sciences' | 'monde'
       books: {
         [INITIAL_BOOK_1.id]: INITIAL_BOOK_1
       },
       capsules: {},
+      actus: {},
       completedBooks: {},    // { id: { score, total, date } }
-      completedCapsules: {}, // { id: { score, total, date } }
-      favorites: [],         // [{ type: 'book'|'capsule', id }]
+      completedCapsules: {}, // { id: { date } }
+      completedActus: {},    // { id: { date } }
+      favorites: [],         // [{ type: 'book'|'capsule'|'actu', id }]
       streak: 1,
       lastActiveDate: new Date().toISOString().slice(0, 10)
     };
 
-    // Initialiser le dictionnaire des 6 capsules par défaut
+    // Initialiser les 6 capsules et les 3 actualités pré-chargées
     INITIAL_CAPSULES.forEach(c => {
       appState.capsules[c.id] = c;
     });
+    INITIAL_ACTUS.forEach(a => {
+      appState.actus[a.id] = a;
+    });
 
-    // États temporaires du Quiz Livre
+    // États temporaires du Quiz Livre & Lecture Actus / Culture
     let bookMcqChoices = {};
     let bookQuizDone = false;
+    let actuOpenMode = false;
+    let pieceOpenMode = false;
     let deferredInstallPrompt = null;
 
     function loadState() {
@@ -1008,6 +1077,9 @@
           // Toujours mettre à jour les 6 capsules pré-chargées avec leur version 100 % factuelle
           INITIAL_CAPSULES.forEach(c => { mergedCapsules[c.id] = c; });
 
+          const mergedActus = Object.assign({}, parsed.actus || {});
+          INITIAL_ACTUS.forEach(a => { mergedActus[a.id] = a; });
+
           appState = {
             ...appState,
             ...parsed,
@@ -1016,6 +1088,9 @@
               ...(parsed.books || {})
             },
             capsules: mergedCapsules,
+            actus: mergedActus,
+            completedActus: parsed.completedActus || {},
+            currentActuId: parsed.currentActuId && mergedActus[parsed.currentActuId] ? parsed.currentActuId : INITIAL_ACTUS[0].id,
             favorites: Array.isArray(parsed.favorites) ? parsed.favorites : []
           };
         }
@@ -1050,36 +1125,139 @@
     }
 
     // =========================================================
-    // 5. NOTIFICATIONS TOAST & UTILITAIRES D'INTERFACE
+    // 6. NAVIGATION ENTRE LES ESPACES (BANDEAU FIXE EN BAS)
     // =========================================================
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toast-container');
-      const toast = document.createElement('div');
-      const styles = {
-        info: 'bg-noir-900 text-white border-ambre-500/50',
-        success: 'bg-emerald-950 text-emerald-100 border-emerald-500/50',
-        error: 'bg-rose-950 text-rose-100 border-rose-500/50'
-      };
-      const icon = type === 'success' ? '✅' : type === 'error' ? '⚠️' : '🕵️';
-      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-2xl text-xs sm:text-sm font-medium transition-all duration-300 flex items-start gap-2.5 ${styles[type] || styles.info}`;
-      toast.innerHTML = `<span class="shrink-0">${icon}</span><span class="leading-snug">${message}</span>`;
-      container.appendChild(toast);
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateY(8px)';
-        setTimeout(() => toast.remove(), 300);
-      }, 4000);
+    function switchSpace(space, keepDetail = false) {
+      appState.activeSpace = space;
+      if (space === 'actus' && !keepDetail) {
+        actuOpenMode = false;
+      }
+      if (space === 'pieces' && !keepDetail) {
+        pieceOpenMode = false;
+      }
+      saveState();
+
+      ['aujourd-hui', 'livre', 'actus', 'pieces', 'archives'].forEach(s => {
+        const section = document.getElementById(`space-${s}`);
+        const btn = document.getElementById(`nav-space-${s}`);
+        if (section) {
+          section.classList.toggle('hidden', s !== space);
+        }
+        if (btn) {
+          if (s === space) {
+            btn.className = 'flex items-center justify-center py-2.5 px-1 rounded-xl text-xs sm:text-sm font-bold bg-ambre-500/15 text-amber-800 dark:text-ambre-400 transition';
+          } else {
+            btn.className = 'flex items-center justify-center py-2.5 px-1 rounded-xl text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-papier-900 dark:hover:text-white transition';
+          }
+        }
+      });
+
+      if (space === 'aujourd-hui') renderTodaySpace();
+      if (space === 'livre') renderBookSpace();
+      if (space === 'actus') renderActusSpace();
+      if (space === 'pieces') renderPiecesSpace();
+      if (space === 'archives') renderArchivesSpace();
+      updateReadingProgress();
+    }
+
+    function pickRandomUnreadCapsuleId() {
+      const allCaps = Object.values(appState.capsules);
+      const unread = allCaps.filter(c => !appState.completedCapsules[c.id]);
+      const pool = unread.length > 0 ? unread : allCaps;
+      if (!pool.length) return INITIAL_CAPSULES[0].id;
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      return chosen.id;
+    }
+
+    function rerollTodayUnreadCapsule() {
+      const allCaps = Object.values(appState.capsules);
+      const unread = allCaps.filter(c => !appState.completedCapsules[c.id] && c.id !== appState.todayUnreadCapsuleId);
+      const pool = unread.length > 0 ? unread : allCaps.filter(c => c.id !== appState.todayUnreadCapsuleId);
+      const finalPool = pool.length > 0 ? pool : allCaps;
+      if (finalPool.length > 0) {
+        appState.todayUnreadCapsuleId = finalPool[Math.floor(Math.random() * finalPool.length)].id;
+        saveState();
+        renderTodaySpace();
+      }
+    }
+
+    function getLatestUnreadBook() {
+      const books = Object.values(appState.books);
+      const unread = books.filter(b => !appState.completedBooks[b.id]);
+      return unread.length > 0 ? unread[unread.length - 1] : books[books.length - 1] || INITIAL_BOOK_1;
+    }
+
+    function renderTodaySpace() {
+      const latestBook = getLatestUnreadBook();
+      const latestActu = Object.values(appState.actus).slice(-1)[0] || INITIAL_ACTUS[0];
+
+      if (!appState.todayUnreadCapsuleId || !appState.capsules[appState.todayUnreadCapsuleId]) {
+        appState.todayUnreadCapsuleId = pickRandomUnreadCapsuleId();
+      }
+      const cap = appState.capsules[appState.todayUnreadCapsuleId] || INITIAL_CAPSULES[0];
+      const rub = RUBRIQUES_META.find(r => r.id === cap.rubriqueId) || RUBRIQUES_META[0];
+      const bookIsUnread = !appState.completedBooks[latestBook.id];
+
+      document.getElementById('today-cards-list').innerHTML = `
+        <div class="p-5 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-ambre-400">
+              ${bookIsUnread ? 'Dernier livre non lu' : 'Dernier livre'} • ${escapeHtml(latestBook.readTime || '12 min')}
+            </div>
+            <h3 class="font-display text-xl font-bold text-papier-900 dark:text-white">${escapeHtml(latestBook.title)}</h3>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 line-clamp-2">${escapeHtml(latestBook.hook || '')}</p>
+          </div>
+          <button onclick="openLatestUnreadBook()" class="shrink-0 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-ambre-500 hover:bg-ambre-400 text-noir-950 transition">
+            Lire →
+          </button>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+              Actu du jour • ${escapeHtml(latestActu.dateLabel || '')}
+            </div>
+            <h3 class="font-display text-xl font-bold text-papier-900 dark:text-white">${escapeHtml(latestActu.title)}</h3>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 line-clamp-2">${escapeHtml(latestActu.subtitle || '')}</p>
+          </div>
+          <button onclick="openActuDetail('${latestActu.id}')" class="shrink-0 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-papier-200 dark:bg-noir-800 hover:border-ambre-500 border border-transparent text-papier-900 dark:text-white transition">
+            Lire →
+          </button>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-400">
+              Rubrique non lue • ${rub.icon} ${escapeHtml(rub.title)}
+            </div>
+            <h3 class="font-display text-xl font-bold text-papier-900 dark:text-white">${escapeHtml(cap.title)}</h3>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 line-clamp-2">${escapeHtml(cap.subtitle || '')}</p>
+          </div>
+          <button onclick="openCapsuleFromToday('${cap.id}')" class="shrink-0 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-papier-200 dark:bg-noir-800 hover:border-ambre-500 border border-transparent text-papier-900 dark:text-white transition">
+            Lire →
+          </button>
+        </div>
+      `;
+    }
+
+    function openLatestUnreadBook() {
+      const target = getLatestUnreadBook();
+      appState.currentBookId = target.id;
+      appState.bookSubView = 'read';
+      switchSpace('livre');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openCapsuleFromToday(capId) {
+      openCapsuleDetail(capId);
     }
 
     function applyTheme() {
-      const htmlEl = document.documentElement;
+      const isDark = appState.theme === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
       const metaTheme = document.getElementById('meta-theme-color');
-      if (appState.theme === 'dark') {
-        htmlEl.classList.add('dark');
-        if (metaTheme) metaTheme.setAttribute('content', '#090b10');
-      } else {
-        htmlEl.classList.remove('dark');
-        if (metaTheme) metaTheme.setAttribute('content', '#fdfbf7');
+      if (metaTheme) {
+        metaTheme.setAttribute('content', isDark ? '#090b10' : '#fdfbf7');
       }
     }
 
@@ -1090,17 +1268,19 @@
       showToast(appState.theme === 'dark' ? 'Mode Polar Sombre activé' : 'Mode Papier Crème activé');
     }
 
+    const FONT_SIZES_REM = ['0.98rem', '1.08rem', '1.18rem', '1.28rem', '1.4rem'];
+
     function applyFontSize() {
-      const classes = ['text-base', 'text-lg', 'text-xl', 'text-2xl'];
-      const idx = Math.min(Math.max((appState.fontSizeStep || 0) + 1, 0), classes.length - 1);
+      const idx = Math.min(Math.max((appState.fontSizeStep || 0) + 1, 0), FONT_SIZES_REM.length - 1);
+      const size = FONT_SIZES_REM[idx];
       document.querySelectorAll('.adjustable-prose').forEach(el => {
-        el.classList.remove(...classes);
-        el.classList.add(classes[idx]);
+        el.style.fontSize = size;
       });
     }
 
     function changeFontSize(delta) {
-      appState.fontSizeStep = Math.min(Math.max((appState.fontSizeStep || 0) + delta, -1), 2);
+      const next = Math.min(Math.max((appState.fontSizeStep || 0) + delta, -1), 3);
+      appState.fontSizeStep = next;
       applyFontSize();
       saveState();
     }
@@ -1113,387 +1293,463 @@
       const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
       bar.style.width = `${pct}%`;
     }
+
     window.addEventListener('scroll', updateReadingProgress, { passive: true });
+    window.addEventListener('resize', updateReadingProgress, { passive: true });
 
-    // =========================================================
-    // 6. NAVIGATION ENTRE LES 3 GRANDS ESPACES
-    // =========================================================
-    function switchSpace(space) {
-      appState.activeSpace = space;
-      saveState();
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
 
-      ['livre', 'pieces', 'archives'].forEach(s => {
-        const section = document.getElementById(`space-${s}`);
-        const btn = document.getElementById(`nav-space-${s}`);
-        if (s === space) {
-          section.classList.remove('hidden');
-          btn.classList.add('border-ambre-500', 'text-amber-800', 'dark:text-ambre-400', 'font-bold');
-          btn.classList.remove('border-transparent', 'text-slate-600', 'dark:text-slate-400', 'font-medium');
-        } else {
-          section.classList.add('hidden');
-          btn.classList.remove('border-ambre-500', 'text-amber-800', 'dark:text-ambre-400', 'font-bold');
-          btn.classList.add('border-transparent', 'text-slate-600', 'dark:text-slate-400', 'font-medium');
-        }
-      });
+      const toast = document.createElement('div');
+      const colorClasses =
+        type === 'error'
+          ? 'bg-rose-950/95 border-rose-500/60 text-rose-100'
+          : type === 'success'
+          ? 'bg-emerald-950/95 border-emerald-500/60 text-emerald-100'
+          : 'bg-noir-900/95 border-ambre-500/50 text-slate-100';
 
-      if (space === 'livre') renderBookSpace();
-      if (space === 'pieces') renderPiecesSpace();
-      if (space === 'archives') renderArchivesSpace();
-      updateReadingProgress();
-    }
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-2xl text-xs sm:text-sm font-medium backdrop-blur-md transition-all duration-300 flex items-center gap-2.5 ${colorClasses}`;
+      const icon = type === 'error' ? '⚠️' : type === 'success' ? '✓' : '🕵️';
+      toast.innerHTML = `<span class="font-bold">${icon}</span><span>${escapeHtml(message)}</span>`;
 
-    function toggleBookSubView(sub) {
-      appState.bookSubView = sub;
-      const readPanel = document.getElementById('book-read-panel');
-      const quizPanel = document.getElementById('book-quiz-panel');
-      const btnRead = document.getElementById('subbtn-book-read');
-      const btnQuiz = document.getElementById('subbtn-book-quiz');
-
-      if (sub === 'quiz') {
-        readPanel.classList.add('hidden');
-        quizPanel.classList.remove('hidden');
-        btnQuiz.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-ambre-500 text-noir-950 transition';
-        btnRead.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-papier-200/70 dark:bg-noir-800 text-slate-700 dark:text-slate-300 hover:opacity-90 transition';
-      } else {
-        quizPanel.classList.add('hidden');
-        readPanel.classList.remove('hidden');
-        btnRead.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-ambre-500 text-noir-950 transition';
-        btnQuiz.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-papier-200/70 dark:bg-noir-800 text-slate-700 dark:text-slate-300 hover:opacity-90 transition';
-      }
-      updateReadingProgress();
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 280);
+      }, 3400);
     }
 
     function updateGlobalBadges() {
-      document.getElementById('streak-count').textContent = appState.streak || 1;
-      const totalDone = Object.keys(appState.completedBooks).length + Object.keys(appState.completedCapsules).length + appState.favorites.length;
-      document.getElementById('nav-archives-badge').textContent = totalDone;
+      const streakEl = document.getElementById('streak-count');
+      if (streakEl) streakEl.textContent = appState.streak || 1;
 
       const hasKey = Boolean(getPersonalApiKey());
       const dot = document.getElementById('api-status-dot');
-      const badge = document.getElementById('modal-key-badge');
-      if (hasKey) {
-        dot.className = 'w-2 h-2 rounded-full bg-ambre-400';
-        if (badge) {
-          badge.textContent = 'Clé personnelle active';
-          badge.className = 'text-[11px] px-2.5 py-0.5 rounded-full font-semibold bg-ambre-500/20 text-amber-700 dark:text-ambre-400';
-        }
-      } else {
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-        if (badge) {
-          badge.textContent = 'Mode intégré actif';
-          badge.className = 'text-[11px] px-2.5 py-0.5 rounded-full font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400';
-        }
+      if (dot) {
+        dot.className = hasKey
+          ? 'w-2 h-2 rounded-full bg-ambre-400'
+          : 'w-2 h-2 rounded-full bg-emerald-500';
+      }
+
+      const modalBadge = document.getElementById('modal-key-badge');
+      if (modalBadge) {
+        modalBadge.textContent = hasKey ? 'Clé personnelle active' : 'Mode intégré actif';
+      }
+
+      const totalCompleted =
+        Object.keys(appState.completedBooks || {}).length +
+        Object.keys(appState.completedCapsules || {}).length +
+        Object.keys(appState.completedActus || {}).length;
+      const archBadge = document.getElementById('nav-archives-badge');
+      if (archBadge) {
+        archBadge.textContent = totalCompleted;
       }
     }
 
     // =========================================================
-    // 7. ESPACE 1 : RENDU DU LIVRE DU JOUR & SON QUIZ (8+2)
+    // 7. ESPACE 1 : LIVRE DU JOUR & QUIZ (8 QCM + 2 OUVERTES)
     // =========================================================
+    function toggleBookGenPanel() {
+      const panel = document.getElementById('book-gen-panel');
+      if (panel) panel.classList.toggle('hidden');
+    }
+
+    function selectBook(bookId) {
+      if (!appState.books[bookId]) return;
+      appState.currentBookId = bookId;
+      appState.bookSubView = 'read';
+      bookMcqChoices = {};
+      bookQuizDone = false;
+      saveState();
+      renderBookSpace();
+    }
+
+    function switchBookSubView(subView) {
+      appState.bookSubView = subView === 'quiz' ? 'quiz' : 'read';
+      saveState();
+      renderBookSpace();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     function renderBookSpace() {
-      const book = appState.books[appState.currentBookId] || INITIAL_BOOK_1;
+      const book = appState.books[appState.currentBookId] || getLatestUnreadBook();
       appState.currentBookId = book.id;
 
-      // Liste déroulante des livres prêts
-      const selectEl = document.getElementById('saved-books-select');
-      const allBooks = Object.values(appState.books);
-      selectEl.innerHTML = allBooks.map((b, i) => `
-        <option value="${b.id}" ${b.id === book.id ? 'selected' : ''}>
-          #${b.sealNumber || i + 1} — ${escapeHtml(b.title)}
-        </option>
-      `).join('');
+      // Sélecteur de livres disponibles
+      const sel = document.getElementById('book-selector-select');
+      if (sel) {
+        sel.innerHTML = Object.values(appState.books).map(b => `
+          <option value="${b.id}" ${b.id === book.id ? 'selected' : ''}>
+            ${escapeHtml(b.title)}
+          </option>
+        `).join('');
+      }
 
-      document.getElementById('book-seal-number').textContent = `Dossier Livre #${book.sealNumber || 1}`;
-      document.getElementById('book-category-pill').textContent = book.category || 'Non-Fiction';
-      document.getElementById('book-read-time').textContent = `⏱️ ~${book.readTime || '12 min'}`;
-      document.getElementById('book-word-count').textContent = book.wordCount ? `• ${book.wordCount.toLocaleString('fr-FR')} mots` : '';
+      // Boutons Lecture / Quiz
+      const isQuiz = appState.bookSubView === 'quiz';
+      const btnRead = document.getElementById('btn-book-sub-read');
+      const btnQuiz = document.getElementById('btn-book-sub-quiz');
+      if (btnRead && btnQuiz) {
+        btnRead.className = !isQuiz
+          ? 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-ambre-500 text-noir-950 transition'
+          : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 transition';
+        btnQuiz.className = isQuiz
+          ? 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-ambre-500 text-noir-950 transition'
+          : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 transition';
+      }
+
+      document.getElementById('book-read-view').classList.toggle('hidden', isQuiz);
+      document.getElementById('book-quiz-view').classList.toggle('hidden', !isQuiz);
+
+      // Contenu du livre
+      document.getElementById('book-category').textContent = book.category || 'Non-Fiction';
+      document.getElementById('book-read-time').textContent = `⏱️ ${book.readTime || '12 min de lecture'}`;
+
+      const comp = appState.completedBooks[book.id];
+      const pill = document.getElementById('book-completed-pill');
+      if (pill) {
+        if (comp) {
+          pill.textContent = `✓ Lu (${comp.score}/${comp.total})`;
+          pill.classList.remove('hidden');
+        } else {
+          pill.classList.add('hidden');
+        }
+      }
+
       document.getElementById('book-title').textContent = book.title;
-      document.getElementById('book-author').textContent = `Par ${book.author}`;
-      document.getElementById('book-hook').textContent = book.hook;
-      document.getElementById('book-content').innerHTML = book.contentHtml;
+      document.getElementById('book-author').textContent = book.author || '';
+      document.getElementById('book-hook').textContent = book.hook || '';
+      document.getElementById('book-content').innerHTML = book.contentHtml || '';
 
-      const completedTag = document.getElementById('book-completed-tag');
-      completedTag.classList.toggle('hidden', !appState.completedBooks[book.id]);
+      const renderBullets = (elId, arr, bulletColor) => {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        el.innerHTML = (arr || []).map(item => `
+          <li class="flex items-start gap-2.5 leading-relaxed">
+            <span class="${bulletColor} font-bold shrink-0">▸</span>
+            <div>${item}</div>
+          </li>
+        `).join('');
+      };
+
+      renderBullets('book-main-ideas', book.mainIdeas, 'text-ambre-500');
+      renderBullets('book-golden-rules', book.goldenRules, 'text-rose-500');
+      renderBullets('book-action-steps', book.actionSteps, 'text-emerald-500');
 
       updateFavoriteButtonUI('book', book.id, 'fav-book-btn');
-
-      // Idées principales
-      document.getElementById('book-main-ideas').innerHTML = (book.mainIdeas || []).map(idea => `
-        <div class="p-4 rounded-2xl bg-papier-50 dark:bg-noir-950 border border-papier-200 dark:border-noir-800 text-sm sm:text-base leading-relaxed text-papier-800 dark:text-slate-300">
-          ${idea}
-        </div>
-      `).join('');
-
-      // Les 5 règles d'or
-      document.getElementById('book-golden-rules').innerHTML = (book.goldenRules || []).map((rule, idx) => `
-        <div class="flex items-start gap-3 text-sm sm:text-base leading-relaxed text-papier-800 dark:text-slate-200">
-          <span class="w-6 h-6 rounded-lg bg-ambre-500 text-noir-950 font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
-          <div>${rule}</div>
-        </div>
-      `).join('');
-
-      // Actions immédiates
-      document.getElementById('book-actions').innerHTML = (book.actionSteps || []).map(step => `
-        <li class="flex items-start gap-2.5 text-papier-800 dark:text-slate-300 leading-relaxed">
-          <span class="text-scelle-600 dark:text-rose-400 font-bold">▸</span>
-          <div>${step}</div>
-        </li>
-      `).join('');
-
-      applyFontSize();
       renderBookQuiz(book);
-      toggleBookSubView(appState.bookSubView || 'read');
-      updateGlobalBadges();
-    }
-
-    function selectSavedBook(bookId) {
-      if (appState.books[bookId]) {
-        appState.currentBookId = bookId;
-        appState.bookSubView = 'read';
-        saveState();
-        renderBookSpace();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
+      applyFontSize();
+      updateReadingProgress();
     }
 
     function renderBookQuiz(book) {
-      bookMcqChoices = {};
-      bookQuizDone = false;
-
-      document.getElementById('quiz-book-heading').textContent = `Interrogatoire : ${book.title}`;
-      document.getElementById('book-quiz-verdict').classList.add('hidden');
-      const submitBtn = document.getElementById('submit-book-quiz-btn');
-      submitBtn.disabled = false;
-      submitBtn.textContent = 'Valider mes réponses & Découvrir le corrigé';
-
       const mcqs = book.quiz?.mcqs || [];
-      document.getElementById('book-mcq-list').innerHTML = mcqs.map((q, qIdx) => `
-        <div class="p-5 rounded-2xl bg-papier-50 dark:bg-noir-950 border border-papier-200 dark:border-noir-800 space-y-3">
-          <div class="flex items-start gap-3">
-            <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-ambre-500/20 text-amber-800 dark:text-ambre-400 shrink-0 mt-0.5">Q${qIdx + 1}</span>
-            <h4 class="font-semibold text-sm sm:text-base text-papier-900 dark:text-white leading-snug">${escapeHtml(q.question)}</h4>
-          </div>
-          <div class="grid grid-cols-1 gap-2">
-            ${q.options.map((opt, oIdx) => `
-              <button type="button" onclick="chooseBookMcq(${qIdx}, ${oIdx})" id="bmcq-${qIdx}-${oIdx}" class="text-left p-3.5 rounded-xl border border-papier-200 dark:border-noir-800 bg-papier-100/60 dark:bg-noir-900 hover:border-ambre-500/60 text-xs sm:text-sm transition flex items-start gap-3">
-                <span class="w-5 h-5 rounded-full border border-slate-400 dark:border-slate-600 flex items-center justify-center text-[11px] font-bold shrink-0 mt-0.5">${String.fromCharCode(65 + oIdx)}</span>
-                <span>${escapeHtml(opt)}</span>
-              </button>
-            `).join('')}
-          </div>
-          <div id="bmcq-fb-${qIdx}" class="hidden p-3.5 rounded-xl text-xs sm:text-sm leading-relaxed"></div>
-        </div>
-      `).join('');
-
       const openQs = book.quiz?.openQuestions || [];
-      document.getElementById('book-open-list').innerHTML = openQs.map((oq, idx) => `
-        <div class="p-5 rounded-2xl bg-papier-50 dark:bg-noir-950 border border-papier-200 dark:border-noir-800 space-y-3">
-          <div class="flex items-start gap-3">
-            <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-scelle-600/15 text-scelle-600 dark:text-rose-400 shrink-0 mt-0.5">Ouverte #${idx + 1}</span>
-            <h5 class="font-semibold text-sm sm:text-base text-papier-900 dark:text-white leading-snug">${escapeHtml(oq.question)}</h5>
+      const mcqContainer = document.getElementById('book-mcqs-container');
+      const openContainer = document.getElementById('book-open-container');
+      if (!mcqContainer || !openContainer) return;
+
+      mcqContainer.innerHTML = mcqs.map((q, qIdx) => {
+        const chosen = bookMcqChoices[qIdx];
+        return `
+          <div class="p-5 rounded-2xl bg-papier-50 dark:bg-noir-950 border border-papier-200 dark:border-noir-800 space-y-3">
+            <div class="font-bold text-sm sm:text-base text-papier-900 dark:text-white">
+              ${qIdx + 1}. ${escapeHtml(q.question)}
+            </div>
+            <div class="space-y-2">
+              ${(q.options || []).map((opt, optIdx) => {
+                let btnCls = 'bg-papier-100 dark:bg-noir-900 border-papier-200 dark:border-noir-700 hover:border-ambre-500/60';
+                if (bookQuizDone) {
+                  if (optIdx === q.correctIndex) {
+                    btnCls = 'bg-emerald-500/20 border-emerald-500 text-emerald-900 dark:text-emerald-200 font-semibold';
+                  } else if (chosen === optIdx) {
+                    btnCls = 'bg-rose-500/20 border-rose-500 text-rose-900 dark:text-rose-200';
+                  }
+                } else if (chosen === optIdx) {
+                  btnCls = 'bg-ambre-500/20 border-ambre-500 font-semibold';
+                }
+                return `
+                  <button type="button" onclick="chooseBookMcq(${qIdx}, ${optIdx})" class="w-full text-left px-4 py-3 rounded-xl border text-xs sm:text-sm transition ${btnCls}">
+                    ${escapeHtml(opt)}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            ${
+              bookQuizDone && q.explanation
+                ? `<p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 pt-2 border-t border-papier-200 dark:border-noir-800"><strong>Explication :</strong> ${escapeHtml(q.explanation)}</p>`
+                : ''
+            }
           </div>
-          <textarea id="bopen-ans-${idx}" rows="3" placeholder="Écrivez ici 2 ou 3 phrases simples avec vos propres mots..." class="w-full p-3.5 rounded-xl bg-white dark:bg-noir-900 border border-papier-200 dark:border-noir-700 text-sm focus:outline-none focus:border-ambre-500"></textarea>
-          <div id="bopen-fb-${idx}" class="hidden p-4 rounded-xl bg-ambre-500/10 border border-ambre-500/30 space-y-2.5 text-xs sm:text-sm"></div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
+
+      openContainer.innerHTML = openQs.map((oq, idx) => {
+        const existingVal = document.getElementById(`open-q-input-${idx}`)?.value || '';
+        return `
+          <div class="p-5 rounded-2xl bg-papier-50 dark:bg-noir-950 border border-papier-200 dark:border-noir-800 space-y-3">
+            <label for="open-q-input-${idx}" class="block font-bold text-sm sm:text-base text-papier-900 dark:text-white">
+              Question ouverte ${idx + 1} : ${escapeHtml(oq.question)}
+            </label>
+            <textarea id="open-q-input-${idx}" rows="3" placeholder="Écrivez votre réponse en quelques lignes avec vos propres mots..." class="w-full p-3.5 rounded-xl bg-white dark:bg-noir-900 border border-papier-200 dark:border-noir-700 text-xs sm:text-sm focus:outline-none focus:border-ambre-500">${escapeHtml(existingVal)}</textarea>
+            <div id="open-q-feedback-${idx}" class="${bookQuizDone ? '' : 'hidden'} p-3.5 rounded-xl bg-ambre-500/10 border border-ambre-500/30 text-xs sm:text-sm space-y-1.5">
+              <div class="font-bold text-amber-800 dark:text-ambre-400">Piste de réponse attendue :</div>
+              <p class="text-papier-800 dark:text-slate-200">${escapeHtml(oq.sampleAnswer || '')}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
-    function chooseBookMcq(qIdx, oIdx) {
+    function chooseBookMcq(qIdx, optIdx) {
       if (bookQuizDone) return;
-      bookMcqChoices[qIdx] = oIdx;
-      const book = appState.books[appState.currentBookId] || INITIAL_BOOK_1;
-      const count = book.quiz.mcqs[qIdx].options.length;
-      for (let i = 0; i < count; i++) {
-        const btn = document.getElementById(`bmcq-${qIdx}-${i}`);
-        if (!btn) continue;
-        if (i === oIdx) {
-          btn.classList.add('border-ambre-500', 'bg-ambre-500/15', 'ring-1', 'ring-ambre-500');
-        } else {
-          btn.classList.remove('border-ambre-500', 'bg-ambre-500/15', 'ring-1', 'ring-ambre-500');
-        }
-      }
-    }
-
-    function resetBookQuiz() {
+      bookMcqChoices[qIdx] = optIdx;
       const book = appState.books[appState.currentBookId] || INITIAL_BOOK_1;
       renderBookQuiz(book);
-      showToast('Quiz du livre réinitialisé.');
     }
 
     async function submitBookQuiz() {
-      if (bookQuizDone) return;
       const book = appState.books[appState.currentBookId] || INITIAL_BOOK_1;
-      const mcqs = book.quiz.mcqs;
-      const openQs = book.quiz.openQuestions;
+      const mcqs = book.quiz?.mcqs || [];
+      const openQs = book.quiz?.openQuestions || [];
 
       if (Object.keys(bookMcqChoices).length < mcqs.length) {
-        showToast(`Il vous reste ${mcqs.length - Object.keys(bookMcqChoices).length} QCM à cocher !`, 'error');
+        showToast(`Répondez aux ${mcqs.length} QCM avant de valider.`, 'error');
         return;
       }
 
-      const openAnswers = openQs.map((_, i) => (document.getElementById(`bopen-ans-${i}`)?.value || '').trim());
-      if (openAnswers.some(a => a.length < 5)) {
-        showToast('Écrivez au moins une courte phrase pour chacune des 2 questions ouvertes.', 'error');
-        return;
-      }
+      const openAnswers = openQs.map((_, idx) => (document.getElementById(`open-q-input-${idx}`)?.value || '').trim());
+
+      let score = 0;
+      mcqs.forEach((q, idx) => {
+        if (bookMcqChoices[idx] === q.correctIndex) score++;
+      });
 
       bookQuizDone = true;
-      const submitBtn = document.getElementById('submit-book-quiz-btn');
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'Correction en cours...';
-
-      let correctCount = 0;
-      mcqs.forEach((q, qIdx) => {
-        const userOpt = bookMcqChoices[qIdx];
-        const ok = userOpt === q.correctIndex;
-        if (ok) correctCount++;
-
-        q.options.forEach((_, oIdx) => {
-          const btn = document.getElementById(`bmcq-${qIdx}-${oIdx}`);
-          if (!btn) return;
-          btn.classList.remove('border-ambre-500', 'ring-1', 'ring-ambre-500');
-          if (oIdx === q.correctIndex) btn.classList.add('border-emerald-500', 'bg-emerald-500/15');
-          else if (oIdx === userOpt && !ok) btn.classList.add('border-rose-500', 'bg-rose-500/15');
-        });
-
-        const fb = document.getElementById(`bmcq-fb-${qIdx}`);
-        fb.classList.remove('hidden');
-        fb.className = ok
-          ? 'p-3.5 rounded-xl text-xs sm:text-sm leading-relaxed bg-emerald-500/10 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300'
-          : 'p-3.5 rounded-xl text-xs sm:text-sm leading-relaxed bg-rose-500/10 border border-rose-500/30 text-rose-800 dark:text-rose-300';
-        fb.innerHTML = ok
-          ? `<strong>✓ Exact !</strong> ${escapeHtml(q.explanation)}`
-          : `<strong>✗ Fausse piste (Réponse ${String.fromCharCode(65 + q.correctIndex)}).</strong> ${escapeHtml(q.explanation)}`;
-      });
-
-      // Tentative d'évaluation IA Gemini + corrigé-type détaillé toujours affiché
-      let aiReviews = null;
-      try {
-        aiReviews = await evaluateOpenAnswersGemini(book.title, openQs, openAnswers);
-      } catch (e) {
-        // Hors-ligne ou sans clé : le corrigé-type et l'auto-validation prennent le relais
-      }
-
-      openQs.forEach((oq, idx) => {
-        const fb = document.getElementById(`bopen-fb-${idx}`);
-        fb.classList.remove('hidden');
-        const aiText = aiReviews?.[idx]?.feedback;
-        const aiBadge = aiReviews?.[idx]?.verdict || 'Corrigé-type & Auto-validation';
-        fb.innerHTML = `
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <span class="font-bold text-amber-800 dark:text-ambre-400">🕵️ Analyse de votre réponse</span>
-            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-ambre-500/20 text-amber-800 dark:text-ambre-300">${escapeHtml(aiBadge)}</span>
-          </div>
-          ${aiText ? `<p class="text-papier-800 dark:text-slate-200 leading-relaxed">${escapeHtml(aiText)}</p>` : ''}
-          <div class="p-3 rounded-lg bg-white/70 dark:bg-noir-900/80 border border-ambre-500/20 text-papier-800 dark:text-slate-300">
-            <strong>💡 Corrigé-type détaillé :</strong> ${escapeHtml(oq.sampleAnswer)}
-          </div>
-        `;
-      });
-
       appState.completedBooks[book.id] = {
         id: book.id,
         title: book.title,
-        score: correctCount,
+        score,
         total: mcqs.length,
         date: new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
       };
       saveState();
       updateGlobalBadges();
-      document.getElementById('book-completed-tag').classList.remove('hidden');
+      renderBookQuiz(book);
 
-      const verdict = document.getElementById('book-quiz-verdict');
-      verdict.classList.remove('hidden');
-      const grade = correctCount >= 7 ? 'Commissaire Principal 🏆' : correctCount >= 5 ? 'Inspecteur Confirmé 🕵️' : 'Enquêteur Persévérant 🔍';
-      verdict.innerHTML = `
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <span class="text-xs seal-stamp font-bold text-amber-700 dark:text-ambre-400">Affaire Classée</span>
-            <h4 class="font-display text-2xl font-extrabold text-papier-900 dark:text-white mt-0.5">Score : ${correctCount} / ${mcqs.length} — ${grade}</h4>
-            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1">Ce livre rejoint vos Archives ! Envie d'une capsule courte de 3 minutes pour compléter votre journée ?</p>
-          </div>
-          <button onclick="switchSpace('pieces'); window.scrollTo({top:0, behavior:'smooth'});" class="px-5 py-3 rounded-xl font-bold text-xs sm:text-sm bg-ambre-500 hover:bg-ambre-400 text-noir-950 transition whitespace-nowrap">
-            Explorer les 6 Pièces à Conviction →
-          </button>
-        </div>
-      `;
-      submitBtn.textContent = 'Affaire Classée ✓';
-      showToast(`Livre validé (${correctCount}/${mcqs.length}) !`, 'success');
+      // Rétablir le texte saisi dans les champs ouverts après le rendu
+      openAnswers.forEach((val, idx) => {
+        const el = document.getElementById(`open-q-input-${idx}`);
+        if (el) el.value = val;
+      });
+
+      const banner = document.getElementById('book-quiz-result-banner');
+      if (banner) {
+        banner.classList.remove('hidden');
+        banner.innerHTML = `<strong>Résultat QCM : ${score} / ${mcqs.length}</strong> — Ce livre est désormais classé dans vos Archives ! Consultez ci-dessous les explications et pistes de correction.`;
+      }
+
+      // Évaluation IA optionnelle si l'utilisateur a rédigé ses réponses ouvertes et configuré une clé
+      if (openAnswers.some(a => a.length > 5) && getPersonalApiKey()) {
+        try {
+          const reviews = await evaluateOpenAnswersGemini(book.title, openQs, openAnswers);
+          if (Array.isArray(reviews)) {
+            reviews.forEach((rev, idx) => {
+              const fb = document.getElementById(`open-q-feedback-${idx}`);
+              if (fb && rev) {
+                fb.innerHTML = `
+                  <div class="font-bold text-emerald-700 dark:text-emerald-400">Avis IA : ${escapeHtml(rev.verdict || '')}</div>
+                  <p class="text-papier-800 dark:text-slate-200">${escapeHtml(rev.feedback || '')}</p>
+                  <div class="pt-1 text-xs text-slate-500"><strong>Corrigé-type :</strong> ${escapeHtml(openQs[idx]?.sampleAnswer || '')}</div>
+                `;
+              }
+            });
+          }
+        } catch {
+          // On conserve le corrigé-type déjà affiché
+        }
+      }
+
+      showToast(`Quiz validé (${score}/${mcqs.length}) !`, 'success');
+    }
+
+    function resetBookQuiz() {
+      bookMcqChoices = {};
+      bookQuizDone = false;
+      const banner = document.getElementById('book-quiz-result-banner');
+      if (banner) banner.classList.add('hidden');
+      const book = appState.books[appState.currentBookId] || INITIAL_BOOK_1;
+      renderBookQuiz(book);
     }
 
     // =========================================================
-    // 8. ESPACE 2 : LES 6 PIÈCES À CONVICTION & MINI-QUIZ FLASH
+    // 7B. ESPACE 3 : ACTUS — LISTE DE RÉSUMÉS & LECTURE AU CLIC
     // =========================================================
-    function renderPiecesSpace() {
-      const grid = document.getElementById('rubriques-grid');
-      grid.innerHTML = RUBRIQUES_META.map(r => {
-        const isActive = r.id === appState.activeRubriqueId;
-        const episodesInRub = Object.values(appState.capsules).filter(c => c.rubriqueId === r.id);
-        const doneInRub = episodesInRub.filter(c => appState.completedCapsules[c.id]).length;
+    function openActuDetail(actuId) {
+      if (!appState.actus[actuId]) return;
+      appState.currentActuId = actuId;
+      actuOpenMode = true;
+      saveState();
+      switchSpace('actus', true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 
+    function closeActuDetail() {
+      actuOpenMode = false;
+      renderActusSpace();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderActusSpace() {
+      const listView = document.getElementById('actus-list-view');
+      const readerCard = document.getElementById('actu-reader-card');
+      if (!listView || !readerCard) return;
+
+      if (actuOpenMode) {
+        listView.classList.add('hidden');
+        readerCard.classList.remove('hidden');
+        renderCurrentActu();
+        updateReadingProgress();
+        return;
+      }
+
+      readerCard.classList.add('hidden');
+      listView.classList.remove('hidden');
+
+      const allActus = Object.values(appState.actus).reverse();
+      const grid = document.getElementById('actus-cards-grid');
+      grid.innerHTML = allActus.map(a => {
+        const isDone = Boolean(appState.completedActus?.[a.id]);
         return `
-          <button type="button" onclick="selectRubrique('${r.id}')" class="text-left p-4 rounded-2xl border transition flex flex-col justify-between gap-2 ${
-            isActive
-              ? 'bg-ambre-500/15 border-ambre-500 shadow-md ring-1 ring-ambre-500'
-              : 'bg-papier-100 dark:bg-noir-900 border-papier-200 dark:border-noir-800 hover:border-ambre-500/50'
-          }">
-            <div class="flex items-center justify-between w-full">
-              <span class="text-2xl">${r.icon}</span>
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-papier-200 dark:bg-noir-800 text-slate-600 dark:text-slate-300">
-                ${doneInRub}/${episodesInRub.length} lu${episodesInRub.length > 1 ? 's' : ''}
-              </span>
+          <button type="button" onclick="openActuDetail('${a.id}')" class="w-full text-left p-5 sm:p-6 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 hover:border-ambre-500 transition space-y-2.5 block">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="font-bold text-emerald-700 dark:text-emerald-400">${escapeHtml(a.categoryLabel || 'Actualité')} • ${escapeHtml(a.dateLabel || '')}</span>
+              <span class="text-slate-500 dark:text-slate-400">${isDone ? '✓ Lue' : escapeHtml(a.readTime || '4 min')}</span>
             </div>
-            <div>
-              <h3 class="font-display font-bold text-base text-papier-900 dark:text-white">${r.num}. ${escapeHtml(r.title)}</h3>
-              <p class="text-xs text-slate-600 dark:text-slate-400 line-clamp-1">${escapeHtml(r.subtitle)}</p>
-            </div>
+            <h3 class="font-display font-bold text-lg sm:text-xl text-papier-900 dark:text-white leading-snug">${escapeHtml(a.title)}</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(a.subtitle || '')}</p>
           </button>
         `;
       }).join('');
 
-      renderCurrentCapsule();
+      updateReadingProgress();
     }
 
-    function selectRubrique(rubriqueId) {
-      appState.activeRubriqueId = rubriqueId;
-      const episodes = Object.values(appState.capsules).filter(c => c.rubriqueId === rubriqueId);
-      if (episodes.length > 0 && (!appState.capsules[appState.currentCapsuleId] || appState.capsules[appState.currentCapsuleId].rubriqueId !== rubriqueId)) {
-        appState.currentCapsuleId = episodes[episodes.length - 1].id;
+    // =========================================================
+    // 8. ESPACE 2 : CULTURE — FILTRES SOBRES & LECTURE AU CLIC
+    // =========================================================
+    function setCultureFilter(filterId) {
+      appState.cultureFilter = filterId;
+      if (filterId !== 'all') {
+        appState.activeRubriqueId = filterId;
       }
       saveState();
       renderPiecesSpace();
     }
 
-    function selectCapsuleById(capId) {
+    function openCapsuleDetail(capId) {
       const cap = appState.capsules[capId];
       if (!cap) return;
       appState.currentCapsuleId = cap.id;
       appState.activeRubriqueId = cap.rubriqueId;
+      pieceOpenMode = true;
       saveState();
+      switchSpace('pieces', true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closeCapsuleDetail() {
+      pieceOpenMode = false;
       renderPiecesSpace();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function handleGeneratePiece() {
+      const currentFilter = appState.cultureFilter || 'all';
+      if (currentFilter !== 'all') {
+        generateNewEpisodeForCurrentRubrique(currentFilter);
+      } else {
+        generateRandomCapsule();
+      }
+    }
+
+    function renderPiecesSpace() {
+      const listView = document.getElementById('pieces-list-view');
+      const readerCard = document.getElementById('piece-reader-card');
+
+      if (pieceOpenMode) {
+        listView.classList.add('hidden');
+        readerCard.classList.remove('hidden');
+        renderCurrentCapsule();
+        updateReadingProgress();
+        return;
+      }
+
+      readerCard.classList.add('hidden');
+      listView.classList.remove('hidden');
+
+      const activeFilter = appState.cultureFilter || 'all';
+      const pillsEl = document.getElementById('rubriques-pills');
+      const filterItems = [
+        { id: 'all', label: 'Toutes' },
+        ...RUBRIQUES_META.map(r => ({ id: r.id, label: r.shortTitle }))
+      ];
+
+      pillsEl.innerHTML = filterItems.map(item => {
+        const isSelected = item.id === activeFilter;
+        return `
+          <button type="button" onclick="setCultureFilter('${item.id}')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition border ${
+            isSelected
+              ? 'bg-ambre-500 text-noir-950 border-ambre-500 font-bold'
+              : 'bg-papier-100 dark:bg-noir-900 text-slate-600 dark:text-slate-300 border-papier-200 dark:border-noir-800 hover:border-ambre-500/60'
+          }">
+            ${escapeHtml(item.label)}
+          </button>
+        `;
+      }).join('');
+
+      const genBtn = document.getElementById('btn-gen-piece');
+      if (genBtn) {
+        const rubObj = RUBRIQUES_META.find(r => r.id === activeFilter);
+        genBtn.textContent = rubObj ? `+ ${rubObj.shortTitle}` : '+ Nouvel épisode';
+      }
+
+      const allCaps = Object.values(appState.capsules).reverse();
+      const filteredCaps = activeFilter === 'all'
+        ? allCaps
+        : allCaps.filter(c => c.rubriqueId === activeFilter);
+
+      const cardsList = document.getElementById('pieces-cards-list');
+      cardsList.innerHTML = filteredCaps.map(c => {
+        const rub = RUBRIQUES_META.find(r => r.id === c.rubriqueId) || RUBRIQUES_META[0];
+        const isDone = Boolean(appState.completedCapsules[c.id]);
+        return `
+          <button type="button" onclick="openCapsuleDetail('${c.id}')" class="w-full text-left p-5 sm:p-6 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 hover:border-ambre-500 transition space-y-2.5 block">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="font-bold text-amber-700 dark:text-ambre-400">${escapeHtml(rub.title)}</span>
+              <span class="text-slate-500 dark:text-slate-400">${isDone ? '✓ Lue' : escapeHtml(c.readTime || '4 min')}</span>
+            </div>
+            <h3 class="font-display font-bold text-lg sm:text-xl text-papier-900 dark:text-white leading-snug">${escapeHtml(c.title)}</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(c.subtitle || '')}</p>
+          </button>
+        `;
+      }).join('');
+
+      updateReadingProgress();
     }
 
     function renderCurrentCapsule() {
-      let cap = appState.capsules[appState.currentCapsuleId];
-      if (!cap || cap.rubriqueId !== appState.activeRubriqueId) {
-        const list = Object.values(appState.capsules).filter(c => c.rubriqueId === appState.activeRubriqueId);
-        cap = list[0] || INITIAL_CAPSULES[0];
-        appState.currentCapsuleId = cap.id;
-      }
+      const cap = appState.capsules[appState.currentCapsuleId] || INITIAL_CAPSULES[0];
+      appState.currentCapsuleId = cap.id;
 
       const rubMeta = RUBRIQUES_META.find(r => r.id === cap.rubriqueId) || RUBRIQUES_META[0];
-      const episodes = Object.values(appState.capsules).filter(c => c.rubriqueId === cap.rubriqueId);
       const isDone = Boolean(appState.completedCapsules[cap.id]);
 
-      document.getElementById('cap-rubrique-badge').textContent = `${rubMeta.icon} ${rubMeta.title}`;
+      document.getElementById('cap-rubrique-badge').textContent = rubMeta.title;
       document.getElementById('cap-read-time').textContent = `⏱️ ${cap.readTime || '4 min de lecture'}`;
       document.getElementById('cap-completed-pill').classList.toggle('hidden', !isDone);
-
-      const epSelect = document.getElementById('cap-episodes-select');
-      epSelect.innerHTML = episodes.map((ep, i) => `
-        <option value="${ep.id}" ${ep.id === cap.id ? 'selected' : ''}>
-          Épisode #${i + 1} — ${escapeHtml(ep.title)}
-        </option>
-      `).join('');
 
       document.getElementById('cap-title').textContent = cap.title;
       document.getElementById('cap-subtitle').textContent = cap.subtitle;
@@ -1536,8 +1792,81 @@
       renderPiecesSpace();
     }
 
+    function renderCurrentActu() {
+      const actu = appState.actus[appState.currentActuId] || INITIAL_ACTUS[0];
+      if (!actu) return;
+      appState.currentActuId = actu.id;
+
+      const isDone = Boolean(appState.completedActus?.[actu.id]);
+      document.getElementById('actu-badge').textContent = actu.categoryLabel || '📰 Actualité';
+      document.getElementById('actu-date').textContent = actu.dateLabel ? `📅 ${actu.dateLabel}` : '';
+      document.getElementById('actu-read-time').textContent = `⏱️ ${actu.readTime || '4 min de lecture'}`;
+      document.getElementById('actu-completed-pill').classList.toggle('hidden', !isDone);
+
+      document.getElementById('actu-title').textContent = actu.title;
+      document.getElementById('actu-subtitle').textContent = actu.subtitle || '';
+      document.getElementById('actu-content').innerHTML = actu.contentHtml || '';
+
+      const factsEl = document.getElementById('actu-key-facts');
+      factsEl.innerHTML = (actu.keyFacts || []).map(f => `
+        <li class="flex items-start gap-2.5 leading-relaxed">
+          <span class="text-ambre-500 font-bold shrink-0">▸</span>
+          <div>${f}</div>
+        </li>
+      `).join('');
+
+      const sourcesWrapper = document.getElementById('actu-sources-wrapper');
+      const sourcesList = document.getElementById('actu-sources-list');
+      if (Array.isArray(actu.sources) && actu.sources.length > 0) {
+        sourcesWrapper.classList.remove('hidden');
+        sourcesList.innerHTML = actu.sources.map(s => `
+          <a href="${escapeHtml(s.uri)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-papier-50 dark:bg-noir-950 border border-papier-200 dark:border-noir-700 hover:border-ambre-500 text-amber-800 dark:text-ambre-400 transition">
+            <span>🔗</span>
+            <span class="truncate max-w-[260px]">${escapeHtml(s.title)}</span>
+          </a>
+        `).join('');
+      } else {
+        sourcesWrapper.classList.add('hidden');
+      }
+
+      const markBtn = document.getElementById('mark-actu-read-btn');
+      if (markBtn) {
+        if (isDone) {
+          markBtn.textContent = '✓ Actualité classée (Marquer comme non lue)';
+          markBtn.className = 'px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-500/40 transition';
+        } else {
+          markBtn.textContent = '✓ Classer cette actualité (Marquer comme lue)';
+          markBtn.className = 'px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-ambre-500 hover:bg-ambre-400 text-noir-950 shadow-md transition';
+        }
+      }
+
+      updateFavoriteButtonUI('actu', actu.id, 'fav-actu-btn');
+      applyFontSize();
+    }
+
+    function toggleActuReadStatus() {
+      const actu = appState.actus[appState.currentActuId];
+      if (!actu) return;
+
+      if (!appState.completedActus) appState.completedActus = {};
+      if (appState.completedActus[actu.id]) {
+        delete appState.completedActus[actu.id];
+        showToast('Actualité remise en « À lire ».');
+      } else {
+        appState.completedActus[actu.id] = {
+          id: actu.id,
+          title: actu.title,
+          date: new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
+        };
+        showToast('Actualité classée dans vos Archives !', 'success');
+      }
+      saveState();
+      updateGlobalBadges();
+      renderActusSpace();
+    }
+
     // =========================================================
-    // 9. FAVORIS & ESPACE 3 ARCHIVES
+    // 9. FAVORIS & ESPACE 4 ARCHIVES
     // =========================================================
     function isFavorited(type, id) {
       return appState.favorites.some(f => f.type === type && f.id === id);
@@ -1569,6 +1898,7 @@
       updateGlobalBadges();
       if (type === 'book') updateFavoriteButtonUI('book', id, 'fav-book-btn');
       if (type === 'capsule') updateFavoriteButtonUI('capsule', id, 'fav-capsule-btn');
+      if (type === 'actu') updateFavoriteButtonUI('actu', id, 'fav-actu-btn');
       if (appState.activeSpace === 'archives') renderArchivesSpace();
     }
 
@@ -1579,105 +1909,208 @@
         switchSpace('livre');
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } else if (type === 'capsule' && appState.capsules[id]) {
-        appState.currentCapsuleId = id;
-        appState.activeRubriqueId = appState.capsules[id].rubriqueId;
-        switchSpace('pieces');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        openCapsuleDetail(id);
+      } else if (type === 'actu' && appState.actus[id]) {
+        openActuDetail(id);
       }
     }
 
+    function goToTabFromArchives(targetSpace) {
+      if (targetSpace === 'livre') {
+        const nextBook = getLatestUnreadBook();
+        if (nextBook) appState.currentBookId = nextBook.id;
+        appState.bookSubView = 'read';
+        switchSpace('livre');
+      } else if (targetSpace === 'pieces') {
+        appState.cultureFilter = 'all';
+        pieceOpenMode = false;
+        switchSpace('pieces');
+      } else if (targetSpace === 'actus') {
+        actuOpenMode = false;
+        switchSpace('actus');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     function renderArchivesSpace() {
-      const doneBooks = Object.values(appState.completedBooks);
-      const doneCaps = Object.values(appState.completedCapsules);
+      const allBooks = Object.values(appState.books);
+      const readBooksCount = allBooks.filter(b => Boolean(appState.completedBooks?.[b.id])).length;
+      const unreadBooksCount = Math.max(0, allBooks.length - readBooksCount);
 
-      document.getElementById('stat-books-count').textContent = doneBooks.length;
-      document.getElementById('stat-capsules-count').textContent = doneCaps.length;
-      document.getElementById('stat-favs-count').textContent = appState.favorites.length;
+      const allCaps = Object.values(appState.capsules);
+      const readCapsCount = allCaps.filter(c => Boolean(appState.completedCapsules?.[c.id])).length;
+      const unreadCapsCount = Math.max(0, allCaps.length - readCapsCount);
 
-      if (doneBooks.length > 0) {
-        const sumScore = doneBooks.reduce((acc, x) => acc + (x.score || 0), 0);
-        const sumTotal = doneBooks.reduce((acc, x) => acc + (x.total || 1), 0);
-        const pct = Math.round((sumScore / sumTotal) * 100);
-        document.getElementById('stat-avg-quiz').textContent = `${pct}%`;
-      } else {
-        document.getElementById('stat-avg-quiz').textContent = '—';
+      const allActus = Object.values(appState.actus);
+      const readActusCount = allActus.filter(a => Boolean(appState.completedActus?.[a.id])).length;
+      const unreadActusCount = Math.max(0, allActus.length - readActusCount);
+
+      const totalItems = allBooks.length + allCaps.length + allActus.length;
+      const totalRead = readBooksCount + readCapsCount + readActusCount;
+      const totalUnread = unreadBooksCount + unreadCapsCount + unreadActusCount;
+      const globalPct = totalItems > 0 ? Math.round((totalRead / totalItems) * 100) : 0;
+
+      // Moyenne des quiz livres si au moins un livre a été validé
+      const doneBooksEntries = Object.values(appState.completedBooks || {});
+      let quizNoteHtml = '';
+      if (doneBooksEntries.length > 0) {
+        const sumScore = doneBooksEntries.reduce((acc, x) => acc + (x.score || 0), 0);
+        const sumTotal = doneBooksEntries.reduce((acc, x) => acc + (x.total || 1), 0);
+        const avgQuiz = Math.round((sumScore / sumTotal) * 100);
+        quizNoteHtml = `<span class="text-xs font-semibold text-amber-700 dark:text-ambre-400">Précision aux quiz : ${avgQuiz} %</span>`;
       }
 
-      // Favoris épinglés
-      const favContainer = document.getElementById('favorites-list');
-      if (appState.favorites.length === 0) {
-        favContainer.innerHTML = `
-          <div class="p-5 rounded-2xl bg-papier-50 dark:bg-noir-950 border border-dashed border-papier-200 dark:border-noir-700 text-xs sm:text-sm text-slate-500 text-center">
-            Aucun dossier épinglé pour l'instant. Cliquez sur <strong>« ☆ Épingler aux favoris »</strong> sur un livre ou une pièce à conviction pour le retrouver ici.
-          </div>
-        `;
-      } else {
-        favContainer.innerHTML = appState.favorites.map(fav => {
-          const item = fav.type === 'book' ? appState.books[fav.id] : appState.capsules[fav.id];
-          if (!item) return '';
-          const descText = fav.type === 'book' ? item.author : item.subtitle;
-          const badge = fav.type === 'book' ? '📖 Livre' : '🕵️ Pièce à Conviction';
-          return `
-            <div class="p-4 rounded-2xl bg-papier-50 dark:bg-noir-950 border border-ambre-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div class="space-y-1">
-                <div class="flex items-center gap-2">
-                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-ambre-500/20 text-amber-800 dark:text-ambre-400">${badge}</span>
-                  <h4 class="font-display font-bold text-base text-papier-900 dark:text-white">${escapeHtml(item.title)}</h4>
-                </div>
-                <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">${escapeHtml(descText || '')}</p>
+      const pctBadge = document.getElementById('archives-global-pct');
+      if (pctBadge) pctBadge.textContent = `${globalPct} % accompli`;
+
+      // 1. Bilan global motivant
+      const globalSummaryEl = document.getElementById('archives-global-summary');
+      if (globalSummaryEl) {
+        const motivationMsg =
+          totalUnread === 0
+            ? "Bravo, vous êtes à jour sur tous vos dossiers ! Générez un nouveau livre ou épisode quand vous le souhaitez."
+            : totalRead === 0
+            ? "Votre parcours commence ici : chaque lecture validée fait progresser votre compteur."
+            : `Belle dynamique ! Vous avez déjà terminé ${totalRead} lecture${totalRead > 1 ? 's' : ''}, continuez à votre rythme.`;
+
+        globalSummaryEl.innerHTML = `
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div class="flex items-center gap-6 sm:gap-10">
+              <div>
+                <div class="text-xs uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Déjà lu</div>
+                <div class="font-display text-3xl sm:text-4xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">${totalRead}</div>
               </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <button onclick="openFromArchives('${fav.type}', '${fav.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-ambre-500 text-noir-950 hover:bg-ambre-400 transition">Relire</button>
-                <button onclick="toggleFavorite('${fav.type}', '${fav.id}')" class="px-2.5 py-1.5 rounded-xl text-xs bg-papier-200 dark:bg-noir-800 text-slate-500 hover:text-rose-500 transition" title="Retirer">✕</button>
+              <div class="h-10 w-px bg-papier-200 dark:bg-noir-700"></div>
+              <div>
+                <div class="text-xs uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Reste à lire</div>
+                <div class="font-display text-3xl sm:text-4xl font-extrabold text-papier-900 dark:text-white mt-0.5">${totalUnread}</div>
               </div>
             </div>
+            ${quizNoteHtml}
+          </div>
+
+          <div class="w-full h-2.5 rounded-full bg-papier-200 dark:bg-noir-800 overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-ambre-500 to-emerald-500 rounded-full transition-all duration-500" style="width: ${globalPct}%"></div>
+          </div>
+
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">${escapeHtml(motivationMsg)}</p>
+        `;
+      }
+
+      // 2. Les 3 encarts synthétiques cliquables qui renvoient au bon onglet
+      const cardsEl = document.getElementById('archives-summary-cards');
+      if (cardsEl) {
+        const categories = [
+          {
+            target: 'livre',
+            label: 'Livres',
+            tabName: 'Voir Livre →',
+            read: readBooksCount,
+            unread: unreadBooksCount,
+            total: allBooks.length,
+            barColor: 'bg-ambre-500',
+            accentText: 'text-amber-700 dark:text-ambre-400',
+            statusText:
+              unreadBooksCount > 0
+                ? `${unreadBooksCount} résumé${unreadBooksCount > 1 ? 's' : ''} de livre vous attend${unreadBooksCount > 1 ? 'ent' : ''}.`
+                : 'Tous vos livres actuels sont lus — prêt pour le prochain !'
+          },
+          {
+            target: 'pieces',
+            label: 'Culture',
+            tabName: 'Voir Culture →',
+            read: readCapsCount,
+            unread: unreadCapsCount,
+            total: allCaps.length,
+            barColor: 'bg-rose-500',
+            accentText: 'text-rose-700 dark:text-rose-400',
+            statusText:
+              unreadCapsCount > 0
+                ? `${unreadCapsCount} pièce${unreadCapsCount > 1 ? 's' : ''} de culture générale restante${unreadCapsCount > 1 ? 's' : ''} à découvrir.`
+                : 'Les 6 rubriques actuelles sont lues — tirez un nouvel épisode !'
+          },
+          {
+            target: 'actus',
+            label: 'Actualités',
+            tabName: 'Voir Actus →',
+            read: readActusCount,
+            unread: unreadActusCount,
+            total: allActus.length,
+            barColor: 'bg-emerald-500',
+            accentText: 'text-emerald-700 dark:text-emerald-400',
+            statusText:
+              unreadActusCount > 0
+                ? `${unreadActusCount} actualité${unreadActusCount > 1 ? 's' : ''} non lue${unreadActusCount > 1 ? 's' : ''} disponible${unreadActusCount > 1 ? 's' : ''}.`
+                : 'Toutes les actualités sont lues — actualisez pour de nouvelles dépêches.'
+          }
+        ];
+
+        cardsEl.innerHTML = categories.map(cat => {
+          const pct = cat.total > 0 ? Math.round((cat.read / cat.total) * 100) : 0;
+          return `
+            <button type="button" onclick="goToTabFromArchives('${cat.target}')" class="w-full text-left p-5 sm:p-6 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 hover:border-ambre-500 transition space-y-3 block group">
+              <div class="flex items-center justify-between gap-3">
+                <h3 class="font-display text-xl font-bold text-papier-900 dark:text-white">${cat.label}</h3>
+                <span class="text-xs font-bold ${cat.accentText} group-hover:translate-x-0.5 transition-transform">${cat.tabName}</span>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs sm:text-sm">
+                <span class="font-semibold text-emerald-700 dark:text-emerald-400">✓ Lus : ${cat.read}</span>
+                <span class="font-semibold text-papier-800 dark:text-slate-200">À lire : ${cat.unread}</span>
+              </div>
+
+              <div class="w-full h-2 rounded-full bg-papier-200 dark:bg-noir-800 overflow-hidden">
+                <div class="h-full ${cat.barColor} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+              </div>
+
+              <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(cat.statusText)}</p>
+            </button>
           `;
         }).join('');
       }
 
-      // Liste des Livres
-      const booksListEl = document.getElementById('archives-books-list');
-      booksListEl.innerHTML = Object.values(appState.books).map(b => {
-        const comp = appState.completedBooks[b.id];
-        return `
-          <div onclick="openFromArchives('book', '${b.id}')" class="cursor-pointer p-4 rounded-2xl bg-papier-50 dark:bg-noir-950 border border-papier-200 dark:border-noir-800 hover:border-ambre-500/50 transition flex items-center justify-between gap-3">
-            <div>
-              <h4 class="font-bold text-sm text-papier-900 dark:text-white">${escapeHtml(b.title)}</h4>
-              <p class="text-xs text-slate-500">${escapeHtml(b.author)}</p>
-            </div>
-            ${
-              comp
-                ? `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 shrink-0">✓ ${comp.score}/${comp.total}</span>`
-                : `<span class="px-2.5 py-1 rounded-full text-xs font-medium bg-papier-200 dark:bg-noir-800 text-slate-500 shrink-0">À lire</span>`
-            }
-          </div>
-        `;
-      }).join('');
+      // 3. Favoris épinglés (uniquement visible si au moins un dossier est épinglé)
+      const favWrapper = document.getElementById('favorites-wrapper');
+      const favContainer = document.getElementById('favorites-list');
+      if (favWrapper && favContainer) {
+        const validFavs = (appState.favorites || []).filter(fav => {
+          if (fav.type === 'book') return Boolean(appState.books[fav.id]);
+          if (fav.type === 'capsule') return Boolean(appState.capsules[fav.id]);
+          if (fav.type === 'actu') return Boolean(appState.actus[fav.id]);
+          return false;
+        });
 
-      // Liste des Capsules
-      const capsListEl = document.getElementById('archives-capsules-list');
-      capsListEl.innerHTML = Object.values(appState.capsules).map(c => {
-        const rub = RUBRIQUES_META.find(r => r.id === c.rubriqueId);
-        const comp = appState.completedCapsules[c.id];
-        return `
-          <div onclick="openFromArchives('capsule', '${c.id}')" class="cursor-pointer p-4 rounded-2xl bg-papier-50 dark:bg-noir-950 border border-papier-200 dark:border-noir-800 hover:border-ambre-500/50 transition flex items-center justify-between gap-3">
-            <div>
-              <span class="text-[11px] text-amber-700 dark:text-ambre-400 font-semibold">${rub ? `${rub.icon} ${escapeHtml(rub.title)}` : ''}</span>
-              <h4 class="font-bold text-sm text-papier-900 dark:text-white">${escapeHtml(c.title)}</h4>
-            </div>
-            ${
-              comp
-                ? `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 shrink-0">✓ Lue</span>`
-                : `<span class="px-2.5 py-1 rounded-full text-xs font-medium bg-papier-200 dark:bg-noir-800 text-slate-500 shrink-0">À lire</span>`
-            }
-          </div>
-        `;
-      }).join('');
+        if (validFavs.length === 0) {
+          favWrapper.classList.add('hidden');
+        } else {
+          favWrapper.classList.remove('hidden');
+          favContainer.innerHTML = validFavs.map(fav => {
+            const item =
+              fav.type === 'book'
+                ? appState.books[fav.id]
+                : fav.type === 'capsule'
+                ? appState.capsules[fav.id]
+                : appState.actus[fav.id];
+            const typeLabel = fav.type === 'book' ? 'Livre' : fav.type === 'capsule' ? 'Culture' : 'Actus';
+            return `
+              <div class="p-3.5 rounded-xl bg-papier-50 dark:bg-noir-950 border border-papier-200 dark:border-noir-800 flex items-center justify-between gap-3">
+                <button type="button" onclick="openFromArchives('${fav.type}', '${fav.id}')" class="text-left flex-1 min-w-0">
+                  <span class="text-[11px] font-bold text-amber-700 dark:text-ambre-400">${typeLabel}</span>
+                  <div class="font-semibold text-sm text-papier-900 dark:text-white truncate">${escapeHtml(item.title)}</div>
+                </button>
+                <button type="button" onclick="toggleFavorite('${fav.type}', '${fav.id}')" class="px-2 py-1 rounded-lg text-xs text-slate-400 hover:text-rose-500 transition" title="Retirer">✕</button>
+              </div>
+            `;
+          }).join('');
+        }
+      }
     }
 
     // =========================================================
-    // 10. INTÉGRATION API GEMINI (LIVRES, CAPSULES & CORRECTION)
+    // 10. INTÉGRATION API GEMINI (LIVRES, CAPSULES, ACTUS WEB & CORRECTION)
     // =========================================================
+    const apiKey = ""; // Clé fournie par l'environnement ou surchargée par la clé personnelle dans localStorage
+
     function setLoading(visible, title = '', step = '', progressPct = 35) {
       const overlay = document.getElementById('loading-overlay');
       if (!overlay) return;
@@ -1691,48 +2124,154 @@
       document.getElementById('loading-bar').style.width = `${progressPct}%`;
     }
 
-    async function callGeminiJSON(promptText) {
-      const apiKey = getPersonalApiKey();
-      if (!apiKey) {
-        openSettingsModal();
-        throw new Error("Veuillez renseigner votre clé API Gemini gratuite dans « IA & PWA » pour générer de nouveaux dossiers inédits.");
-      }
-
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: promptText }] }],
-          generationConfig: {
-            temperature: 0.8,
-            responseMimeType: 'application/json'
-          }
-        })
-      });
-
-      if (!response.ok) {
+    async function fetchWithExponentialBackoff(url, options, maxRetries = 3) {
+      let delay = 1000;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        const response = await fetch(url, options);
+        if (response.ok) return response;
+        if ((response.status === 429 || response.status >= 500) && attempt < maxRetries) {
+          await new Promise(res => setTimeout(res, delay));
+          delay *= 2;
+          continue;
+        }
         const errData = await response.json().catch(() => ({}));
-        const msg = errData?.error?.message || `Erreur API Gemini (${response.status})`;
+        const msg = errData?.error?.message || `Erreur API Gemini (${response.status}) — vérifiez votre clé dans « IA & PWA ».`;
         throw new Error(msg);
       }
+    }
+
+    function extractFirstJsonObject(rawText) {
+      const cleaned = String(rawText || '').replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+      try {
+        return JSON.parse(cleaned);
+      } catch {
+        const firstBrace = cleaned.indexOf('{');
+        const lastBrace = cleaned.lastIndexOf('}');
+        if (firstBrace !== -1 && lastBrace > firstBrace) {
+          return JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
+        }
+        throw new Error("Réponse IA incomplète : réessayez dans un instant.");
+      }
+    }
+
+    async function callGeminiJSON(promptText, useGoogleSearch = false) {
+      const activeKey = getPersonalApiKey() || apiKey;
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(activeKey)}`;
+
+      const payload = {
+        contents: [{ parts: [{ text: promptText }] }]
+      };
+
+      if (useGoogleSearch) {
+        payload.tools = [{ google_search: {} }];
+      } else {
+        payload.generationConfig = {
+          temperature: 0.75,
+          responseMimeType: 'application/json'
+        };
+      }
+
+      const response = await fetchWithExponentialBackoff(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
 
       const data = await response.json();
-      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-      const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
-      return JSON.parse(cleaned);
+      const candidate = data?.candidates?.[0];
+      const parts = candidate?.content?.parts || [];
+      const rawText = parts.map(p => p.text || '').join('\n');
+      const parsed = extractFirstJsonObject(rawText);
+
+      let sources = [];
+      const attributions = candidate?.groundingMetadata?.groundingAttributions;
+      if (Array.isArray(attributions)) {
+        sources = attributions
+          .map(attr => ({
+            uri: attr.web?.uri,
+            title: attr.web?.title
+          }))
+          .filter(s => s.uri && s.title)
+          .slice(0, 5);
+      }
+
+      return useGoogleSearch ? { parsed, sources } : parsed;
+    }
+
+    async function generateLiveActu() {
+      const existingTitles = Object.values(appState.actus).map(a => a.title).join(' | ');
+      const todayFr = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+
+      try {
+        setLoading(
+          true,
+          'Recherche des actualités du jour...',
+          'Vérification des sources en direct avec Google Search et rédaction du dossier factuel...',
+          50
+        );
+
+        const prompt = `Nous sommes le ${todayFr}. Tu es un grand journaliste d'investigation scientifique et géopolitique au style précis, factuel et captivant comme un polar documentaire.
+Utilise Google Search pour trouver une véritable actualité majeure et vérifiée du jour ou des derniers jours (avancée scientifique, IA, mathématiques, espace ou événement mondial marquant).
+Évite de répéter exactement ces dossiers déjà présents : [${existingTitles}].
+
+CONSIGNES IMPÉRATIVES :
+1. 100 % FACTUEL : Dates exactes, noms des chercheurs, institutions, pays, chiffres vérifiés. N'invente aucun fait.
+2. AUCUN EFFET MONDAIN : Interdiction d'écrire « racontez cela à vos amis », « brillez en dîner » ou d'interpeller artificiellement le lecteur. On veut uniquement l'histoire, le contexte, le mécanisme expliqué simplement et les enjeux réels.
+3. Longueur du récit ("contentHtml") : environ 550 à 750 mots (4 à 5 minutes de lecture), structuré en 4 paragraphes HTML (<p class="dropcap"> pour le premier paragraphe, puis <p>, avec <strong> et <em>).
+
+Réponds UNIQUEMENT avec un objet JSON valide respectant strictement ce schéma (sans texte autour) :
+{
+  "group": "sciences",
+  "categoryLabel": "🔬 Sciences & IA ou 🌍 Monde (avec emoji)",
+  "dateLabel": "Date précise de l'événement",
+  "readTime": "4 min de lecture",
+  "title": "Titre factuel et percutant de l'actualité",
+  "subtitle": "Résumé clair de l'actualité en 2 phrases pour l'aperçu",
+  "keyFacts": [
+    "<strong>Le fait :</strong> ...",
+    "<strong>Le décryptage :</strong> ...",
+    "<strong>L'enjeu :</strong> ..."
+  ],
+  "contentHtml": "<p class=\\"dropcap\\">...</p><p>...</p><p>...</p><p>...</p>"
+}`;
+
+        const { parsed, sources } = await callGeminiJSON(prompt, true);
+        setLoading(true, 'Mise sous presse...', 'Ajout des sources vérifiées...', 90);
+
+        const newId = 'actu-' + Date.now();
+        const groupVal = parsed.group === 'monde' ? 'monde' : 'sciences';
+
+        const newActu = {
+          id: newId,
+          group: groupVal,
+          categoryLabel: parsed.categoryLabel || (groupVal === 'monde' ? '🌍 Monde' : '🔬 Sciences & IA'),
+          dateLabel: parsed.dateLabel || todayFr,
+          readTime: parsed.readTime || '4 min de lecture',
+          title: parsed.title || 'Nouvelle dépêche vérifiée',
+          subtitle: parsed.subtitle || '',
+          keyFacts: Array.isArray(parsed.keyFacts) ? parsed.keyFacts.slice(0, 4) : [],
+          contentHtml: parsed.contentHtml || '<p>Dossier généré.</p>',
+          sources: sources || []
+        };
+
+        appState.actus[newId] = newActu;
+        appState.currentActuId = newId;
+        actuOpenMode = false;
+        saveState();
+        renderActusSpace();
+        showToast(`Nouvelle actualité ajoutée : « ${newActu.title} »`, 'success');
+      } catch (err) {
+        if (!getPersonalApiKey()) openSettingsModal();
+        showToast(err.message || "Impossible de récupérer l'actualité en direct.", 'error');
+      } finally {
+        setLoading(false);
+      }
     }
 
     async function handleGenerateBookClick() {
       const theme = document.getElementById('book-theme-select').value;
       const customBook = document.getElementById('custom-book-input').value.trim();
       const existingTitles = Object.values(appState.books).map(b => b.title).join(', ');
-
-      if (!getPersonalApiKey()) {
-        openSettingsModal();
-        showToast('Ajoutez votre clé API Gemini dans cette fenêtre pour générer un nouveau livre !', 'info');
-        return;
-      }
 
       try {
         setLoading(
@@ -1809,6 +2348,7 @@ Réponds UNIQUEMENT avec un objet JSON valide respectant exactement cette struct
         window.scrollTo({ top: 0, behavior: 'smooth' });
         showToast(`Nouveau dossier prêt : « ${newBook.title} » !`, 'success');
       } catch (err) {
+        if (!getPersonalApiKey()) openSettingsModal();
         showToast(err.message || "Erreur lors de la génération du livre.", 'error');
       } finally {
         setLoading(false);
@@ -1822,12 +2362,6 @@ Réponds UNIQUEMENT avec un objet JSON valide respectant exactement cette struct
         .filter(c => c.rubriqueId === rubId)
         .map(c => c.title)
         .join(', ');
-
-      if (!getPersonalApiKey()) {
-        openSettingsModal();
-        showToast('Ajoutez votre clé API Gemini pour générer une nouvelle Pièce à Conviction !', 'info');
-        return;
-      }
 
       try {
         setLoading(
@@ -1868,10 +2402,12 @@ Réponds UNIQUEMENT en JSON valide :
         appState.capsules[capId] = newCap;
         appState.activeRubriqueId = rubId;
         appState.currentCapsuleId = capId;
+        pieceOpenMode = false;
         saveState();
         switchSpace('pieces');
         showToast(`Nouvelle pièce débloquée : « ${newCap.title} » !`, 'success');
       } catch (err) {
+        if (!getPersonalApiKey()) openSettingsModal();
         showToast(err.message || "Erreur lors de la génération de l'épisode.", 'error');
       } finally {
         setLoading(false);
@@ -1884,7 +2420,6 @@ Réponds UNIQUEMENT en JSON valide :
     }
 
     async function evaluateOpenAnswersGemini(bookTitle, openQs, userAnswers) {
-      if (!getPersonalApiKey()) return null;
       const prompt = `Tu corriges avec bienveillance 2 questions ouvertes sur le résumé du livre "${bookTitle}".
 Question 1 : ${openQs[0]?.question}
 Attendu 1 : ${openQs[0]?.sampleAnswer}
@@ -1895,11 +2430,14 @@ Attendu 2 : ${openQs[1]?.sampleAnswer}
 Réponse lecteur 2 : ${userAnswers[1]}
 
 Réponds UNIQUEMENT en JSON :
-[
-  { "verdict": "Très pertinent / Bonne piste / À préciser", "feedback": "Commentaire encourageant et précis en 2 phrases." },
-  { "verdict": "Très pertinent / Bonne piste / À préciser", "feedback": "Commentaire encourageant et précis en 2 phrases." }
-]`;
-      return await callGeminiJSON(prompt);
+{
+  "reviews": [
+    { "verdict": "Très pertinent / Bonne piste / À préciser", "feedback": "Commentaire encourageant et précis en 2 phrases." },
+    { "verdict": "Très pertinent / Bonne piste / À préciser", "feedback": "Commentaire encourageant et précis en 2 phrases." }
+  ]
+}`;
+      const res = await callGeminiJSON(prompt);
+      return Array.isArray(res) ? res : res?.reviews || null;
     }
 
     // =========================================================
@@ -1938,21 +2476,21 @@ Réponds UNIQUEMENT en JSON :
     function setupDynamicPWA() {
       try {
         const manifestObj = {
-          name: "L'Enquête du Jour — Non-Fiction & Culture",
-          short_name: "EnquêteJour",
-          description: "1 best-seller de non-fiction et 6 capsules de culture générale façon polar chaque jour.",
+          name: "Filecture — Résumés de Livres, Culture & Actualités",
+          short_name: "Filecture",
+          description: "Résumés de non-fiction, culture générale et actualités décryptés comme un polar.",
           start_url: "./",
           display: "standalone",
           background_color: "#090b10",
           theme_color: "#090b10",
           icons: [
             {
-              src: "https://placehold.co/192x192/090b10/f59e0b.png?text=EJ",
+              src: "https://placehold.co/192x192/090b10/f59e0b.png?text=FL",
               sizes: "192x192",
               type: "image/png"
             },
             {
-              src: "https://placehold.co/512x512/090b10/f59e0b.png?text=Enquete",
+              src: "https://placehold.co/512x512/090b10/f59e0b.png?text=Filecture",
               sizes: "512x512",
               type: "image/png"
             }
@@ -1991,12 +2529,12 @@ Réponds UNIQUEMENT en JSON :
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'enquete_du_jour_pwa.html';
+        a.download = 'filecture_pwa.html';
         document.body.appendChild(a);
         a.click();
         a.remove();
         URL.revokeObjectURL(url);
-        showToast('Fichier PWA autonome téléchargé avec succès !', 'success');
+        showToast('Fichier Filecture PWA téléchargé avec succès !', 'success');
       } catch (err) {
         showToast('Erreur lors du téléchargement du fichier.', 'error');
       }
@@ -2018,7 +2556,7 @@ Réponds UNIQUEMENT en JSON :
       loadState();
       applyTheme();
       setupDynamicPWA();
-      switchSpace(appState.activeSpace || 'livre');
+      switchSpace(appState.activeSpace || 'aujourd-hui');
       applyFontSize();
       updateGlobalBadges();
       updateReadingProgress();
