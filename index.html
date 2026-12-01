@@ -1,0 +1,2028 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#090b10" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="L'Enquête du Jour" />
+  <title>L'Enquête du Jour — Non-Fiction & Culture façon Polar</title>
+
+  <!-- Google Fonts : Typographie éditoriale & Polar -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Lora', 'Georgia', 'serif'],
+            display: ['Playfair Display', 'Georgia', 'serif'],
+          },
+          colors: {
+            noir: {
+              950: '#090b10',
+              900: '#0f131c',
+              800: '#181e2b',
+              700: '#242c3e',
+              600: '#354057'
+            },
+            papier: {
+              50: '#fdfbf7',
+              100: '#f7f2e8',
+              200: '#ebe2d0',
+              800: '#2b251e',
+              900: '#1b1713'
+            },
+            ambre: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706'
+            },
+            scelle: {
+              500: '#dc2626',
+              600: '#b91c1c',
+              700: '#991b1b'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    /* Mise en forme soignée du corps de lecture (Livres & Capsules) */
+    .dossier-prose p {
+      margin-bottom: 1.35em;
+      line-height: 1.82;
+    }
+    .dossier-prose h3 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 700;
+      font-size: 1.42em;
+      margin-top: 2em;
+      margin-bottom: 0.8em;
+      line-height: 1.3;
+    }
+    .dark .dossier-prose h3 {
+      color: #fbbf24;
+    }
+    html:not(.dark) .dossier-prose h3 {
+      color: #92400e;
+    }
+    .dossier-prose blockquote {
+      border-left: 3px solid #f59e0b;
+      padding: 0.9rem 1.25rem;
+      margin: 1.5rem 0;
+      font-style: italic;
+      border-radius: 0 0.75rem 0.75rem 0;
+    }
+    .dark .dossier-prose blockquote {
+      background: rgba(245, 158, 11, 0.08);
+      color: #fde68a;
+    }
+    html:not(.dark) .dossier-prose blockquote {
+      background: rgba(217, 119, 6, 0.09);
+      color: #78350f;
+    }
+    .dossier-prose strong {
+      font-weight: 600;
+    }
+    .dark .dossier-prose strong {
+      color: #f8fafc;
+    }
+    html:not(.dark) .dossier-prose strong {
+      color: #111827;
+    }
+    /* Lettrine polar sur le premier paragraphe */
+    .dropcap::first-letter {
+      float: left;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 3.35em;
+      line-height: 0.85;
+      padding-right: 0.12em;
+      padding-top: 0.05em;
+      font-weight: 700;
+      color: #f59e0b;
+    }
+    /* Tampon Rouge Scellé */
+    .seal-stamp {
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(245, 158, 11, 0.55);
+    }
+  </style>
+</head>
+
+<body class="bg-papier-50 text-papier-900 dark:bg-noir-950 dark:text-slate-200 font-sans min-h-screen flex flex-col selection:bg-ambre-500/30">
+
+  <!-- Barre de progression de lecture fluide tout en haut -->
+  <div id="reading-progress-container" class="fixed top-0 left-0 right-0 h-1.5 z-50 bg-papier-200/70 dark:bg-noir-800/80">
+    <div id="reading-progress-bar" class="h-full bg-gradient-to-r from-scelle-600 via-ambre-500 to-amber-300 w-0 transition-all duration-150"></div>
+  </div>
+
+  <!-- En-tête principal -->
+  <header class="sticky top-1.5 z-40 backdrop-blur-md bg-papier-50/95 dark:bg-noir-950/95 border-b border-papier-200 dark:border-noir-800">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Identité -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="switchSpace('livre')">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-ambre-500 via-amber-600 to-scelle-600 flex items-center justify-center shadow-lg shadow-ambre-500/20 text-noir-950 shrink-0">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-display font-bold text-lg sm:text-xl tracking-tight text-papier-900 dark:text-white">L'Enquête du Jour</h1>
+            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] seal-stamp font-bold bg-scelle-600/15 text-scelle-600 dark:text-rose-400 border border-scelle-600/30">
+              Cabinet Littéraire
+            </span>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-400 hidden sm:block">Best-sellers & Culture générale racontés comme un polar</p>
+        </div>
+      </div>
+
+      <!-- Actions globales : Série, A-/A+, Thème, IA & PWA -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- Série quotidienne -->
+        <div id="streak-badge" title="Jours d'enquête consécutifs" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-papier-100 dark:bg-noir-800 border border-papier-200 dark:border-noir-700 text-xs font-semibold">
+          <span class="text-amber-500">🔥</span>
+          <span id="streak-count">1</span>
+          <span class="hidden lg:inline text-slate-500 dark:text-slate-400">j. d'enquête</span>
+        </div>
+
+        <!-- Contrôles typographiques globaux A- / A+ -->
+        <div class="flex items-center rounded-xl bg-papier-100 dark:bg-noir-800 border border-papier-200 dark:border-noir-700 p-0.5">
+          <button onclick="changeFontSize(-1)" title="Réduire la taille de police" class="px-2 py-1 rounded-lg text-xs font-bold hover:bg-papier-200 dark:hover:bg-noir-700 transition">A-</button>
+          <button onclick="changeFontSize(1)" title="Agrandir la taille de police" class="px-2 py-1 rounded-lg text-xs font-bold hover:bg-papier-200 dark:hover:bg-noir-700 transition">A+</button>
+        </div>
+
+        <!-- Bascule Polar Sombre / Papier Crème -->
+        <button onclick="toggleTheme()" id="theme-btn" title="Basculer entre Polar Sombre et Papier Crème" class="p-2 rounded-xl bg-papier-100 dark:bg-noir-800 hover:bg-papier-200 dark:hover:bg-noir-700 border border-papier-200 dark:border-noir-700 transition">
+          <svg class="w-4 h-4 text-ambre-400 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="5"></circle>
+            <path stroke-linecap="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+          </svg>
+          <svg class="w-4 h-4 text-amber-800 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+          </svg>
+        </button>
+
+        <!-- Bouton IA & PWA -->
+        <button onclick="openSettingsModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-papier-100 dark:bg-noir-800 hover:bg-papier-200 dark:hover:bg-noir-700 border border-papier-200 dark:border-noir-700 transition">
+          <span id="api-status-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span>IA & PWA</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation claire en 3 Grands Espaces -->
+    <nav class="max-w-5xl mx-auto px-4 flex items-center gap-1 sm:gap-3 overflow-x-auto border-t border-papier-200/70 dark:border-noir-800/80">
+      <button onclick="switchSpace('livre')" id="nav-space-livre" class="py-3 px-3 sm:px-4 text-xs sm:text-sm font-bold border-b-2 border-ambre-500 text-amber-800 dark:text-ambre-400 whitespace-nowrap flex items-center gap-2 transition">
+        <span>📖</span>
+        <span>1. Le Livre du Jour</span>
+        <span class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] bg-ambre-500/20 text-amber-800 dark:text-ambre-300">10-15 min</span>
+      </button>
+
+      <button onclick="switchSpace('pieces')" id="nav-space-pieces" class="py-3 px-3 sm:px-4 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-papier-900 dark:hover:text-white whitespace-nowrap flex items-center gap-2 transition">
+        <span>🕵️</span>
+        <span>2. Les 6 Pièces à Conviction</span>
+        <span class="px-2 py-0.5 rounded-full text-[10px] bg-scelle-600/20 text-scelle-600 dark:text-rose-400 font-semibold">3-5 min</span>
+      </button>
+
+      <button onclick="switchSpace('archives')" id="nav-space-archives" class="py-3 px-3 sm:px-4 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-papier-900 dark:hover:text-white whitespace-nowrap flex items-center gap-2 transition">
+        <span>🗂️</span>
+        <span>3. Archives & Carnet d'Enquête</span>
+        <span id="nav-archives-badge" class="px-2 py-0.5 rounded-full text-[10px] bg-slate-500/20 text-slate-700 dark:text-slate-300 font-semibold">0</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Zone de notifications élégantes (Zéro alert()) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2.5rem)] pointer-events-none"></div>
+
+  <!-- Écran de génération IA immersif -->
+  <div id="loading-overlay" class="hidden fixed inset-0 z-50 bg-noir-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="max-w-md w-full bg-noir-900 border border-ambre-500/40 rounded-3xl p-6 sm:p-8 shadow-2xl text-center">
+      <div class="w-16 h-16 mx-auto mb-5 rounded-2xl bg-ambre-500/15 border border-ambre-500/40 flex items-center justify-center">
+        <svg class="w-8 h-8 text-ambre-400 animate-spin" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+        </svg>
+      </div>
+      <span class="text-[11px] seal-stamp text-rose-400 font-bold">Ouverture des Scellés</span>
+      <h3 id="loading-title" class="font-display text-xl font-bold text-white mt-1 mb-2">Rédaction de l'enquête...</h3>
+      <p id="loading-step" class="text-sm text-slate-300 mb-5">Notre détective littéraire compile les faits et prépare le quiz...</p>
+      <div class="w-full bg-noir-800 h-2 rounded-full overflow-hidden mb-3">
+        <div id="loading-bar" class="bg-gradient-to-r from-scelle-600 via-ambre-500 to-amber-300 h-full w-1/3 transition-all duration-500"></div>
+      </div>
+      <p class="text-xs text-slate-400 italic">Rédaction soignée avec nos propres mots, ton roman noir garanti.</p>
+    </div>
+  </div>
+
+  <!-- CONTENU PRINCIPAL -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-9">
+
+    <!-- ===================================================================== -->
+    <!-- ESPACE 1 : LE LIVRE DU JOUR (10-15 MIN + QUIZ 8 QCM & 2 OUVERTES)     -->
+    <!-- ===================================================================== -->
+    <section id="space-livre" class="space-y-8">
+
+      <!-- Barre de commande IA : Générer un nouveau Livre du Jour -->
+      <div class="rounded-3xl bg-gradient-to-br from-noir-900 via-noir-900 to-stone-900 text-white border border-ambre-500/30 p-5 sm:p-6 shadow-xl">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-4">
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <span class="px-2.5 py-0.5 rounded-md text-[10px] seal-stamp font-bold bg-scelle-600 text-white">1 Livre / Jour</span>
+              <span class="text-xs text-ambre-400 font-semibold">Best-sellers accessibles pour débuter</span>
+            </div>
+            <h2 class="font-display text-xl sm:text-2xl font-bold">Générer une nouvelle enquête Livre (10-15 min)</h2>
+          </div>
+
+          <!-- Sélecteur rapide des livres déjà générés -->
+          <div class="flex items-center gap-2">
+            <label for="saved-books-select" class="text-xs text-slate-300 whitespace-nowrap">Vos livres prêts :</label>
+            <select id="saved-books-select" onchange="selectSavedBook(this.value)" class="px-3 py-2 rounded-xl bg-noir-800 border border-noir-600 text-xs sm:text-sm text-white focus:outline-none focus:border-ambre-500 max-w-[230px] sm:max-w-xs"></select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+          <div class="md:col-span-4">
+            <label class="block text-[11px] text-slate-400 mb-1">Thématique souhaitée</label>
+            <select id="book-theme-select" class="w-full px-3.5 py-2.5 rounded-xl bg-noir-950 border border-noir-700 text-xs sm:text-sm text-white focus:outline-none focus:border-ambre-500">
+              <option value="Surprise (Incontournable captivant)">🎲 Surprise (Best-seller captivant)</option>
+              <option value="Psychologie & Comportement humain">🧠 Psychologie & Comportement</option>
+              <option value="Habitudes & Organisation sans effort">⚡ Habitudes & Quotidien</option>
+              <option value="Négociation, Influence & Communication">🗣️ Négociation & Influence</option>
+              <option value="Sciences & Secrets du cerveau">🔬 Sciences & Secrets du cerveau</option>
+              <option value="Histoire mondiale & Grandes enquêtes">🏛️ Histoire & Grandes enquêtes</option>
+              <option value="Finance personnelle & Psychologie de l'argent">💰 Finance accessible & Argent</option>
+            </select>
+          </div>
+          <div class="md:col-span-5">
+            <label class="block text-[11px] text-slate-400 mb-1">Ou titre précis d'un best-seller (optionnel)</label>
+            <input id="custom-book-input" type="text" placeholder="Ex : Atomic Habits, Influence et Manipulation, Sapiens..." class="w-full px-3.5 py-2.5 rounded-xl bg-noir-950 border border-noir-700 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-ambre-500" />
+          </div>
+          <div class="md:col-span-3 flex items-end">
+            <button onclick="handleGenerateBookClick()" class="w-full py-2.5 px-4 rounded-xl font-bold text-xs sm:text-sm bg-gradient-to-r from-ambre-500 to-amber-600 hover:from-ambre-400 hover:to-amber-500 text-noir-950 shadow-lg shadow-ambre-500/20 transition">
+              🕵️ Lancer l'Enquête
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sous-navigation Livre : Lecture vs Quiz 8+2 -->
+      <div class="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800">
+        <div class="flex items-center gap-2">
+          <button onclick="toggleBookSubView('read')" id="subbtn-book-read" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-ambre-500 text-noir-950 transition">
+            📄 Lecture du Dossier
+          </button>
+          <button onclick="toggleBookSubView('quiz')" id="subbtn-book-quiz" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-papier-200/70 dark:bg-noir-800 text-slate-700 dark:text-slate-300 hover:opacity-90 transition">
+            🎯 Interrogatoire (8 QCM + 2 Ouvertes)
+          </button>
+        </div>
+        <div class="flex items-center gap-2.5 text-xs text-slate-600 dark:text-slate-400">
+          <span id="book-category-pill" class="px-2.5 py-1 rounded-lg bg-papier-200 dark:bg-noir-800 font-medium">Psychologie & Négociation</span>
+          <span id="book-read-time">⏱️ ~12 min</span>
+          <span id="book-word-count" class="hidden sm:inline">• 2 460 mots</span>
+        </div>
+      </div>
+
+      <!-- SOUS-VUE 1A : ARTICLE DU LIVRE -->
+      <article id="book-read-panel" class="rounded-3xl bg-papier-100/80 dark:bg-noir-900/95 border border-papier-200 dark:border-noir-800 p-6 sm:p-10 shadow-xl">
+        <header class="border-b border-papier-200 dark:border-noir-800 pb-7 mb-8">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <span id="book-seal-number" class="px-2.5 py-0.5 rounded-md text-[11px] seal-stamp font-bold bg-scelle-600/15 text-scelle-600 dark:text-rose-400 border border-scelle-600/30">
+                Dossier Livre #1
+              </span>
+              <span id="book-completed-tag" class="hidden px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30">
+                ✓ Affaire Classée
+              </span>
+            </div>
+            <button onclick="toggleFavorite('book', appState.currentBookId)" id="fav-book-btn" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-papier-200 dark:border-noir-700 bg-papier-50 dark:bg-noir-800 hover:border-ambre-500 transition flex items-center gap-1.5">
+              <span>☆</span> Épingler aux favoris
+            </button>
+          </div>
+
+          <h2 id="book-title" class="font-display text-3xl sm:text-4xl md:text-5xl font-extrabold text-papier-900 dark:text-white leading-tight mb-3"></h2>
+          <p id="book-author" class="text-sm sm:text-base text-slate-600 dark:text-slate-400 font-medium mb-5"></p>
+
+          <div id="book-hook" class="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-ambre-500/10 via-transparent to-scelle-600/5 border border-ambre-500/30 text-sm sm:text-base italic font-serif text-papier-800 dark:text-amber-100/90"></div>
+        </header>
+
+        <!-- Récit complet en chapitres -->
+        <div id="book-content" class="adjustable-prose dossier-prose font-serif text-lg text-papier-800 dark:text-slate-200"></div>
+
+        <!-- Encadré 1 : Idées principales -->
+        <div class="mt-12 pt-8 border-t border-papier-200 dark:border-noir-800">
+          <div class="flex items-center gap-2.5 mb-4">
+            <span class="text-xl">🧭</span>
+            <h3 class="font-display text-2xl font-bold text-papier-900 dark:text-white">Les Idées Principales du Dossier</h3>
+          </div>
+          <div id="book-main-ideas" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+        </div>
+
+        <!-- Encadré 2 : Les 5 Règles d'Or à retenir -->
+        <div class="mt-10 p-6 sm:p-7 rounded-2xl bg-papier-50 dark:bg-noir-950 border border-ambre-500/35">
+          <div class="flex items-center gap-2.5 mb-4">
+            <span class="text-xl">📌</span>
+            <h3 class="font-display text-xl sm:text-2xl font-bold text-amber-800 dark:text-ambre-400">Les 5 Règles d'Or à retenir absolument</h3>
+          </div>
+          <div id="book-golden-rules" class="space-y-3"></div>
+        </div>
+
+        <!-- Encadré 3 : Application immédiate dès demain -->
+        <div class="mt-8 p-6 sm:p-7 rounded-2xl bg-gradient-to-br from-scelle-600/10 to-transparent border border-scelle-600/30">
+          <div class="flex items-center gap-2.5 mb-3">
+            <span class="text-xl">⚡</span>
+            <h3 class="font-display text-xl font-bold text-papier-900 dark:text-white">Application immédiate dès demain matin</h3>
+          </div>
+          <ul id="book-actions" class="space-y-2.5 text-sm sm:text-base"></ul>
+        </div>
+
+        <!-- Passer au Quiz -->
+        <div class="mt-10 pt-6 border-t border-papier-200 dark:border-noir-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div>
+            <h4 class="font-display font-bold text-lg text-papier-900 dark:text-white">Lecture terminée ? Place à l'interrogatoire !</h4>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400">8 QCM accessibles + 2 questions ouvertes courtes pour vérifier votre compréhension.</p>
+          </div>
+          <button onclick="toggleBookSubView('quiz'); window.scrollTo({top:0, behavior:'smooth'});" class="w-full sm:w-auto px-6 py-3.5 rounded-xl font-bold text-sm bg-gradient-to-r from-ambre-500 to-amber-600 hover:from-ambre-400 hover:to-amber-500 text-noir-950 shadow-lg shadow-ambre-500/25 transition whitespace-nowrap">
+            Passer au Quiz (8 QCM + 2 Ouvertes) →
+          </button>
+        </div>
+      </article>
+
+      <!-- SOUS-VUE 1B : QUIZ DU LIVRE (8 QCM + 2 OUVERTES) -->
+      <div id="book-quiz-panel" class="hidden rounded-3xl bg-papier-100/80 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 p-6 sm:p-8 shadow-xl space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-papier-200 dark:border-noir-800 pb-5">
+          <div>
+            <span class="text-xs seal-stamp font-bold text-scelle-600 dark:text-rose-400">Salle d'Interrogatoire Bienveillant</span>
+            <h3 id="quiz-book-heading" class="font-display text-2xl sm:text-3xl font-bold text-papier-900 dark:text-white mt-1"></h3>
+          </div>
+          <button onclick="toggleBookSubView('read')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-papier-200 dark:bg-noir-800 hover:opacity-90 transition">
+            ← Revenir au texte du résumé
+          </button>
+        </div>
+
+        <p class="text-sm text-slate-600 dark:text-slate-400">
+          Aucun piège tordu : répondez aux <strong>8 QCM</strong> puis rédigez 2 ou 3 phrases simples pour les <strong>2 questions ouvertes</strong>. Un corrigé-type complet ainsi qu'une analyse IA (si disponible) s'afficheront aussitôt.
+        </p>
+
+        <div id="book-mcq-list" class="space-y-5"></div>
+
+        <div class="pt-6 border-t border-papier-200 dark:border-noir-800 space-y-5">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-ambre-500/20 text-amber-800 dark:text-ambre-400">Questions 9 & 10</span>
+            <h4 class="font-display text-xl font-bold text-papier-900 dark:text-white mt-1">Questions ouvertes de réflexion (avec vos propres mots)</h4>
+          </div>
+          <div id="book-open-list" class="space-y-5"></div>
+        </div>
+
+        <div class="pt-6 border-t border-papier-200 dark:border-noir-800 flex flex-wrap items-center justify-between gap-4">
+          <button onclick="resetBookQuiz()" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-papier-200 dark:bg-noir-800 hover:opacity-90 transition">
+            Réinitialiser le Quiz
+          </button>
+          <button id="submit-book-quiz-btn" onclick="submitBookQuiz()" class="px-6 py-3.5 rounded-xl font-bold text-sm bg-gradient-to-r from-ambre-500 to-amber-600 hover:from-ambre-400 hover:to-amber-500 text-noir-950 shadow-lg transition">
+            Valider mes réponses & Découvrir le corrigé
+          </button>
+        </div>
+
+        <div id="book-quiz-verdict" class="hidden p-6 rounded-2xl bg-gradient-to-br from-ambre-500/15 to-transparent border border-ambre-500/40"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ESPACE 2 : LES 6 PIÈCES À CONVICTION (DOSSIERS FACTUELS 3-5 MIN)      -->
+    <!-- ===================================================================== -->
+    <section id="space-pieces" class="hidden space-y-8">
+
+      <!-- Bandeau d'introduction + Tirage aléatoire IA -->
+      <div class="rounded-3xl bg-gradient-to-br from-noir-900 via-noir-900 to-red-950/40 text-white border border-ambre-500/30 p-6 sm:p-7 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div class="space-y-1.5 max-w-2xl">
+          <span class="inline-block px-2.5 py-0.5 rounded-md text-[10px] seal-stamp font-bold bg-scelle-600 text-white">
+            Dossiers Factuels • Culture Générale
+          </span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold">Les 6 Pièces à Conviction (3 à 5 min)</h2>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            Six rubriques documentées, racontées comme des enquêtes pour explorer les faits marquants de l'Histoire, de la psychologie, de l'art, de la langue, de la philosophie et de la géopolitique.
+          </p>
+        </div>
+        <button onclick="generateRandomCapsule()" class="shrink-0 px-5 py-3.5 rounded-2xl font-bold text-xs sm:text-sm bg-ambre-500 hover:bg-ambre-400 text-noir-950 shadow-lg shadow-ambre-500/25 transition flex items-center justify-center gap-2">
+          <span>🎲</span> Tirer une nouvelle Pièce au hasard (IA)
+        </button>
+      </div>
+
+      <!-- Grille de sélection des 6 Rubriques -->
+      <div id="rubriques-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+
+      <!-- Lecteur de la Capsule Active (100 % Récit & Faits) -->
+      <article id="capsule-reader-card" class="rounded-3xl bg-papier-100/85 dark:bg-noir-900/95 border border-papier-200 dark:border-noir-800 p-6 sm:p-9 shadow-xl space-y-7">
+        <!-- Barre supérieure de la rubrique sélectionnée -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-papier-200 dark:border-noir-800">
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <span id="cap-rubrique-badge" class="px-3 py-1 rounded-lg text-xs font-bold bg-ambre-500 text-noir-950"></span>
+            <span id="cap-read-time" class="text-xs text-slate-600 dark:text-slate-400">⏱️ 4 min de lecture</span>
+            <span id="cap-completed-pill" class="hidden px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-700 dark:text-emerald-400">✓ Lue</span>
+          </div>
+
+          <!-- Sélecteur d'épisodes dans cette rubrique + Bouton Nouvel Épisode IA -->
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="cap-episodes-select" onchange="selectCapsuleById(this.value)" class="px-3 py-1.5 rounded-xl bg-papier-50 dark:bg-noir-800 border border-papier-200 dark:border-noir-700 text-xs font-medium focus:outline-none focus:border-ambre-500 max-w-[220px]"></select>
+            <button onclick="generateNewEpisodeForCurrentRubrique()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-scelle-600 hover:bg-scelle-500 text-white transition flex items-center gap-1.5">
+              <span>✨</span> Nouvel épisode inédit (IA)
+            </button>
+          </div>
+        </div>
+
+        <!-- Titre & Bouton Épingler -->
+        <header class="space-y-3">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <h3 id="cap-title" class="font-display text-2xl sm:text-4xl font-extrabold text-papier-900 dark:text-white leading-tight max-w-2xl"></h3>
+            <button onclick="toggleFavorite('capsule', appState.currentCapsuleId)" id="fav-capsule-btn" class="px-3.5 py-2 rounded-xl text-xs font-bold border border-papier-200 dark:border-noir-700 bg-papier-50 dark:bg-noir-800 hover:border-ambre-500 transition flex items-center gap-1.5 shrink-0">
+              <span>☆</span> Épingler aux favoris
+            </button>
+          </div>
+          <p id="cap-subtitle" class="text-sm sm:text-base italic font-serif text-amber-800 dark:text-ambre-400"></p>
+        </header>
+
+        <!-- Corps du récit factuel de la capsule -->
+        <div id="cap-content" class="adjustable-prose dossier-prose font-serif text-lg text-papier-800 dark:text-slate-200"></div>
+
+        <!-- Pied de dossier sobre : marquer comme lu -->
+        <div class="pt-6 border-t border-papier-200 dark:border-noir-800 flex flex-wrap items-center justify-between gap-3">
+          <span class="text-xs text-slate-500 dark:text-slate-400">Fin de la pièce à conviction.</span>
+          <button id="mark-cap-read-btn" onclick="toggleCapsuleReadStatus()" class="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-ambre-500 hover:bg-ambre-400 text-noir-950 shadow-md transition">
+            ✓ Classer cette pièce (Marquer comme lue)
+          </button>
+        </div>
+      </article>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ESPACE 3 : ARCHIVES & CARNET D'ENQUÊTE                                -->
+    <!-- ===================================================================== -->
+    <section id="space-archives" class="hidden space-y-8">
+      <!-- Statistiques globales -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5">
+        <div class="p-5 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800">
+          <div class="text-xs text-slate-500">Livres classés</div>
+          <div id="stat-books-count" class="font-display text-3xl font-extrabold text-amber-600 dark:text-ambre-400 mt-1">0</div>
+        </div>
+        <div class="p-5 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800">
+          <div class="text-xs text-slate-500">Pièces lues</div>
+          <div id="stat-capsules-count" class="font-display text-3xl font-extrabold text-scelle-600 dark:text-rose-400 mt-1">0</div>
+        </div>
+        <div class="p-5 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800">
+          <div class="text-xs text-slate-500">Précision Quiz Livres</div>
+          <div id="stat-avg-quiz" class="font-display text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">—</div>
+        </div>
+        <div class="p-5 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800">
+          <div class="text-xs text-slate-500">Dossiers épinglés</div>
+          <div id="stat-favs-count" class="font-display text-3xl font-extrabold text-papier-900 dark:text-white mt-1">0</div>
+        </div>
+      </div>
+
+      <!-- Favoris épinglés -->
+      <div class="rounded-3xl bg-papier-100 dark:bg-noir-900 border border-ambre-500/35 p-6 sm:p-7 space-y-4">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">📌</span>
+          <div>
+            <h3 class="font-display text-xl sm:text-2xl font-bold text-papier-900 dark:text-white">Vos Dossiers & Pièces Épinglés</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400">Retrouvez rapidement les résumés de livres et les pièces à conviction que vous avez mis de côté.</p>
+          </div>
+        </div>
+        <div id="favorites-list" class="space-y-3"></div>
+      </div>
+
+      <!-- Historique complet des Livres & Capsules lus -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="rounded-3xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 p-6 space-y-4">
+          <h3 class="font-display text-xl font-bold text-papier-900 dark:text-white flex items-center gap-2">
+            <span>📚</span> Livres disponibles & Scores
+          </h3>
+          <div id="archives-books-list" class="space-y-3"></div>
+        </div>
+
+        <div class="rounded-3xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 p-6 space-y-4">
+          <h3 class="font-display text-xl font-bold text-papier-900 dark:text-white flex items-center gap-2">
+            <span>🕵️</span> Pièces à Conviction & Scores
+          </h3>
+          <div id="archives-capsules-list" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-papier-200 dark:border-noir-800 py-6 mt-12 text-center text-xs text-slate-500 px-4">
+    <p><strong>L'Enquête du Jour</strong> — Cabinet de lecture Non-Fiction & Culture Générale • Sauvegarde locale automatique PWA.</p>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODALE : CONFIGURATION CLÉ API GEMINI & EXPORT PWA AUTONOME           -->
+  <!-- ===================================================================== -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-noir-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="max-w-lg w-full rounded-3xl bg-papier-50 dark:bg-noir-900 border border-papier-200 dark:border-noir-700 p-6 sm:p-7 shadow-2xl max-h-[90vh] overflow-y-auto space-y-6">
+      <div class="flex items-center justify-between border-b border-papier-200 dark:border-noir-800 pb-4">
+        <h3 class="font-display text-xl font-bold text-papier-900 dark:text-white flex items-center gap-2">
+          <span>⚙️</span> Clé IA Gemini & Installation PWA
+        </h3>
+        <button onclick="closeSettingsModal()" class="p-1.5 rounded-lg hover:bg-papier-200 dark:hover:bg-noir-800 text-slate-500">✕</button>
+      </div>
+
+      <!-- Clé API Gemini -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <label for="gemini-key-input" class="text-sm font-bold text-papier-900 dark:text-white">
+            🔑 Clé API Gemini (pour générer de nouveaux livres & capsules)
+          </label>
+          <span id="modal-key-badge" class="text-[11px] px-2.5 py-0.5 rounded-full font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+            Mode intégré actif
+          </span>
+        </div>
+        <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+          Tous les contenus de départ sont disponibles hors-ligne sans aucune clé. Pour générer à l'infini de nouveaux résumés et épisodes (notamment après avoir téléchargé le fichier <code>.html</code> sur votre téléphone ou PC), enregistrez votre clé API Google Gemini ici : elle reste stockée uniquement dans votre <code>localStorage</code> privé.
+        </p>
+        <div class="flex gap-2">
+          <input id="gemini-key-input" type="password" placeholder="AIzaSy..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-white dark:bg-noir-950 border border-papier-200 dark:border-noir-700 text-sm focus:outline-none focus:border-ambre-500" />
+          <button onclick="saveApiKey()" class="px-4 py-2.5 rounded-xl font-bold text-xs bg-ambre-500 hover:bg-ambre-400 text-noir-950 transition">
+            Sauvegarder
+          </button>
+        </div>
+        <div class="flex items-center justify-between text-[11px] text-slate-500">
+          <span>Connexion directe : <code>generativelanguage.googleapis.com</code></span>
+          <button onclick="clearApiKey()" class="text-rose-500 hover:underline">Effacer la clé</button>
+        </div>
+      </div>
+
+      <!-- Export & Installation PWA -->
+      <div class="p-4 rounded-2xl bg-papier-100 dark:bg-noir-950 border border-papier-200 dark:border-noir-800 space-y-3">
+        <h4 class="text-sm font-bold text-papier-900 dark:text-white flex items-center gap-2">
+          <span>📲</span> Exporter & Installer l'application PWA
+        </h4>
+        <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+          Téléchargez l'application complète en un seul fichier <code>.html</code> autonome (avec tous vos contenus déjà générés inclus !) ou installez-la sur votre écran d'accueil.
+        </p>
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button id="pwa-install-btn" onclick="triggerNativePwaInstall()" class="hidden px-4 py-2.5 rounded-xl font-bold text-xs bg-emerald-500 hover:bg-emerald-400 text-noir-950 transition">
+            ✨ Installer sur l'écran d'accueil
+          </button>
+          <button onclick="downloadStandalonePWA()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl font-bold text-xs bg-papier-900 dark:bg-ambre-500 text-white dark:text-noir-950 hover:opacity-90 transition flex items-center justify-center gap-2">
+            <span>⬇️</span> Télécharger l'application (.html autonome)
+          </button>
+        </div>
+      </div>
+
+      <div class="flex justify-end">
+        <button onclick="closeSettingsModal()" class="px-5 py-2 rounded-xl text-xs font-semibold bg-papier-200 dark:bg-noir-800">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- DONNÉES PRÉ-CHARGÉES & MOTEUR APPLICATIF COMPLET                      -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================
+    // 1. LES 6 RUBRIQUES DE « PIÈCES À CONVICTION »
+    // =========================================================
+    const RUBRIQUES_META = [
+      {
+        id: 'affaire-classee',
+        num: 1,
+        icon: '🕵️‍♂️',
+        title: "L'Affaire Classée",
+        subtitle: 'Histoire insolite & coulisses secrètes',
+        promptHint: "Une affaire historique vraie, opération secrète, imposture, braquage ou coulisse diplomatique méconnue qui a changé l'Histoire."
+      },
+      {
+        id: 'profilage-jour',
+        num: 2,
+        icon: '🧠',
+        title: 'Le Profilage du Jour',
+        subtitle: 'Biais cognitifs & psychologie sociale',
+        promptHint: "Un biais cognitif ou une expérience de psychologie sociale fascinante décryptée comme en salle d'interrogatoire."
+      },
+      {
+        id: 'indice-cache',
+        num: 3,
+        icon: '🖼️',
+        title: "L'Indice Caché",
+        subtitle: "Œuvre d'art célèbre racontée comme un crime",
+        promptHint: "Une peinture mythique, fresque, sculpture ou photographie célèbre analysée à la loupe avec ses symboles cachés et son scandale."
+      },
+      {
+        id: 'mot-enquete',
+        num: 4,
+        icon: '✒️',
+        title: 'Le Mot sous Enquête',
+        subtitle: 'Étymologie sanglante, politique ou mythique',
+        promptHint: "L'origine historique surprenante, politique, militaire ou mythologique d'un mot ou d'une expression française courante."
+      },
+      {
+        id: 'paradoxe-table',
+        num: 5,
+        icon: '⚖️',
+        title: 'Le Grand Paradoxe',
+        subtitle: 'Expériences de pensée & dilemmes logiques',
+        promptHint: "Un grand paradoxe philosophique, scientifique ou logique exposé rigoureusement à partir de son histoire et de ses faits conceptuels."
+      },
+      {
+        id: 'geopolitique-express',
+        num: 6,
+        icon: '🌍',
+        title: 'Dossier Géopolitique Express',
+        subtitle: 'Enjeux mondiaux façon thriller d’espionnage',
+        promptHint: "Un enjeu géopolitique, détroit maritime, ressource stratégique ou rivalité technologique mondiale expliqué clairement comme un roman d'espionnage."
+      }
+    ];
+
+    // =========================================================
+    // 2. LIVRE #1 PRÉ-CHARGÉ COMPLET (12 MIN DE LECTURE + QUIZ 8+2)
+    // =========================================================
+    const INITIAL_BOOK_1 = {
+      id: 'book-chris-voss-1',
+      sealNumber: 1,
+      title: 'Ne coupez jamais la poire en deux',
+      author: 'Chris Voss — Ancien négociateur en chef des prises d’otages internationales au FBI',
+      category: 'Psychologie & Négociation',
+      readTime: '12 min de lecture',
+      wordCount: 2380,
+      hook: "Brooklyn, un matin d'automne 1993. Trois hommes armés retiennent des employés derrière les portes blindées de la Chase Manhattan Bank. Au bout du fil, le FBI n'a ni assaut prévu ni rançon à offrir — seulement une voix calme et une poignée de mots calibrés au millimètre.",
+      contentHtml: `
+        <p class="dropcap">Brooklyn, New York, 30 septembre 1993. Il est à peine huit heures trente lorsque l'alarme silencieuse d'une agence de la Chase Manhattan Bank retentit au quartier général du FBI. À l'intérieur du bâtiment encerclé par les tireurs d'élite du NYPD, deux braqueurs lourdement armés — bientôt soupçonnés d'être trois — retiennent en otage plusieurs employés terrorisés. Le chef du commando, un homme rusé et paranoïaque qui se fait appeler « Chris », refuse de donner son vrai nom. Au téléphone avec Chris Voss, alors négociateur du FBI, le braqueur utilise une vieille astuce pour diluer sa responsabilité : il affirme qu'il aimerait bien relâcher tout le monde, mais que ses complices « complètement fous », venus de l'extérieur, menacent de tout faire sauter s'il cède.</p>
+
+        <p>Dans un manuel universitaire de négociation rationnelle — comme ceux enseignés à Harvard dans les années 1980 — on conseille de chercher un terrain d'entente logique, une solution « gagnant-gagnant », un compromis raisonnable à mi-chemin. Mais face à un preneur d'otages retranché, <strong>couper la poire en deux n'a aucun sens</strong> : si un ravisseur détient quatre otages et menace de les exécuter, personne ne va lui proposer d'en abattre seulement deux pour faire bonne mesure. Dans ce huis clos électrique, Chris Voss comprend la vérité centrale qui gouverne toutes nos interactions humaines — qu'il s'agisse de sauver une vie, de demander une augmentation de salaire, d'acheter un appartement ou d'apaiser un conflit familial : <strong>nous sommes des animaux profondément émotionnels qui s'inventent ensuite des excuses logiques</strong>.</p>
+
+        <blockquote>« Celui qui a pris le contrôle d'une conversation n'est pas celui qui parle avec les meilleurs arguments, mais celui qui écoute avec une telle précision que son interlocuteur se sent désarmé. »</blockquote>
+
+        <h3>I. L'illusion de la logique pure et la naissance de l'Empathie Tactique</h3>
+
+        <p>Pendant des décennies, les économistes et les juristes ont bâti leurs théories sur un mythe rassurant : l'être humain négocierait comme un calculateur froid pesant le pour et le contre. Il a fallu les travaux des psychologues Daniel Kahneman et Amos Tversky — couronnés par le prix Nobel d'économie — pour prouver que notre cerveau fonctionne à deux vitesses. Le <em>Système 1</em>, instinctif, animal et ultra-rapide, réagit à la peur, à l'ego et au sentiment d'injustice ; le <em>Système 2</em>, lent et rationnel, ne fait souvent que justifier après coup ce que nos tripes ont déjà décidé.</p>
+
+        <p>Le FBI en a tiré une leçon radicale après plusieurs sièges tragiques dans les années 1970 et 1990 : tant qu'une personne se sent menacée, incomprise ou acculée, son cerveau émotionnel verrouille littéralement ses oreilles. Lui asséner des faits (« La rue est bouclée, rends-toi » ou, au bureau, « Mes chiffres prouvent que je mérite 10 % de plus ») ne fait qu'ériger un mur défensif.</p>
+
+        <p>Pour fissurer ce blindage sans jamais céder sur le fond, Voss introduit son arme maîtresse : <strong>l'empathie tactique</strong>. Attention au piège des mots : l'empathie n'est pas la sympathie. Avoir de la sympathie, c'est approuver l'autre ou partager sa cause. Faire preuve d'empathie tactique, c'est cartographier froidement ce que l'autre ressent à cet instant précis, puis le formuler à voix haute pour désamorcer sa peur. Reconnaître la colère d'un adversaire ne lui donne pas raison ; cela lui retire le besoin de crier pour être entendu.</p>
+
+        <p>À cela s'ajoute un instrument vocal redoutable que les agents appellent <strong>la voix du DJ de radio nocturne</strong> : un ton lent, grave, posé, dont l'inflexion descend en fin de phrase. Cette fréquence vocale déclenche un réflexe neurochimique d'apaisement chez l'interlocuteur, là où une voix aiguë ou précipitée trahit l'anxiété et invite à l'escalade.</p>
+
+        <h3>II. L'Effet Miroir et l'Étiquetage : faire parler le suspect sans l'interroger</h3>
+
+        <p>Revenons devant la Chase Manhattan Bank. Comment obliger le braqueur à révéler qui commande vraiment à l'intérieur sans le braquer par un interrogatoire policier ? Voss déploie deux techniques d'une simplicité désarmante que n'importe quel débutant peut utiliser dès le lendemain matin.</p>
+
+        <p>La première est <strong>l'effet miroir</strong> (<em>mirroring</em>). Basée sur le phénomène biologique des neurones miroirs, elle consiste tout simplement à répéter les <strong>un à trois derniers mots</strong> (ou les trois mots les plus importants) que votre interlocuteur vient de prononcer, avec une légère intonation interrogative et curieuse, puis à se taire pendant au moins quatre secondes. Lorsque le braqueur lâche nerveusement : <em>« Le chauffeur vient de prendre la fuite à cause de vos voitures de police »</em>, l'agent répond doucement : <em>« Le chauffeur a pris la fuite ? »</em>. Sans même s'en rendre compte, le malfaiteur se met à détailler le plan d'évasion avorté et le nombre exact d'hommes présents. Au quotidien, face à un client qui lance <em>« Votre devis est hors de prix pour notre trimestre »</em>, répondre calmement <em>« Hors de prix pour votre trimestre ? »</em> suivi d'un silence oblige l'autre à dévoiler ses vraies contraintes budgétaires au lieu de vous laisser baisser votre tarif dans la panique.</p>
+
+        <p>La seconde technique est <strong>l'étiquetage émotionnel</strong> (<em>labeling</em>) couplé à <strong>l'audit d'accusation</strong>. Les neurosciences montrent que dès que l'on met un mot précis sur une émotion négative, l'activité de l'amygdale — le centre cérébral de la peur et de l'agressivité — chute immédiatement. L'étiquetage consiste à observer l'état de l'autre et à le nommer de façon neutre, sans jamais utiliser le pronom « Je » (qui sonne comme un reproche), mais avec des formules ouvertes :</p>
+
+        <p><em>« On dirait que... »</em>, <em>« Il semble que... »</em>, <em>« Vous avez l'air de craindre que... »</em>.</p>
+
+        <p>Plus fort encore : avant même d'annoncer une mauvaise nouvelle ou une demande délicate, pratiquez <strong>l'audit d'accusation</strong>, popularisé par les grands avocats d'assises américains qui désamorcent d'emblée toutes les critiques du jury dès leur plaidoirie d'ouverture. Dressez la liste de tout ce que votre interlocuteur pourrait penser de pire sur vous, et dites-le vous-même en premier : <em>« Vous allez sans doute trouver que j'arrive au pire moment et que ma demande est gonflée... »</em>. En énonçant vous-même l'accusation, vous coupez l'herbe sous le pied de la critique : neuf fois sur dix, l'autre vous rassurera en minimisant le problème !</p>
+
+        <h3>III. Le piège du « Oui », le pouvoir du « Non » et le Graal du « C'est exact »</h3>
+
+        <p>C'est ici que Chris Voss renverse tout ce que les vendeurs à domicile nous ont appris. Dans la vie courante, nous courons tous après le mot « Oui ». Pourtant, lorsqu'un démarcheur téléphonique vous demande : <em>« Aimez-vous économiser de l'argent ? »</em>, votre cerveau flaire immédiatement le piège. C'est un « Oui » contrefait : vous dites oui pour vous débarrasser de l'importun ou par politesse, tout en préparant votre fuite.</p>
+
+        <p>À l'inverse, <strong>dire « Non » procure un sentiment immédiat de sécurité et de souveraineté</strong>. Quand quelqu'un prononce le mot « Non », il sent qu'il tient le volant, qu'il ne s'est engagé à rien de dangereux : ses défenses tombent et il commence enfin à écouter. Au lieu de demander par e-mail à un contact silencieux : <em>« Avez-vous eu le temps d'étudier ma proposition ? »</em> (question culpabilisante), les négociateurs du FBI envoient une seule ligne : <em>« Avez-vous renoncé à ce projet ? »</em>. Pour défendre son sérieux, le destinataire répond presque instantanément : <em>« Non, pas du tout ! Voici simplement ce qui nous bloque... »</em>.</p>
+
+        <p>Mais si le « Non » ouvre la porte, quel mot scelle véritablement une percée ? Pas « Vous avez raison » (qui est l'expression polie qu'on utilise pour faire taire un bavard !), mais <strong>« C'est exact »</strong> (<em>That's right</em>). Vous obtenez ce sésame lorsque vous résumez la situation, les craintes et la logique de votre interlocuteur avec une justesse si fidèle qu'il lâche, soulagé : <em>« C'est exact ! »</em>. À la Chase Manhattan Bank, après six heures de dialogue patient où le FBI a reformulé la peur des braqueurs d'être abattus en sortant, les portes se sont entrouvertes et les ravisseurs se sont rendus un par un, sans qu'un seul coup de feu ne soit tiré.</p>
+
+        <h3>IV. Questions calibrées, compromis boîteux et chasse au Cygne Noir</h3>
+
+        <p>Une fois la confiance établie, comment faire plier une exigence irréaliste sans jamais prononcer le mot « Non » de façon brutale ? En remplaçant l'affrontement direct par des <strong>questions calibrées commençant par « Comment » ou « Qu'est-ce qui »</strong> (en bannissant le mot « Pourquoi », qui sonne universellement comme une accusation).</p>
+
+        <p>Aux Philippines, lorsqu'un groupe rebelle exigeait 10 millions de dollars pour libérer l'otage Jeffrey Schilling, l'équipe de Voss n'a pas crié au scandale. L'intermédiaire formé par le FBI a posé d'une voix navrée une seule question répétée sous différents angles : <em>« Comment suis-je censé réunir une telle somme ? »</em>. Cette question force l'adversaire à dépenser sa propre énergie mentale pour résoudre <em>votre</em> problème ! En lui donnant l'illusion du contrôle, vous l'obligez à regarder la réalité en face et à négocier contre lui-même.</p>
+
+        <p>C'est aussi pour cela que Voss condamne le réflexe du compromis paresseux. Son image favorite est limpide : une femme veut que son mari porte des chaussures noires avec son costume ; le mari veut absolument porter des chaussures marron. S'ils « coupent la poire en deux », il sortira avec une chaussure noire au pied gauche et une chaussure marron au pied droit ! C'est le pire des résultats possibles. Un mauvais accord accepté par peur du conflit coûte toujours plus cher que pas d'accord du tout.</p>
+
+        <p>Pour conclure sur le terrain chiffré (salaire, achat immobilier, contrat), Voss propose la célèbre méthode d'Ackerman : fixer son objectif, démarrer à 65 % (ou 135 % côté vendeur), progresser par paliers décroissants (85 %, 95 %, 100 %) pour montrer que l'on touche sa limite absolue, et terminer par un <strong>chiffre précis non rond</strong> (par exemple 38 430 € plutôt que 38 000 €), qui donne l'impression psychologique d'un calcul mathématique incompressible.</p>
+
+        <p>Enfin, gardez toujours l'œil ouvert sur ce que Voss nomme les <strong>Cygnes Noirs</strong> : dans chaque négociation existent deux ou trois informations cachées — une contrainte de calendrier secrète, une pression interne, un détail d'ego — dont votre interlocuteur lui-même ne mesure parfois pas la valeur, mais qui, une fois découvertes par l'écoute active, renversent instantanément toute l'affaire en votre faveur.</p>
+      `,
+      mainIdeas: [
+        "<strong>L'émotion pilote, la logique suit :</strong> Nul ne négocie de façon purement rationnelle. Tant que la peur ou l'ego d'un interlocuteur n'est pas apaisé par l'empathie tactique, les arguments factuels rebondissent sur un mur.",
+        "<strong>Écouter est un art offensif :</strong> L'effet miroir (répéter les 1 à 3 derniers mots) et l'étiquetage émotionnel (« On dirait que... ») désarment l'agressivité et font livrer des informations cruciales sans poser de questions intrusives.",
+        "<strong>Le « Non » libère, le « C'est exact » transforme :</strong> Chercher un « Oui » rapide braque l'interlocuteur, tandis que lui permettre de dire « Non » le sécurise. Le vrai tournant survient quand vous résumez si bien son monde qu'il répond « C'est exact ».",
+        "<strong>L'illusion du contrôle par le « Comment » :</strong> Demander « Comment suis-je censé faire cela ? » refuse une demande excessive sans agressivité et oblige l'autre partie à résoudre votre contrainte à votre place."
+      ],
+      goldenRules: [
+        "<strong>Ne coupez jamais la poire en deux par paresse :</strong> Un compromis tiède équivaut à porter une chaussure noire et une chaussure marron ; cherchez plutôt une solution créative ou refusez un mauvais accord.",
+        "<strong>Pratiquez l'audit d'accusation dès la première minute :</strong> Énoncez vous-même à voix haute tous les reproches que l'autre pourrait vous faire pour les vider instantanément de leur charge émotionnelle.",
+        "<strong>Bannissez le « Pourquoi » au profit du « Comment » et du « Quoi » :</strong> « Pourquoi » déclenche la justification défensive ; « Comment » et « Qu'est-ce qui » invitent à la coopération.",
+        "<strong>Méfiez-vous du « Vous avez raison » :</strong> C'est une formule polie pour vous faire taire. Visez uniquement le « C'est exact » en résumant fidèlement le point de vue adverse.",
+        "<strong>Utilisez des chiffres précis plutôt que des chiffres ronds :</strong> Un montant comme 41 350 € paraît issu d'un calcul rigoureux et résiste beaucoup mieux au marchandage qu'un simple 40 000 €."
+      ],
+      actionSteps: [
+        "<strong>L'exercice du Miroir au café ou au bureau :</strong> Aujourd'hui, lors d'une conversation anodine, répétez calmement les 3 derniers mots de votre interlocuteur puis comptez 4 secondes en silence dans votre tête.",
+        "<strong>Remplacer un e-mail de relance :</strong> Si quelqu'un ne répond plus à l'un de vos messages importants, envoyez simplement : « Avez-vous renoncé à avancer sur ce sujet ? ».",
+        "<strong>Tester une question calibrée :</strong> Face à une demande urgente ou irréaliste, souriez avec bienveillance et demandez : « Comment suis-je censé faire cela tout en tenant nos priorités actuelles ? »."
+      ],
+      quiz: {
+        mcqs: [
+          {
+            question: "Pourquoi Chris Voss affirme-t-il qu'il ne faut jamais « couper la poire en deux » lors d'une négociation importante ?",
+            options: [
+              "Parce qu'il faut toujours écraser son adversaire pour qu'il ne revienne jamais négocier.",
+              "Parce qu'un compromis à mi-chemin produit souvent un résultat médiocre qui ne satisfait les vrais besoins de personne (comme porter une chaussure noire et une chaussure marron).",
+              "Parce que la loi américaine interdit les compromis financiers aux agents fédéraux.",
+              "Parce que le premier qui propose un partage perd automatiquement 50 % de sa crédibilité."
+            ],
+            correctIndex: 1,
+            explanation: "Couper la poire en deux est souvent une solution de facilité pour fuir l'inconfort de la discussion, aboutissant à un mauvais accord bâtard plutôt qu'à une vraie résolution."
+          },
+          {
+            question: "Qu'appelle-t-on « l'empathie tactique » dans la méthode du FBI ?",
+            options: [
+              "Être d'accord avec son interlocuteur et lui donner raison pour éviter tout conflit.",
+              "Faire semblant de pleurer ou de s'énerver pour manipuler les émotions de l'autre.",
+              "Identifier précisément les émotions et les craintes de l'autre et les formuler à voix haute pour désamorcer ses défenses, sans pour autant céder sur le fond.",
+              "Raconter ses propres problèmes personnels pour attendrir la partie adverse."
+            ],
+            correctIndex: 2,
+            explanation: "L'empathie tactique n'est ni de la sympathie ni de la capitulation : c'est une écoute lucide qui apaise le cerveau émotionnel de l'autre afin qu'il puisse à nouveau vous entendre."
+          },
+          {
+            question: "En quoi consiste concrètement la technique de « l'effet miroir » (mirroring) ?",
+            options: [
+              "Copier exactement la tenue vestimentaire de la personne que l'on rencontre.",
+              "Parler exactement au même volume sonore lorsqu'un interlocuteur hausse le ton.",
+              "Répéter les un à trois derniers mots (ou mots clés) prononcés par l'interlocuteur sur un ton curieux, puis marquer un silence.",
+              "Renvoyer chaque critique par une critique équivalente."
+            ],
+            correctIndex: 2,
+            explanation: "Répéter les derniers mots clés suivi d'un court silence incite naturellement l'interlocuteur à développer sa pensée et à livrer des informations précieuses sans se sentir interrogé."
+          },
+          {
+            question: "Quelle est l'utilité d'un « audit d'accusation » au début d'une discussion délicate ?",
+            options: [
+              "Lister toutes les fautes commises par l'interlocuteur pour le mettre sur la défensive.",
+              "Énoncer soi-même à l'avance toutes les critiques ou craintes négatives que l'autre pourrait avoir contre nous afin de les désamorcer immédiatement.",
+              "Vérifier la comptabilité d'une entreprise avant de signer un contrat.",
+              "Demander à un tiers neutre de juger qui a tort et qui a raison."
+            ],
+            correctIndex: 1,
+            explanation: "Quand vous nommez vous-même les reproches potentiels (« Vous allez sans doute penser que j'exagère... »), vous désactivez l'amygdale de votre interlocuteur et neutralisez son attaque."
+          },
+          {
+            question: "Pourquoi le FBI préfère-t-il souvent provoquer un « Non » plutôt que de courir après un « Oui » rapide ?",
+            options: [
+              "Parce que le mot « Non » met fin immédiatement à la conversation.",
+              "Parce que dire « Non » donne à l'interlocuteur un sentiment de sécurité et de contrôle, ce qui fait baisser sa garde et l'incite à expliquer sa vraie position.",
+              "Parce que les gens mentent systématiquement lorsqu'ils disent « Non ».",
+              "Parce que la psychologie inversée oblige légalement l'autre à accepter ensuite."
+            ],
+            correctIndex: 1,
+            explanation: "Un « Oui » forcé rend les gens méfiants (peur du piège), alors que pouvoir dire « Non » protège leur autonomie et ouvre le véritable dialogue."
+          },
+          {
+            question: "Quelle réponse de votre interlocuteur indique une vraie percée dans la négociation, bien plus sincère qu'un simple « Vous avez raison » ?",
+            options: [
+              "« On verra bien »",
+              "« C'est exact » (That's right)",
+              "« Pourquoi pas »",
+              "« D'accord, n'en parlons plus »"
+            ],
+            correctIndex: 1,
+            explanation: "« Vous avez raison » sert souvent à clore la discussion pour avoir la paix, tandis que « C'est exact » prouve que l'autre se sent totalement compris dans votre résumé."
+          },
+          {
+            question: "Quel mot interrogatif faut-il éviter dans les questions calibrées car il sonne presque toujours comme un reproche ?",
+            options: [
+              "Comment",
+              "Qu'est-ce qui",
+              "Pourquoi",
+              "Quand"
+            ],
+            correctIndex: 2,
+            explanation: "Dans toutes les langues, « Pourquoi avez-vous fait cela ? » met immédiatement sur la défensive. Les questions en « Comment » ou « Qu'est-ce qui » invitent au contraire à collaborer."
+          },
+          {
+            question: "Qu'est-ce qu'un « Cygne Noir » dans une négociation selon Chris Voss ?",
+            options: [
+              "Un négociateur agressif envoyé pour faire échouer l'accord.",
+              "Une clause illégale cachée en petits caractères au bas d'un contrat.",
+              "Une information cachée ou inattendue qui, une fois découverte grâce à l'écoute active, change complètement la donne et débloque l'affaire.",
+              "Le moment précis où les deux parties décident de rompre les discussions."
+            ],
+            correctIndex: 2,
+            explanation: "Chaque négociation recèle des éléments méconnus (délai secret, pression interne, motivation personnelle) qui offrent un levier décisif à celui qui sait écouter."
+          }
+        ],
+        openQuestions: [
+          {
+            question: "Imaginez qu'un responsable ou un client vous impose un délai irréaliste pour demain matin. Comment utiliseriez-vous une « question calibrée » de Chris Voss plutôt que de dire brusquement « Non, c'est impossible » ?",
+            sampleAnswer: "Plutôt que de refuser frontalement et de créer un bras de fer, j'adopterais un ton calme et bienveillant pour demander : « Comment suis-je censé livrer ce dossier demain matin sans mettre en péril la qualité du projet prioritaire sur lequel je travaille déjà ? » Cela oblige l'interlocuteur à constater lui-même la contrainte et à hiérarchiser les priorités avec moi."
+          },
+          {
+            question: "Avec vos propres mots, quelle est la différence entre dire à quelqu'un « Je comprends ce que vous ressentez » et utiliser l'étiquetage émotionnel (« On dirait que cette situation vous inquiète... ») ?",
+            sampleAnswer: "Dire « Je comprends » ramène la conversation à soi (« Je ») et agace souvent quelqu'un sous pression qui pense que l'on ne vit pas sa situation. À l'inverse, l'étiquetage (« On dirait que... », « Il semble que... ») reste neutre, observe l'émotion de l'autre sans le juger et lui permet de vider son inquiétude ou de préciser sa pensée."
+          }
+        ]
+      }
+    };
+
+    // =========================================================
+    // 3. LES 6 CAPSULES PRÉ-CHARGÉES COMPLÈTES (100 % FAITS)
+    // =========================================================
+    const INITIAL_CAPSULES = [
+      // 1. L'AFFAIRE CLASSÉE — Opération Mincemeat
+      {
+        id: 'cap-mincemeat-1943',
+        rubriqueId: 'affaire-classee',
+        title: "Opération Mincemeat (1943) : Le cadavre qui a dupé Hitler",
+        subtitle: "Comment un sans-abri gallois, une fausse lettre d'amour et un ticket de théâtre ont détourné les divisions blindées allemandes de la Sicile.",
+        readTime: '4 min de lecture',
+        contentHtml: `
+          <p class="dropcap">À l'aube du 30 avril 1943, au large des côtes espagnoles de Huelva, un pêcheur de sardines repère une silhouette flottant dans la brume. C'est le corps sans vie d'un officier des Royal Marines britanniques, menotté par une chaîne en cuir à une mallette diplomatique noire frappée du sceau royal. L'Espagne de Franco est officiellement neutre, mais ses ports grouillent d'espions nazis de l'Abwehr. Quelques heures plus tard, dans le plus grand secret, les agents allemands photographient le contenu trempé de la mallette et l'expédient en urgence sur le bureau d'Adolf Hitler à Berlin.</p>
+
+          <p>À l'intérieur se trouve une bombe stratégique : une lettre personnelle entre deux généraux alliés révélant que le prochain grand débarquement en Europe n'aura <strong>pas</strong> lieu en Sicile — jugée trop évidente — mais en Grèce et en Sardaigne. Convaincu par cette prise inespérée, Hitler ordonne aussitôt de dégarnir la Sicile pour envoyer ses divisions blindées Panzer et ses vedettes lance-torpilles en Grèce. Deux mois plus tard, le 10 juillet 1943, les Alliés débarquent en Sicile, prenant la Wehrmacht à revers et épargnant des dizaines de milliers de vies.</p>
+
+          <p>Car le « Commandant William Martin » n'a jamais existé. Dans un sous-sol londonien baptisé la Chambre 13, deux officiers du renseignement naval britannique — Ewen Montagu et Charles Cholmondeley, inspirés par une note rédigée quelques années plus tôt par Ian Fleming — avaient monté l'une des opérations d'intoxication les plus minutieuses de la Seconde Guerre mondiale.</p>
+
+          <p>Pour tromper les médecins légistes espagnols et les contre-espions allemands, l'équipe a soigné ce que le renseignement appelle la « litière de poche ». Les agents britanniques avaient récupéré à la morgue de Londres le corps de Glyndwr Michael, un vagabond gallois décédé accidentellement après avoir ingéré un raticide au phosphore — un détail déterminant, car à l'autopsie, ses poumons remplis de liquide imitaient les stigmates d'une noyade après un crash aérien.</p>
+
+          <p>Pour bâtir une identité vérifiable, le MI5 a glissé dans ses poches la photographie d'une fiancée fictive prénommée « Pam » (en réalité une employée des services secrets), deux lettres personnelles, une facture impayée de bague de fiançailles chez un joaillier de Bond Street, un courrier de relance de la Lloyds Bank pour un découvert de 79 livres sterling et deux talons de billets d'un théâtre londonien datés de l'avant-veille du départ en sous-marin. Avant de déposer le corps au large de Huelva depuis le sous-marin <em>HMS Seraph</em>, un agent avait pris soin de coincer un unique cil noir dans le pli de la lettre secrète. Lorsque Madrid restitua officiellement la mallette aux Britanniques et que Londres constata la disparition du cil, l'état-major allié eut la preuve matérielle que Berlin avait mordu à l'hameçon.</p>
+        `
+      },
+
+      // 2. LE PROFILAGE DU JOUR — Le Biais du Survivant
+      {
+        id: 'cap-biais-survivant',
+        rubriqueId: 'profilage-jour',
+        title: "Le Biais du Survivant : L'énigme des bombardiers troués de 1943",
+        subtitle: "Comment le mathématicien Abraham Wald a renversé la logique de l'armée américaine en étudiant les données absentes.",
+        readTime: '3 min de lecture',
+        contentHtml: `
+          <p class="dropcap">New York, hiver 1943. Dans un appartement discret près de l'université Columbia, une cellule classifiée de statisticiens — le <em>Statistical Research Group</em> — travaille pour l'armée de l'air américaine. Les pertes aériennes au-dessus de l'Europe occupée sont lourdes. Chaque soir, les bombardiers qui parviennent à regagner leur base rentrent criblés d'éclats d'obus et de balles. Les ingénieurs militaires relèvent méthodiquement chaque impact : les ailes, le fuselage central et l'empennage arrière comptent deux fois plus de perforations au mètre carré que le cockpit et les moteurs, quasiment intacts.</p>
+
+          <p>Pour le commandement militaire, la conclusion paraît évidente : puisqu'il est impossible de blinder tout l'appareil sans l'alourdir au point de l'empêcher de décoller, il faut poser les plaques d'acier sur les zones les plus touchées, à savoir les ailes et le fuselage. Un mathématicien hongrois exilé à New York, <strong>Abraham Wald</strong>, examine les relevés et oppose un constat inverse : blinder les zones criblées serait une erreur fatale ; l'acier doit être placé exclusivement là où les avions rentrés ne présentent aucun trou.</p>
+
+          <p>La démonstration statistique de Wald tient en un angle mort que personne n'avait vu : l'échantillon étudié dans les hangars ne représente pas les avions touchés par la défense antiaérienne allemande, mais uniquement <strong>ceux qui ont survécu</strong> à ces tirs. Le fait qu'un bombardier rentre en Angleterre avec trente impacts dans les ailes prouve que la structure alaire tolère ces dégâts. À l'inverse, l'absence quasi totale d'impacts sur les moteurs et le cockpit des appareils rentrés signifie qu'une seule balle reçue à ces endroits suffit à abattre l'avion. Les preuves gisent au fond de la Manche.</p>
+
+          <p>Ce mécanisme cognitif porte depuis le nom de <strong>biais du survivant</strong>. Il se produit chaque fois qu'une analyse ne porte que sur les éléments ayant franchi un filtre de sélection, tout en ignorant la masse silencieuse des échecs éliminés en chemin. En finance, il fausse l'évaluation des fonds d'investissement lorsque les fonds fermés pour faillite disparaissent des moyennes historiques ; en médecine, en histoire de l'architecture ou dans l'étude des entreprises, regarder uniquement ce qui a survécu conduit systématiquement à confondre un point de résistance avec une cause de succès, ou une vulnérabilité fatale avec une zone sans risque.</p>
+        `
+      },
+
+      // 3. L'INDICE CACHÉ — Les Ambassadeurs de Hans Holbein
+      {
+        id: 'cap-ambassadeurs-holbein',
+        rubriqueId: 'indice-cache',
+        title: "Les Ambassadeurs de Holbein (1533) : Diplomatie secrète et crâne en anamorphose",
+        subtitle: "À Londres, sous le règne d'Henri VIII, un double portrait grandeur nature dissimule les fractures politiques de la Renaissance.",
+        readTime: '4 min de lecture',
+        contentHtml: `
+          <p class="dropcap">Londres, printemps 1533. La cour d'Angleterre s'apprête à basculer dans le schisme anglican. Le roi Henri VIII rompt avec l'autorité du pape pour officialiser son union avec Anne Boleyn, déjà enceinte de la future Élisabeth Ire. Pour surveiller de près cette crise qui menace l'équilibre européen, le roi de France François Ier dépêche à Londres Jean de Dinteville, bailli de Troyes vêtu d'un manteau doublé de lynx, rejoint au printemps par son ami Georges de Selve, évêque de Lavaur.</p>
+
+          <p>Pour fixer cette mission diplomatique sous haute tension, Dinteville commande à Hans Holbein le Jeune un monumental double portrait sur bois de chêne, aujourd'hui conservé à la National Gallery de Londres. Au premier regard, la composition célèbre la richesse et l'érudition humaniste : globes terrestre et céleste, cadran solaire polyédrique, quadrant astronomique, tapis d'Anatolie. Mais un examen minutieux de l'étagère centrale révèle une série de dissonances volontaires.</p>
+
+          <p>Sur le luth posé au centre — symbole classique d'harmonie diplomatique — <strong>une corde est rompue net</strong>. Juste devant l'instrument, un recueil de cantiques luthériens en allemand est ouvert, traduisant l'espoir fragile des deux diplomates français d'éviter une guerre irréversible entre catholiques et protestants. À côté, un traité d'arithmétique pour marchands est ouvert à la page consacrée aux « divisions ». Les âges exacts des commanditaires sont quant à eux dissimulés dans le décor : 29 ans gravés sur le fourreau de la dague dorée de Dinteville, 25 ans inscrits sur la tranche du livre où s'appuie le coude de l'évêque. Quant au sol géométrique sur lequel se tiennent les deux hommes, il reproduit le pavage médiéval dit « cosmatesque » du sanctuaire de l'abbaye de Westminster, lieu même du couronnement royal.</p>
+
+          <p>L'élément le plus singulier traverse toutefois le bas du tableau : une longue forme diagonale blanchâtre qui paraît incohérente lorsqu'on observe l'œuvre de face. Il s'agit d'une <strong>anamorphose</strong> savamment calculée. Lorsque l'observateur se déplace complètement sur le côté droit du cadre et regarde la surface du bois en lumière rasante, la déformation géométrique se corrige d'un coup pour faire surgir un <strong>crâne humain</strong> tridimensionnel, tandis que les figures des deux puissants diplomates s'écrasent dans le flou. Associé au minuscule crucifix d'argent à demi caché derrière le rideau vert en haut à gauche, ce dispositif optique inscrit au cœur du faste politique un <em>Memento Mori</em> implacable.</p>
+        `
+      },
+
+      // 4. LE MOT SOUS ENQUÊTE — Limoger & Complexe de Cassandre
+      {
+        id: 'cap-mot-limoger-cassandre',
+        rubriqueId: 'mot-enquete',
+        title: "« Limoger » & « Jouer les Cassandre » : État-major de 1914 et tragédie troyenne",
+        subtitle: "D'une décision militaire secrète de Joseph Joffre en août 1914 au sanctuaire d'Apollon à Troie : l'origine exacte de deux expressions courantes.",
+        readTime: '3 min de lecture',
+        contentHtml: `
+          <p class="dropcap">Août 1914. Les premières semaines de la Première Guerre mondiale tournent au désastre tactique lors de la bataille des Frontières. Plusieurs dizaines de généraux français âgés, formés aux doctrines offensives du XIXe siècle, lancent leurs régiments d'infanterie à découvert face à l'artillerie lourde et aux mitrailleuses allemandes. Au Grand Quartier Général de Vitry-le-François, le généralissime <strong>Joseph Joffre</strong> procède alors à une purge sans précédent dans l'histoire militaire française : en quelques semaines, il relève de leur commandement plus de <strong>160 officiers généraux</strong> jugés défaillants ou dépassés.</p>
+
+          <p>Un problème politique immédiat se pose au gouvernement : en pleine retraite vers la Marne, ébruiter publiquement la mise à pied massive du haut commandement risquerait d'effondrer le moral des troupes. Inversement, renvoyer ces généraux à Paris leur permettrait d'assiéger les ministères, les députés et les rédactions de journaux pour contester leur éviction. Joffre utilise alors un expédient administratif : les officiers destitués sont assignés loin du front mais aussi loin de la capitale, au dépôt de la 12e région militaire, dont le siège se trouve à <strong>Limoges</strong>.</p>
+
+          <p>Voir débarquer des dizaines de généraux désœuvrés dans les hôtels et cafés de la préfecture de Haute-Vienne frappe aussitôt les esprits. Dès l'automne 1914, l'argot militaire forge le verbe <strong>« limoger »</strong> pour désigner le fait d'écarter sans scandale un responsable de ses fonctions.</p>
+
+          <p>Dans un registre opposé, la langue française désigne par l'expression <strong>« jouer les Cassandre »</strong> celui qui annonce à l'avance un désastre bien réel sans parvenir à se faire écouter. L'expression provient directement du cycle épique de la guerre de Troie, rapporté notamment par Homère et Eschyle. Cassandre, princesse troyenne et fille du roi Priam, avait reçu du dieu Apollon — épris d'elle — le don de prophétie infaillible. Mais lorsqu'elle se refusa au dieu après avoir obtenu ce pouvoir, Apollon, ne pouvant reprendre un présent divin, détourna sa promesse en lui crachant dans la bouche : Cassandre continuerait de voir l'avenir avec une exactitude absolue, mais plus aucun être humain n'accorderait foi à ses paroles. Lorsqu'elle avertit les Troyens que le cheval de bois abandonné sur la plage contenait des soldats achéens en armes, ses concitoyens la crurent folle et abattirent eux-mêmes un pan de leurs murailles pour faire entrer l'engin dans la cité.</p>
+        `
+      },
+
+      // 5. LE GRAND PARADOXE — Le Bateau de Thésée
+      {
+        id: 'cap-bateau-thesee',
+        rubriqueId: 'paradoxe-table',
+        title: "Le Paradoxe du Bateau de Thésée : Matière d'origine ou continuité ?",
+        subtitle: "De Plutarque à Thomas Hobbes : l'expérience de pensée antique sur la persistance de l'identité à travers le temps.",
+        readTime: '4 min de lecture',
+        contentHtml: `
+          <p class="dropcap">Athènes, époque classique. Selon le récit consigné au Ier siècle par l'historien grec Plutarque dans ses <em>Vies parallèles</em>, la cité athénienne conservait précieusement au port du Pirée la galère à trente rames bordée de chêne à bord de laquelle Thésée était revenu de Crète. Jusqu'à l'époque de Démétrios de Phalère, soit pendant plusieurs siècles, le navire fut maintenu en état de naviguer pour accomplir chaque année une procession religieuse vers l'île de Délos.</p>
+
+          <p>Pour empêcher le bois de pourrir sous l'effet de l'eau salée, les charpentiers de l'arsenal retiraient au fur et à mesure les planches abîmées afin de les remplacer par des pièces de bois neuf taillées à l'identique. Au fil des décennies, les rames, le bordage, le mât et la quille furent intégralement changés, jusqu'au jour où <strong>il ne resta plus un seul élément matériel de l'embarcation initiale</strong>. Dès l'Antiquité, ce cas concret devint le support d'une controverse logique majeure entre philosophes : le navire amarré au Pirée était-il toujours le même Bateau de Thésée, ou était-il devenu un autre objet ?</p>
+
+          <p>Deux positions théoriques s'opposent frontalement. La première défend la continuité formelle et fonctionnelle : puisque les remplacements ont été graduels et que l'architecture comme l'usage du navire n'ont subi aucune interruption, l'identité de l'objet est préservée. La seconde soutient le primat de la composition matérielle : l'identité d'une chose étant indissociable de la matière physique qui la constitue à son origine, la substitution complète de ses composants équivaut à une disparition de l'original au profit d'une copie.</p>
+
+          <p>En 1655, dans son traité philosophique <em>De Corpore</em>, le penseur anglais <strong>Thomas Hobbes</strong> radicalise le problème en y greffant une seconde hypothèse. Il imagine qu'un gardien ait recueilli secrètement chacune des vieilles planches retirées par les charpentiers au fil des siècles, les ait conservées dans un entrepôt, puis les ait réassemblées exactement dans leur ordre initial le jour où la dernière pièce du navire officiel était remplacée. Deux galères coexistent désormais simultanément : l'une dotée d'une continuité historique et nautique ininterrompue, l'autre constituée à 100 % des matériaux authentiques d'origine.</p>
+
+          <p>Loin d'être une simple curiosité grecque, ce paradoxe structure des questions fondamentales en biologie et en philosophie de l'esprit. L'organisme humain renouvelle l'immense majorité de ses cellules et de ses atomes en quelques années sans perdre son statut d'individu unique ; de même, une institution, une ville ou une langue demeure identifiable alors que tous ses membres ou éléments initiaux ont été remplacés. Quelques décennies après Hobbes, John Locke proposera de trancher la question pour les êtres conscients en détachant l'identité de la matière brute pour la fonder sur la continuité de la mémoire.</p>
+        `
+      },
+
+      // 6. LE DOSSIER GÉOPOLITIQUE EXPRESS — Le Bouclier de Silicium de Taïwan
+      {
+        id: 'cap-bouclier-silicium-taiwan',
+        rubriqueId: 'geopolitique-express',
+        title: "Le Bouclier de Silicium : Comment Taïwan et une ville néerlandaise tiennent l'industrie mondiale",
+        subtitle: "De Hsinchu à Veldhoven : anatomie de la chaîne industrielle la plus concentrée et la plus stratégique du XXIe siècle.",
+        readTime: '4 min de lecture',
+        contentHtml: `
+          <p class="dropcap">Au XXIe siècle, une ressource industrielle dépasse le pétrole en criticité immédiate : les semi-conducteurs gravés sous la barre des 5 nanomètres. Sans ces microprocesseurs de pointe, la production mondiale de smartphones, de centres de données d'intelligence artificielle, de réseaux de télécommunications et de systèmes de guidage militaires s'interrompt en quelques semaines. Or, plus de <strong>90 % de la production mondiale</strong> de ces puces les plus avancées est concentrée sur la côte ouest de l'île de Taïwan, face au détroit qui la sépare de la Chine continentale.</p>
+
+          <p>Au centre de cet écosystème opère une société fondée en 1987 par l'ingénieur Morris Chang : <strong>TSMC</strong> (<em>Taiwan Semiconductor Manufacturing Company</em>). Contrairement aux fabricants historiques, TSMC a adopté dès sa création le modèle de « fonderie pure » : l'entreprise ne commercialise aucun produit grand public sous sa marque, mais grave physiquement les puces conçues sur plan par des géants américains dits « sans usine » (<em>fabless</em>) tels qu'Apple, Nvidia, AMD ou Qualcomm. Un seul site industriel moderne de TSMC requiert plus de 20 milliards de dollars d'investissement et des salles blanches mille fois plus stériles qu'un bloc chirurgical.</p>
+
+          <p>Pourtant, TSMC dépend elle-même d'un monopole technologique situé à 9 500 kilomètres de Taipei, dans la petite ville néerlandaise de <strong>Veldhoven</strong> : l'entreprise <strong>ASML</strong>. ASML est l'unique industriel au monde capable de produire les machines de lithographie extrême ultraviolet (EUV), indispensables pour graver des circuits à quelques dizaines d'atomes d'épaisseur. Chaque machine pèse environ 180 tonnes, mobilise trois avions-cargos Boeing 747 pour sa livraison et coûte plus de 300 millions d'euros. Son fonctionnement repose sur une prouesse physique extrême : projeter 50 000 fois par seconde des micro-gouttelettes d'étain en fusion dans une chambre à vide et les pulvériser par une double impulsion laser fournie par l'allemand Trumpf, générant un plasma qui émet une lumière ultraviolette réfléchie par des miroirs Zeiss polis à l'échelle atomique.</p>
+
+          <p>Cette interdépendance extrême a donné naissance au concept géopolitique de <strong>« Bouclier de Silicium »</strong> (<em>Silicon Shield</em>). Sous l'impulsion de Washington, l'exportation des machines EUV d'ASML vers la Chine continentale est bloquée afin de freiner Pékin dans les technologies critiques. Mais en retour, aussi bien l'industrie américaine que les usines d'assemblage chinoises dépendent quotidiennement des livraisons de TSMC : toute destruction ou paralysie militaire des fonderies taïwanaises provoquerait une récession industrielle mondiale immédiate chiffrée en milliers de milliards de dollars.</p>
+        `
+      }
+    ];
+
+    // =========================================================
+    // 4. ÉTAT GLOBAL & PERSISTANCE LOCALSTORAGE
+    // =========================================================
+    const STORAGE_KEY = 'enquete_du_jour_v2_complete';
+    const API_KEY_STORAGE = 'enquete_du_jour_gemini_key';
+
+    let appState = {
+      theme: 'dark',
+      fontSizeStep: 0,
+      activeSpace: 'livre', // 'livre' | 'pieces' | 'archives'
+      bookSubView: 'read',  // 'read' | 'quiz'
+      currentBookId: INITIAL_BOOK_1.id,
+      activeRubriqueId: 'affaire-classee',
+      currentCapsuleId: INITIAL_CAPSULES[0].id,
+      books: {
+        [INITIAL_BOOK_1.id]: INITIAL_BOOK_1
+      },
+      capsules: {},
+      completedBooks: {},    // { id: { score, total, date } }
+      completedCapsules: {}, // { id: { score, total, date } }
+      favorites: [],         // [{ type: 'book'|'capsule', id }]
+      streak: 1,
+      lastActiveDate: new Date().toISOString().slice(0, 10)
+    };
+
+    // Initialiser le dictionnaire des 6 capsules par défaut
+    INITIAL_CAPSULES.forEach(c => {
+      appState.capsules[c.id] = c;
+    });
+
+    // États temporaires du Quiz Livre
+    let bookMcqChoices = {};
+    let bookQuizDone = false;
+    let deferredInstallPrompt = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const mergedCapsules = Object.assign({}, parsed.capsules || {});
+          // Toujours mettre à jour les 6 capsules pré-chargées avec leur version 100 % factuelle
+          INITIAL_CAPSULES.forEach(c => { mergedCapsules[c.id] = c; });
+
+          appState = {
+            ...appState,
+            ...parsed,
+            books: {
+              [INITIAL_BOOK_1.id]: INITIAL_BOOK_1,
+              ...(parsed.books || {})
+            },
+            capsules: mergedCapsules,
+            favorites: Array.isArray(parsed.favorites) ? parsed.favorites : []
+          };
+        }
+
+        // Mise à jour automatique de la série quotidienne à l'ouverture
+        const today = new Date().toISOString().slice(0, 10);
+        if (appState.lastActiveDate !== today) {
+          const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+          appState.streak = appState.lastActiveDate === yesterday ? (appState.streak || 1) + 1 : 1;
+          appState.lastActiveDate = today;
+          saveState();
+        }
+      } catch (err) {
+        console.warn('Lecture localStorage:', err);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        console.warn('Sauvegarde localStorage:', err);
+      }
+    }
+
+    function getPersonalApiKey() {
+      try {
+        return (localStorage.getItem(API_KEY_STORAGE) || '').trim();
+      } catch {
+        return '';
+      }
+    }
+
+    // =========================================================
+    // 5. NOTIFICATIONS TOAST & UTILITAIRES D'INTERFACE
+    // =========================================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const styles = {
+        info: 'bg-noir-900 text-white border-ambre-500/50',
+        success: 'bg-emerald-950 text-emerald-100 border-emerald-500/50',
+        error: 'bg-rose-950 text-rose-100 border-rose-500/50'
+      };
+      const icon = type === 'success' ? '✅' : type === 'error' ? '⚠️' : '🕵️';
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-2xl text-xs sm:text-sm font-medium transition-all duration-300 flex items-start gap-2.5 ${styles[type] || styles.info}`;
+      toast.innerHTML = `<span class="shrink-0">${icon}</span><span class="leading-snug">${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 4000);
+    }
+
+    function applyTheme() {
+      const htmlEl = document.documentElement;
+      const metaTheme = document.getElementById('meta-theme-color');
+      if (appState.theme === 'dark') {
+        htmlEl.classList.add('dark');
+        if (metaTheme) metaTheme.setAttribute('content', '#090b10');
+      } else {
+        htmlEl.classList.remove('dark');
+        if (metaTheme) metaTheme.setAttribute('content', '#fdfbf7');
+      }
+    }
+
+    function toggleTheme() {
+      appState.theme = appState.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      saveState();
+      showToast(appState.theme === 'dark' ? 'Mode Polar Sombre activé' : 'Mode Papier Crème activé');
+    }
+
+    function applyFontSize() {
+      const classes = ['text-base', 'text-lg', 'text-xl', 'text-2xl'];
+      const idx = Math.min(Math.max((appState.fontSizeStep || 0) + 1, 0), classes.length - 1);
+      document.querySelectorAll('.adjustable-prose').forEach(el => {
+        el.classList.remove(...classes);
+        el.classList.add(classes[idx]);
+      });
+    }
+
+    function changeFontSize(delta) {
+      appState.fontSizeStep = Math.min(Math.max((appState.fontSizeStep || 0) + delta, -1), 2);
+      applyFontSize();
+      saveState();
+    }
+
+    function updateReadingProgress() {
+      const bar = document.getElementById('reading-progress-bar');
+      if (!bar) return;
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+      bar.style.width = `${pct}%`;
+    }
+    window.addEventListener('scroll', updateReadingProgress, { passive: true });
+
+    // =========================================================
+    // 6. NAVIGATION ENTRE LES 3 GRANDS ESPACES
+    // =========================================================
+    function switchSpace(space) {
+      appState.activeSpace = space;
+      saveState();
+
+      ['livre', 'pieces', 'archives'].forEach(s => {
+        const section = document.getElementById(`space-${s}`);
+        const btn = document.getElementById(`nav-space-${s}`);
+        if (s === space) {
+          section.classList.remove('hidden');
+          btn.classList.add('border-ambre-500', 'text-amber-800', 'dark:text-ambre-400', 'font-bold');
+          btn.classList.remove('border-transparent', 'text-slate-600', 'dark:text-slate-400', 'font-medium');
+        } else {
+          section.classList.add('hidden');
+          btn.classList.remove('border-ambre-500', 'text-amber-800', 'dark:text-ambre-400', 'font-bold');
+          btn.classList.add('border-transparent', 'text-slate-600', 'dark:text-slate-400', 'font-medium');
+        }
+      });
+
+      if (space === 'livre') renderBookSpace();
+      if (space === 'pieces') renderPiecesSpace();
+      if (space === 'archives') renderArchivesSpace();
+      updateReadingProgress();
+    }
+
+    function toggleBookSubView(sub) {
+      appState.bookSubView = sub;
+      const readPanel = document.getElementById('book-read-panel');
+      const quizPanel = document.getElementById('book-quiz-panel');
+      const btnRead = document.getElementById('subbtn-book-read');
+      const btnQuiz = document.getElementById('subbtn-book-quiz');
+
+      if (sub === 'quiz') {
+        readPanel.classList.add('hidden');
+        quizPanel.classList.remove('hidden');
+        btnQuiz.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-ambre-500 text-noir-950 transition';
+        btnRead.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-papier-200/70 dark:bg-noir-800 text-slate-700 dark:text-slate-300 hover:opacity-90 transition';
+      } else {
+        quizPanel.classList.add('hidden');
+        readPanel.classList.remove('hidden');
+        btnRead.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-ambre-500 text-noir-950 transition';
+        btnQuiz.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-papier-200/70 dark:bg-noir-800 text-slate-700 dark:text-slate-300 hover:opacity-90 transition';
+      }
+      updateReadingProgress();
+    }
+
+    function updateGlobalBadges() {
+      document.getElementById('streak-count').textContent = appState.streak || 1;
+      const totalDone = Object.keys(appState.completedBooks).length + Object.keys(appState.completedCapsules).length + appState.favorites.length;
+      document.getElementById('nav-archives-badge').textContent = totalDone;
+
+      const hasKey = Boolean(getPersonalApiKey());
+      const dot = document.getElementById('api-status-dot');
+      const badge = document.getElementById('modal-key-badge');
+      if (hasKey) {
+        dot.className = 'w-2 h-2 rounded-full bg-ambre-400';
+        if (badge) {
+          badge.textContent = 'Clé personnelle active';
+          badge.className = 'text-[11px] px-2.5 py-0.5 rounded-full font-semibold bg-ambre-500/20 text-amber-700 dark:text-ambre-400';
+        }
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        if (badge) {
+          badge.textContent = 'Mode intégré actif';
+          badge.className = 'text-[11px] px-2.5 py-0.5 rounded-full font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400';
+        }
+      }
+    }
+
+    // =========================================================
+    // 7. ESPACE 1 : RENDU DU LIVRE DU JOUR & SON QUIZ (8+2)
+    // =========================================================
+    function renderBookSpace() {
+      const book = appState.books[appState.currentBookId] || INITIAL_BOOK_1;
+      appState.currentBookId = book.id;
+
+      // Liste déroulante des livres prêts
+      const selectEl = document.getElementById('saved-books-select');
+      const allBooks = Object.values(appState.books);
+      selectEl.innerHTML = allBooks.map((b, i) => `
+        <option value="${b.id}" ${b.id === book.id ? 'selected' : ''}>
+          #${b.sealNumber || i + 1} — ${escapeHtml(b.title)}
+        </option>
+      `).join('');
+
+      document.getElementById('book-seal-number').textContent = `Dossier Livre #${book.sealNumber || 1}`;
+      document.getElementById('book-category-pill').textContent = book.category || 'Non-Fiction';
+      document.getElementById('book-read-time').textContent = `⏱️ ~${book.readTime || '12 min'}`;
+      document.getElementById('book-word-count').textContent = book.wordCount ? `• ${book.wordCount.toLocaleString('fr-FR')} mots` : '';
+      document.getElementById('book-title').textContent = book.title;
+      document.getElementById('book-author').textContent = `Par ${book.author}`;
+      document.getElementById('book-hook').textContent = book.hook;
+      document.getElementById('book-content').innerHTML = book.contentHtml;
+
+      const completedTag = document.getElementById('book-completed-tag');
+      completedTag.classList.toggle('hidden', !appState.completedBooks[book.id]);
+
+      updateFavoriteButtonUI('book', book.id, 'fav-book-btn');
+
+      // Idées principales
+      document.getElementById('book-main-ideas').innerHTML = (book.mainIdeas || []).map(idea => `
+        <div class="p-4 rounded-2xl bg-papier-50 dark:bg-noir-950 border border-papier-200 dark:border-noir-800 text-sm sm:text-base leading-relaxed text-papier-800 dark:text-slate-300">
+          ${idea}
+        </div>
+      `).join('');
+
+      // Les 5 règles d'or
+      document.getElementById('book-golden-rules').innerHTML = (book.goldenRules || []).map((rule, idx) => `
+        <div class="flex items-start gap-3 text-sm sm:text-base leading-relaxed text-papier-800 dark:text-slate-200">
+          <span class="w-6 h-6 rounded-lg bg-ambre-500 text-noir-950 font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+          <div>${rule}</div>
+        </div>
+      `).join('');
+
+      // Actions immédiates
+      document.getElementById('book-actions').innerHTML = (book.actionSteps || []).map(step => `
+        <li class="flex items-start gap-2.5 text-papier-800 dark:text-slate-300 leading-relaxed">
+          <span class="text-scelle-600 dark:text-rose-400 font-bold">▸</span>
+          <div>${step}</div>
+        </li>
+      `).join('');
+
+      applyFontSize();
+      renderBookQuiz(book);
+      toggleBookSubView(appState.bookSubView || 'read');
+      updateGlobalBadges();
+    }
+
+    function selectSavedBook(bookId) {
+      if (appState.books[bookId]) {
+        appState.currentBookId = bookId;
+        appState.bookSubView = 'read';
+        saveState();
+        renderBookSpace();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function renderBookQuiz(book) {
+      bookMcqChoices = {};
+      bookQuizDone = false;
+
+      document.getElementById('quiz-book-heading').textContent = `Interrogatoire : ${book.title}`;
+      document.getElementById('book-quiz-verdict').classList.add('hidden');
+      const submitBtn = document.getElementById('submit-book-quiz-btn');
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Valider mes réponses & Découvrir le corrigé';
+
+      const mcqs = book.quiz?.mcqs || [];
+      document.getElementById('book-mcq-list').innerHTML = mcqs.map((q, qIdx) => `
+        <div class="p-5 rounded-2xl bg-papier-50 dark:bg-noir-950 border border-papier-200 dark:border-noir-800 space-y-3">
+          <div class="flex items-start gap-3">
+            <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-ambre-500/20 text-amber-800 dark:text-ambre-400 shrink-0 mt-0.5">Q${qIdx + 1}</span>
+            <h4 class="font-semibold text-sm sm:text-base text-papier-900 dark:text-white leading-snug">${escapeHtml(q.question)}</h4>
+          </div>
+          <div class="grid grid-cols-1 gap-2">
+            ${q.options.map((opt, oIdx) => `
+              <button type="button" onclick="chooseBookMcq(${qIdx}, ${oIdx})" id="bmcq-${qIdx}-${oIdx}" class="text-left p-3.5 rounded-xl border border-papier-200 dark:border-noir-800 bg-papier-100/60 dark:bg-noir-900 hover:border-ambre-500/60 text-xs sm:text-sm transition flex items-start gap-3">
+                <span class="w-5 h-5 rounded-full border border-slate-400 dark:border-slate-600 flex items-center justify-center text-[11px] font-bold shrink-0 mt-0.5">${String.fromCharCode(65 + oIdx)}</span>
+                <span>${escapeHtml(opt)}</span>
+              </button>
+            `).join('')}
+          </div>
+          <div id="bmcq-fb-${qIdx}" class="hidden p-3.5 rounded-xl text-xs sm:text-sm leading-relaxed"></div>
+        </div>
+      `).join('');
+
+      const openQs = book.quiz?.openQuestions || [];
+      document.getElementById('book-open-list').innerHTML = openQs.map((oq, idx) => `
+        <div class="p-5 rounded-2xl bg-papier-50 dark:bg-noir-950 border border-papier-200 dark:border-noir-800 space-y-3">
+          <div class="flex items-start gap-3">
+            <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-scelle-600/15 text-scelle-600 dark:text-rose-400 shrink-0 mt-0.5">Ouverte #${idx + 1}</span>
+            <h5 class="font-semibold text-sm sm:text-base text-papier-900 dark:text-white leading-snug">${escapeHtml(oq.question)}</h5>
+          </div>
+          <textarea id="bopen-ans-${idx}" rows="3" placeholder="Écrivez ici 2 ou 3 phrases simples avec vos propres mots..." class="w-full p-3.5 rounded-xl bg-white dark:bg-noir-900 border border-papier-200 dark:border-noir-700 text-sm focus:outline-none focus:border-ambre-500"></textarea>
+          <div id="bopen-fb-${idx}" class="hidden p-4 rounded-xl bg-ambre-500/10 border border-ambre-500/30 space-y-2.5 text-xs sm:text-sm"></div>
+        </div>
+      `).join('');
+    }
+
+    function chooseBookMcq(qIdx, oIdx) {
+      if (bookQuizDone) return;
+      bookMcqChoices[qIdx] = oIdx;
+      const book = appState.books[appState.currentBookId] || INITIAL_BOOK_1;
+      const count = book.quiz.mcqs[qIdx].options.length;
+      for (let i = 0; i < count; i++) {
+        const btn = document.getElementById(`bmcq-${qIdx}-${i}`);
+        if (!btn) continue;
+        if (i === oIdx) {
+          btn.classList.add('border-ambre-500', 'bg-ambre-500/15', 'ring-1', 'ring-ambre-500');
+        } else {
+          btn.classList.remove('border-ambre-500', 'bg-ambre-500/15', 'ring-1', 'ring-ambre-500');
+        }
+      }
+    }
+
+    function resetBookQuiz() {
+      const book = appState.books[appState.currentBookId] || INITIAL_BOOK_1;
+      renderBookQuiz(book);
+      showToast('Quiz du livre réinitialisé.');
+    }
+
+    async function submitBookQuiz() {
+      if (bookQuizDone) return;
+      const book = appState.books[appState.currentBookId] || INITIAL_BOOK_1;
+      const mcqs = book.quiz.mcqs;
+      const openQs = book.quiz.openQuestions;
+
+      if (Object.keys(bookMcqChoices).length < mcqs.length) {
+        showToast(`Il vous reste ${mcqs.length - Object.keys(bookMcqChoices).length} QCM à cocher !`, 'error');
+        return;
+      }
+
+      const openAnswers = openQs.map((_, i) => (document.getElementById(`bopen-ans-${i}`)?.value || '').trim());
+      if (openAnswers.some(a => a.length < 5)) {
+        showToast('Écrivez au moins une courte phrase pour chacune des 2 questions ouvertes.', 'error');
+        return;
+      }
+
+      bookQuizDone = true;
+      const submitBtn = document.getElementById('submit-book-quiz-btn');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Correction en cours...';
+
+      let correctCount = 0;
+      mcqs.forEach((q, qIdx) => {
+        const userOpt = bookMcqChoices[qIdx];
+        const ok = userOpt === q.correctIndex;
+        if (ok) correctCount++;
+
+        q.options.forEach((_, oIdx) => {
+          const btn = document.getElementById(`bmcq-${qIdx}-${oIdx}`);
+          if (!btn) return;
+          btn.classList.remove('border-ambre-500', 'ring-1', 'ring-ambre-500');
+          if (oIdx === q.correctIndex) btn.classList.add('border-emerald-500', 'bg-emerald-500/15');
+          else if (oIdx === userOpt && !ok) btn.classList.add('border-rose-500', 'bg-rose-500/15');
+        });
+
+        const fb = document.getElementById(`bmcq-fb-${qIdx}`);
+        fb.classList.remove('hidden');
+        fb.className = ok
+          ? 'p-3.5 rounded-xl text-xs sm:text-sm leading-relaxed bg-emerald-500/10 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300'
+          : 'p-3.5 rounded-xl text-xs sm:text-sm leading-relaxed bg-rose-500/10 border border-rose-500/30 text-rose-800 dark:text-rose-300';
+        fb.innerHTML = ok
+          ? `<strong>✓ Exact !</strong> ${escapeHtml(q.explanation)}`
+          : `<strong>✗ Fausse piste (Réponse ${String.fromCharCode(65 + q.correctIndex)}).</strong> ${escapeHtml(q.explanation)}`;
+      });
+
+      // Tentative d'évaluation IA Gemini + corrigé-type détaillé toujours affiché
+      let aiReviews = null;
+      try {
+        aiReviews = await evaluateOpenAnswersGemini(book.title, openQs, openAnswers);
+      } catch (e) {
+        // Hors-ligne ou sans clé : le corrigé-type et l'auto-validation prennent le relais
+      }
+
+      openQs.forEach((oq, idx) => {
+        const fb = document.getElementById(`bopen-fb-${idx}`);
+        fb.classList.remove('hidden');
+        const aiText = aiReviews?.[idx]?.feedback;
+        const aiBadge = aiReviews?.[idx]?.verdict || 'Corrigé-type & Auto-validation';
+        fb.innerHTML = `
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="font-bold text-amber-800 dark:text-ambre-400">🕵️ Analyse de votre réponse</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-ambre-500/20 text-amber-800 dark:text-ambre-300">${escapeHtml(aiBadge)}</span>
+          </div>
+          ${aiText ? `<p class="text-papier-800 dark:text-slate-200 leading-relaxed">${escapeHtml(aiText)}</p>` : ''}
+          <div class="p-3 rounded-lg bg-white/70 dark:bg-noir-900/80 border border-ambre-500/20 text-papier-800 dark:text-slate-300">
+            <strong>💡 Corrigé-type détaillé :</strong> ${escapeHtml(oq.sampleAnswer)}
+          </div>
+        `;
+      });
+
+      appState.completedBooks[book.id] = {
+        id: book.id,
+        title: book.title,
+        score: correctCount,
+        total: mcqs.length,
+        date: new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
+      };
+      saveState();
+      updateGlobalBadges();
+      document.getElementById('book-completed-tag').classList.remove('hidden');
+
+      const verdict = document.getElementById('book-quiz-verdict');
+      verdict.classList.remove('hidden');
+      const grade = correctCount >= 7 ? 'Commissaire Principal 🏆' : correctCount >= 5 ? 'Inspecteur Confirmé 🕵️' : 'Enquêteur Persévérant 🔍';
+      verdict.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs seal-stamp font-bold text-amber-700 dark:text-ambre-400">Affaire Classée</span>
+            <h4 class="font-display text-2xl font-extrabold text-papier-900 dark:text-white mt-0.5">Score : ${correctCount} / ${mcqs.length} — ${grade}</h4>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1">Ce livre rejoint vos Archives ! Envie d'une capsule courte de 3 minutes pour compléter votre journée ?</p>
+          </div>
+          <button onclick="switchSpace('pieces'); window.scrollTo({top:0, behavior:'smooth'});" class="px-5 py-3 rounded-xl font-bold text-xs sm:text-sm bg-ambre-500 hover:bg-ambre-400 text-noir-950 transition whitespace-nowrap">
+            Explorer les 6 Pièces à Conviction →
+          </button>
+        </div>
+      `;
+      submitBtn.textContent = 'Affaire Classée ✓';
+      showToast(`Livre validé (${correctCount}/${mcqs.length}) !`, 'success');
+    }
+
+    // =========================================================
+    // 8. ESPACE 2 : LES 6 PIÈCES À CONVICTION & MINI-QUIZ FLASH
+    // =========================================================
+    function renderPiecesSpace() {
+      const grid = document.getElementById('rubriques-grid');
+      grid.innerHTML = RUBRIQUES_META.map(r => {
+        const isActive = r.id === appState.activeRubriqueId;
+        const episodesInRub = Object.values(appState.capsules).filter(c => c.rubriqueId === r.id);
+        const doneInRub = episodesInRub.filter(c => appState.completedCapsules[c.id]).length;
+
+        return `
+          <button type="button" onclick="selectRubrique('${r.id}')" class="text-left p-4 rounded-2xl border transition flex flex-col justify-between gap-2 ${
+            isActive
+              ? 'bg-ambre-500/15 border-ambre-500 shadow-md ring-1 ring-ambre-500'
+              : 'bg-papier-100 dark:bg-noir-900 border-papier-200 dark:border-noir-800 hover:border-ambre-500/50'
+          }">
+            <div class="flex items-center justify-between w-full">
+              <span class="text-2xl">${r.icon}</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-papier-200 dark:bg-noir-800 text-slate-600 dark:text-slate-300">
+                ${doneInRub}/${episodesInRub.length} lu${episodesInRub.length > 1 ? 's' : ''}
+              </span>
+            </div>
+            <div>
+              <h3 class="font-display font-bold text-base text-papier-900 dark:text-white">${r.num}. ${escapeHtml(r.title)}</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-400 line-clamp-1">${escapeHtml(r.subtitle)}</p>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      renderCurrentCapsule();
+    }
+
+    function selectRubrique(rubriqueId) {
+      appState.activeRubriqueId = rubriqueId;
+      const episodes = Object.values(appState.capsules).filter(c => c.rubriqueId === rubriqueId);
+      if (episodes.length > 0 && (!appState.capsules[appState.currentCapsuleId] || appState.capsules[appState.currentCapsuleId].rubriqueId !== rubriqueId)) {
+        appState.currentCapsuleId = episodes[episodes.length - 1].id;
+      }
+      saveState();
+      renderPiecesSpace();
+    }
+
+    function selectCapsuleById(capId) {
+      const cap = appState.capsules[capId];
+      if (!cap) return;
+      appState.currentCapsuleId = cap.id;
+      appState.activeRubriqueId = cap.rubriqueId;
+      saveState();
+      renderPiecesSpace();
+    }
+
+    function renderCurrentCapsule() {
+      let cap = appState.capsules[appState.currentCapsuleId];
+      if (!cap || cap.rubriqueId !== appState.activeRubriqueId) {
+        const list = Object.values(appState.capsules).filter(c => c.rubriqueId === appState.activeRubriqueId);
+        cap = list[0] || INITIAL_CAPSULES[0];
+        appState.currentCapsuleId = cap.id;
+      }
+
+      const rubMeta = RUBRIQUES_META.find(r => r.id === cap.rubriqueId) || RUBRIQUES_META[0];
+      const episodes = Object.values(appState.capsules).filter(c => c.rubriqueId === cap.rubriqueId);
+      const isDone = Boolean(appState.completedCapsules[cap.id]);
+
+      document.getElementById('cap-rubrique-badge').textContent = `${rubMeta.icon} ${rubMeta.title}`;
+      document.getElementById('cap-read-time').textContent = `⏱️ ${cap.readTime || '4 min de lecture'}`;
+      document.getElementById('cap-completed-pill').classList.toggle('hidden', !isDone);
+
+      const epSelect = document.getElementById('cap-episodes-select');
+      epSelect.innerHTML = episodes.map((ep, i) => `
+        <option value="${ep.id}" ${ep.id === cap.id ? 'selected' : ''}>
+          Épisode #${i + 1} — ${escapeHtml(ep.title)}
+        </option>
+      `).join('');
+
+      document.getElementById('cap-title').textContent = cap.title;
+      document.getElementById('cap-subtitle').textContent = cap.subtitle;
+      document.getElementById('cap-content').innerHTML = cap.contentHtml;
+
+      const markBtn = document.getElementById('mark-cap-read-btn');
+      if (markBtn) {
+        if (isDone) {
+          markBtn.textContent = '✓ Pièce classée (Marquer comme non lue)';
+          markBtn.className = 'px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-500/40 transition';
+        } else {
+          markBtn.textContent = '✓ Classer cette pièce (Marquer comme lue)';
+          markBtn.className = 'px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-ambre-500 hover:bg-ambre-400 text-noir-950 shadow-md transition';
+        }
+      }
+
+      updateFavoriteButtonUI('capsule', cap.id, 'fav-capsule-btn');
+      applyFontSize();
+    }
+
+    function toggleCapsuleReadStatus() {
+      const cap = appState.capsules[appState.currentCapsuleId];
+      if (!cap) return;
+
+      if (appState.completedCapsules[cap.id]) {
+        delete appState.completedCapsules[cap.id];
+        showToast('Pièce remise en « À lire ».');
+      } else {
+        appState.completedCapsules[cap.id] = {
+          id: cap.id,
+          title: cap.title,
+          rubriqueId: cap.rubriqueId,
+          date: new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
+        };
+        showToast('Pièce classée dans vos Archives !', 'success');
+      }
+
+      saveState();
+      updateGlobalBadges();
+      renderPiecesSpace();
+    }
+
+    // =========================================================
+    // 9. FAVORIS & ESPACE 3 ARCHIVES
+    // =========================================================
+    function isFavorited(type, id) {
+      return appState.favorites.some(f => f.type === type && f.id === id);
+    }
+
+    function updateFavoriteButtonUI(type, id, btnId) {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      const fav = isFavorited(type, id);
+      if (fav) {
+        btn.innerHTML = `<span class="text-amber-500">★</span> Épinglé aux favoris`;
+        btn.classList.add('border-ambre-500', 'bg-ambre-500/15');
+      } else {
+        btn.innerHTML = `<span>☆</span> Épingler aux favoris`;
+        btn.classList.remove('border-ambre-500', 'bg-ambre-500/15');
+      }
+    }
+
+    function toggleFavorite(type, id) {
+      const idx = appState.favorites.findIndex(f => f.type === type && f.id === id);
+      if (idx >= 0) {
+        appState.favorites.splice(idx, 1);
+        showToast('Retiré des favoris.');
+      } else {
+        appState.favorites.unshift({ type, id, addedAt: new Date().toISOString() });
+        showToast('Épinglé dans vos favoris !', 'success');
+      }
+      saveState();
+      updateGlobalBadges();
+      if (type === 'book') updateFavoriteButtonUI('book', id, 'fav-book-btn');
+      if (type === 'capsule') updateFavoriteButtonUI('capsule', id, 'fav-capsule-btn');
+      if (appState.activeSpace === 'archives') renderArchivesSpace();
+    }
+
+    function openFromArchives(type, id) {
+      if (type === 'book' && appState.books[id]) {
+        appState.currentBookId = id;
+        appState.bookSubView = 'read';
+        switchSpace('livre');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (type === 'capsule' && appState.capsules[id]) {
+        appState.currentCapsuleId = id;
+        appState.activeRubriqueId = appState.capsules[id].rubriqueId;
+        switchSpace('pieces');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function renderArchivesSpace() {
+      const doneBooks = Object.values(appState.completedBooks);
+      const doneCaps = Object.values(appState.completedCapsules);
+
+      document.getElementById('stat-books-count').textContent = doneBooks.length;
+      document.getElementById('stat-capsules-count').textContent = doneCaps.length;
+      document.getElementById('stat-favs-count').textContent = appState.favorites.length;
+
+      if (doneBooks.length > 0) {
+        const sumScore = doneBooks.reduce((acc, x) => acc + (x.score || 0), 0);
+        const sumTotal = doneBooks.reduce((acc, x) => acc + (x.total || 1), 0);
+        const pct = Math.round((sumScore / sumTotal) * 100);
+        document.getElementById('stat-avg-quiz').textContent = `${pct}%`;
+      } else {
+        document.getElementById('stat-avg-quiz').textContent = '—';
+      }
+
+      // Favoris épinglés
+      const favContainer = document.getElementById('favorites-list');
+      if (appState.favorites.length === 0) {
+        favContainer.innerHTML = `
+          <div class="p-5 rounded-2xl bg-papier-50 dark:bg-noir-950 border border-dashed border-papier-200 dark:border-noir-700 text-xs sm:text-sm text-slate-500 text-center">
+            Aucun dossier épinglé pour l'instant. Cliquez sur <strong>« ☆ Épingler aux favoris »</strong> sur un livre ou une pièce à conviction pour le retrouver ici.
+          </div>
+        `;
+      } else {
+        favContainer.innerHTML = appState.favorites.map(fav => {
+          const item = fav.type === 'book' ? appState.books[fav.id] : appState.capsules[fav.id];
+          if (!item) return '';
+          const descText = fav.type === 'book' ? item.author : item.subtitle;
+          const badge = fav.type === 'book' ? '📖 Livre' : '🕵️ Pièce à Conviction';
+          return `
+            <div class="p-4 rounded-2xl bg-papier-50 dark:bg-noir-950 border border-ambre-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-ambre-500/20 text-amber-800 dark:text-ambre-400">${badge}</span>
+                  <h4 class="font-display font-bold text-base text-papier-900 dark:text-white">${escapeHtml(item.title)}</h4>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">${escapeHtml(descText || '')}</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button onclick="openFromArchives('${fav.type}', '${fav.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-ambre-500 text-noir-950 hover:bg-ambre-400 transition">Relire</button>
+                <button onclick="toggleFavorite('${fav.type}', '${fav.id}')" class="px-2.5 py-1.5 rounded-xl text-xs bg-papier-200 dark:bg-noir-800 text-slate-500 hover:text-rose-500 transition" title="Retirer">✕</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Liste des Livres
+      const booksListEl = document.getElementById('archives-books-list');
+      booksListEl.innerHTML = Object.values(appState.books).map(b => {
+        const comp = appState.completedBooks[b.id];
+        return `
+          <div onclick="openFromArchives('book', '${b.id}')" class="cursor-pointer p-4 rounded-2xl bg-papier-50 dark:bg-noir-950 border border-papier-200 dark:border-noir-800 hover:border-ambre-500/50 transition flex items-center justify-between gap-3">
+            <div>
+              <h4 class="font-bold text-sm text-papier-900 dark:text-white">${escapeHtml(b.title)}</h4>
+              <p class="text-xs text-slate-500">${escapeHtml(b.author)}</p>
+            </div>
+            ${
+              comp
+                ? `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 shrink-0">✓ ${comp.score}/${comp.total}</span>`
+                : `<span class="px-2.5 py-1 rounded-full text-xs font-medium bg-papier-200 dark:bg-noir-800 text-slate-500 shrink-0">À lire</span>`
+            }
+          </div>
+        `;
+      }).join('');
+
+      // Liste des Capsules
+      const capsListEl = document.getElementById('archives-capsules-list');
+      capsListEl.innerHTML = Object.values(appState.capsules).map(c => {
+        const rub = RUBRIQUES_META.find(r => r.id === c.rubriqueId);
+        const comp = appState.completedCapsules[c.id];
+        return `
+          <div onclick="openFromArchives('capsule', '${c.id}')" class="cursor-pointer p-4 rounded-2xl bg-papier-50 dark:bg-noir-950 border border-papier-200 dark:border-noir-800 hover:border-ambre-500/50 transition flex items-center justify-between gap-3">
+            <div>
+              <span class="text-[11px] text-amber-700 dark:text-ambre-400 font-semibold">${rub ? `${rub.icon} ${escapeHtml(rub.title)}` : ''}</span>
+              <h4 class="font-bold text-sm text-papier-900 dark:text-white">${escapeHtml(c.title)}</h4>
+            </div>
+            ${
+              comp
+                ? `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 shrink-0">✓ Lue</span>`
+                : `<span class="px-2.5 py-1 rounded-full text-xs font-medium bg-papier-200 dark:bg-noir-800 text-slate-500 shrink-0">À lire</span>`
+            }
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================
+    // 10. INTÉGRATION API GEMINI (LIVRES, CAPSULES & CORRECTION)
+    // =========================================================
+    function setLoading(visible, title = '', step = '', progressPct = 35) {
+      const overlay = document.getElementById('loading-overlay');
+      if (!overlay) return;
+      if (!visible) {
+        overlay.classList.add('hidden');
+        return;
+      }
+      overlay.classList.remove('hidden');
+      if (title) document.getElementById('loading-title').textContent = title;
+      if (step) document.getElementById('loading-step').textContent = step;
+      document.getElementById('loading-bar').style.width = `${progressPct}%`;
+    }
+
+    async function callGeminiJSON(promptText) {
+      const apiKey = getPersonalApiKey();
+      if (!apiKey) {
+        openSettingsModal();
+        throw new Error("Veuillez renseigner votre clé API Gemini gratuite dans « IA & PWA » pour générer de nouveaux dossiers inédits.");
+      }
+
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: promptText }] }],
+          generationConfig: {
+            temperature: 0.8,
+            responseMimeType: 'application/json'
+          }
+        })
+      });
+
+      if (!response.ok) {
+        const errData = await response.json().catch(() => ({}));
+        const msg = errData?.error?.message || `Erreur API Gemini (${response.status})`;
+        throw new Error(msg);
+      }
+
+      const data = await response.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+      return JSON.parse(cleaned);
+    }
+
+    async function handleGenerateBookClick() {
+      const theme = document.getElementById('book-theme-select').value;
+      const customBook = document.getElementById('custom-book-input').value.trim();
+      const existingTitles = Object.values(appState.books).map(b => b.title).join(', ');
+
+      if (!getPersonalApiKey()) {
+        openSettingsModal();
+        showToast('Ajoutez votre clé API Gemini dans cette fenêtre pour générer un nouveau livre !', 'info');
+        return;
+      }
+
+      try {
+        setLoading(
+          true,
+          customBook ? `Enquête sur « ${customBook} »...` : 'Sélection d’un best-seller captivant...',
+          'Rédaction intégrale du récit façon polar (10-15 min) + création des 8 QCM et 2 questions ouvertes...',
+          45
+        );
+
+        const prompt = `Tu es un brillant auteur de polars francophones doublé d'un vulgarisateur hors pair.
+Rédige le résumé complet, approfondi et ultra-captivant (entre 1800 et 2400 mots, soit 10 à 15 minutes de lecture) d'un grand livre best-seller mondial de non-fiction accessible pour un débutant.
+${customBook ? `Livre demandé par l'utilisateur : "${customBook}".` : `Thématique choisie : "${theme}". Choisis un incontournable mondialement connu mais PAS dans cette liste déjà lue : [${existingTitles}].`}
+
+CONSIGNES IMPÉRATIVES :
+1. Réécris tout avec TES PROPRES MOTS en français, avec le souffle narratif, le suspense, les scènes concrètes et l'accroche d'un excellent polar / roman d'enquête.
+2. Structure le champ "contentHtml" avec des balises HTML propres (<p class="dropcap"> pour le tout premier paragraphe, puis <p>, <h3> pour 4 grands chapitres numérotés I. II. III. IV., <blockquote>, <strong>, <em>).
+3. Inclus un quiz accessible sans piège tordu : exactement 8 QCM (4 choix chacun) et 2 questions ouvertes courtes avec corrigé-type.
+
+Réponds UNIQUEMENT avec un objet JSON valide respectant exactement cette structure :
+{
+  "title": "Titre français connu du livre",
+  "author": "Nom de l'auteur + courte présentation",
+  "category": "Catégorie courte",
+  "readTime": "12 min de lecture",
+  "wordCount": 2100,
+  "hook": "Citation d'accroche mystérieuse façon polar en 2 phrases",
+  "dinnerHook": "Une phrase fascinante à glisser en soirée à propos de ce livre",
+  "contentHtml": "<p class=\\"dropcap\\">...</p><h3>I. ...</h3><p>...</p>",
+  "mainIdeas": ["<strong>Idée 1 :</strong> ...", "<strong>Idée 2 :</strong> ...", "<strong>Idée 3 :</strong> ...", "<strong>Idée 4 :</strong> ..."],
+  "goldenRules": ["<strong>Règle #1 :</strong> ...", "<strong>Règle #2 :</strong> ...", "<strong>Règle #3 :</strong> ...", "<strong>Règle #4 :</strong> ...", "<strong>Règle #5 :</strong> ..."],
+  "actionSteps": ["<strong>Action 1 :</strong> ...", "<strong>Action 2 :</strong> ...", "<strong>Action 3 :</strong> ..."],
+  "quiz": {
+    "mcqs": [
+      { "question": "...", "options": ["...", "...", "...", "..."], "correctIndex": 0, "explanation": "..." }
+    ],
+    "openQuestions": [
+      { "question": "...", "sampleAnswer": "...", "rubric": "..." },
+      { "question": "...", "sampleAnswer": "...", "rubric": "..." }
+    ]
+  }
+}`;
+
+        const generated = await callGeminiJSON(prompt);
+        setLoading(true, 'Mise sous scellés...', 'Finalisation de la mise en page et du quiz...', 90);
+
+        const newId = 'book-' + Date.now();
+        const nextNumber = Object.keys(appState.books).length + 1;
+        const newBook = {
+          id: newId,
+          sealNumber: nextNumber,
+          title: generated.title || customBook || 'Nouveau Dossier',
+          author: generated.author || 'Auteur Best-Seller',
+          category: generated.category || theme,
+          readTime: generated.readTime || '12 min de lecture',
+          wordCount: Number(generated.wordCount) || 2100,
+          hook: generated.hook || '',
+          dinnerHook: generated.dinnerHook || generated.hook || '',
+          contentHtml: generated.contentHtml || '<p>Contenu généré.</p>',
+          mainIdeas: Array.isArray(generated.mainIdeas) ? generated.mainIdeas : [],
+          goldenRules: Array.isArray(generated.goldenRules) ? generated.goldenRules : [],
+          actionSteps: Array.isArray(generated.actionSteps) ? generated.actionSteps : [],
+          quiz: {
+            mcqs: Array.isArray(generated.quiz?.mcqs) ? generated.quiz.mcqs.slice(0, 8) : [],
+            openQuestions: Array.isArray(generated.quiz?.openQuestions) ? generated.quiz.openQuestions.slice(0, 2) : []
+          }
+        };
+
+        appState.books[newId] = newBook;
+        appState.currentBookId = newId;
+        appState.bookSubView = 'read';
+        document.getElementById('custom-book-input').value = '';
+        saveState();
+        renderBookSpace();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast(`Nouveau dossier prêt : « ${newBook.title} » !`, 'success');
+      } catch (err) {
+        showToast(err.message || "Erreur lors de la génération du livre.", 'error');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    async function generateNewEpisodeForCurrentRubrique(forcedRubriqueId = null) {
+      const rubId = forcedRubriqueId || appState.activeRubriqueId;
+      const rubMeta = RUBRIQUES_META.find(r => r.id === rubId) || RUBRIQUES_META[0];
+      const existingCaps = Object.values(appState.capsules)
+        .filter(c => c.rubriqueId === rubId)
+        .map(c => c.title)
+        .join(', ');
+
+      if (!getPersonalApiKey()) {
+        openSettingsModal();
+        showToast('Ajoutez votre clé API Gemini pour générer une nouvelle Pièce à Conviction !', 'info');
+        return;
+      }
+
+      try {
+        setLoading(
+          true,
+          `Nouvel épisode : ${rubMeta.title}`,
+          'Ouverture des archives et rédaction factuelle du dossier (3-4 min)...',
+          55
+        );
+
+        const prompt = `Tu es un auteur d'enquêtes documentaires au style précis, tendu et captivant comme un bon polar.
+Rédige un nouvel épisode inédit (environ 550 à 700 mots, 3 à 4 min de lecture) pour la rubrique : "${rubMeta.title}" (${rubMeta.promptHint}).
+Sujets déjà traités à NE PAS répéter : [${existingCaps}].
+
+CONSIGNES STRICTES :
+1. Uniquement LES FAITS (historiques, scientifiques, artistiques, linguistiques, philosophiques ou géopolitiques), racontés avec le rythme prenant d'un dossier d'enquête.
+2. INTERDICTION ABSOLUE d'utiliser des formules du type « racontez cela à vos amis », « posez la question à vos invités au dîner », « en soirée » ou d'interpeller artificiellement le lecteur. Pas d'accroche mondaine, uniquement l'histoire et les faits vérifiables.
+3. Champ "contentHtml" en HTML propre (<p class="dropcap"> pour le 1er paragraphe, puis 3 ou 4 <p>, avec <strong> et <em>).
+
+Réponds UNIQUEMENT en JSON valide :
+{
+  "title": "Titre factuel et accrocheur de l'épisode",
+  "subtitle": "Sous-titre précis résumant l'enjeu en une phrase",
+  "readTime": "4 min de lecture",
+  "contentHtml": "<p class=\\"dropcap\\">...</p><p>...</p>"
+}`;
+
+        const gen = await callGeminiJSON(prompt);
+        const capId = `cap-${rubId}-${Date.now()}`;
+        const newCap = {
+          id: capId,
+          rubriqueId: rubId,
+          title: gen.title || `Nouvelle enquête — ${rubMeta.title}`,
+          subtitle: gen.subtitle || '',
+          readTime: gen.readTime || '4 min de lecture',
+          contentHtml: gen.contentHtml || '<p>Épisode généré.</p>'
+        };
+
+        appState.capsules[capId] = newCap;
+        appState.activeRubriqueId = rubId;
+        appState.currentCapsuleId = capId;
+        saveState();
+        switchSpace('pieces');
+        showToast(`Nouvelle pièce débloquée : « ${newCap.title} » !`, 'success');
+      } catch (err) {
+        showToast(err.message || "Erreur lors de la génération de l'épisode.", 'error');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function generateRandomCapsule() {
+      const randomRub = RUBRIQUES_META[Math.floor(Math.random() * RUBRIQUES_META.length)];
+      generateNewEpisodeForCurrentRubrique(randomRub.id);
+    }
+
+    async function evaluateOpenAnswersGemini(bookTitle, openQs, userAnswers) {
+      if (!getPersonalApiKey()) return null;
+      const prompt = `Tu corriges avec bienveillance 2 questions ouvertes sur le résumé du livre "${bookTitle}".
+Question 1 : ${openQs[0]?.question}
+Attendu 1 : ${openQs[0]?.sampleAnswer}
+Réponse lecteur 1 : ${userAnswers[0]}
+
+Question 2 : ${openQs[1]?.question}
+Attendu 2 : ${openQs[1]?.sampleAnswer}
+Réponse lecteur 2 : ${userAnswers[1]}
+
+Réponds UNIQUEMENT en JSON :
+[
+  { "verdict": "Très pertinent / Bonne piste / À préciser", "feedback": "Commentaire encourageant et précis en 2 phrases." },
+  { "verdict": "Très pertinent / Bonne piste / À préciser", "feedback": "Commentaire encourageant et précis en 2 phrases." }
+]`;
+      return await callGeminiJSON(prompt);
+    }
+
+    // =========================================================
+    // 11. MODALE PARAMÈTRES, CLÉ API & INSTALLATION PWA
+    // =========================================================
+    function openSettingsModal() {
+      const modal = document.getElementById('settings-modal');
+      const input = document.getElementById('gemini-key-input');
+      if (input) input.value = getPersonalApiKey();
+      modal.classList.remove('hidden');
+      updateGlobalBadges();
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settings-modal').classList.add('hidden');
+    }
+
+    function saveApiKey() {
+      const val = (document.getElementById('gemini-key-input').value || '').trim();
+      if (!val) {
+        showToast('Veuillez coller une clé API valide.', 'error');
+        return;
+      }
+      localStorage.setItem(API_KEY_STORAGE, val);
+      updateGlobalBadges();
+      showToast('Clé API Gemini sauvegardée localement !', 'success');
+    }
+
+    function clearApiKey() {
+      localStorage.removeItem(API_KEY_STORAGE);
+      document.getElementById('gemini-key-input').value = '';
+      updateGlobalBadges();
+      showToast('Clé API effacée de cet appareil.');
+    }
+
+    function setupDynamicPWA() {
+      try {
+        const manifestObj = {
+          name: "L'Enquête du Jour — Non-Fiction & Culture",
+          short_name: "EnquêteJour",
+          description: "1 best-seller de non-fiction et 6 capsules de culture générale façon polar chaque jour.",
+          start_url: "./",
+          display: "standalone",
+          background_color: "#090b10",
+          theme_color: "#090b10",
+          icons: [
+            {
+              src: "https://placehold.co/192x192/090b10/f59e0b.png?text=EJ",
+              sizes: "192x192",
+              type: "image/png"
+            },
+            {
+              src: "https://placehold.co/512x512/090b10/f59e0b.png?text=Enquete",
+              sizes: "512x512",
+              type: "image/png"
+            }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(blob);
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = manifestUrl;
+        document.head.appendChild(link);
+      } catch (e) {
+        console.warn('Manifest dynamique ignoré:', e);
+      }
+
+      window.addEventListener('beforeinstallprompt', e => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        const btn = document.getElementById('pwa-install-btn');
+        if (btn) btn.classList.remove('hidden');
+      });
+    }
+
+    async function triggerNativePwaInstall() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      document.getElementById('pwa-install-btn').classList.add('hidden');
+    }
+
+    function downloadStandalonePWA() {
+      try {
+        const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'enquete_du_jour_pwa.html';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Fichier PWA autonome téléchargé avec succès !', 'success');
+      } catch (err) {
+        showToast('Erreur lors du téléchargement du fichier.', 'error');
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // =========================================================
+    // 12. DÉMARRAGE DE L'APPLICATION
+    // =========================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      applyTheme();
+      setupDynamicPWA();
+      switchSpace(appState.activeSpace || 'livre');
+      applyFontSize();
+      updateGlobalBadges();
+      updateReadingProgress();
+    });
+  </script>
+</body>
+</html>
