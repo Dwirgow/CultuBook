@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="Filecture" />
   <link rel="manifest" href="./manifest.json" />
   <link id="apple-touch-icon-link" rel="apple-touch-icon" href="https://placehold.co/192x192/090b10/f59e0b.png?text=FL" />
-  <title>Filecture — Résumés de Livres, Culture & Actualités</title>
+  <title>Filecture — Résumés de Livres, Débats, Culture & Actualités</title>
 
   <!-- Google Fonts : Typographie éditoriale & Polar -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -139,19 +139,23 @@
     ::-webkit-scrollbar-thumb:hover {
       background: rgba(245, 158, 11, 0.55);
     }
+	#book-read-view, #debate-read-view, #piece-reader-card, #actu-reader-card {
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
   </style>
 </head>
 
 <body class="bg-papier-50 text-papier-900 dark:bg-noir-950 dark:text-slate-200 font-sans min-h-screen flex flex-col selection:bg-ambre-500/30">
 
-  <!-- Barre de progression de lecture fluide tout en haut -->
-  <div id="reading-progress-container" class="fixed top-0 left-0 right-0 h-1.5 z-50 bg-papier-200/70 dark:bg-noir-800/80">
+  <!-- Barre de progression visible uniquement pendant la lecture d'un article -->
+  <div id="reading-progress-container" class="hidden fixed top-0 left-0 right-0 h-1.5 z-50 bg-papier-200/70 dark:bg-noir-800/80">
     <div id="reading-progress-bar" class="h-full bg-gradient-to-r from-scelle-600 via-ambre-500 to-amber-300 w-0 transition-all duration-150"></div>
   </div>
 
   <!-- En-tête minimaliste (uniquement logo + réglages essentiels) -->
-  <header class="sticky top-1.5 z-40 backdrop-blur-md bg-papier-50/95 dark:bg-noir-950/95 border-b border-papier-200 dark:border-noir-800">
-    <div class="max-w-4xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-papier-50/95 dark:bg-noir-950/95 border-b border-papier-200 dark:border-noir-800">
+    <div class="w-full px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchSpace('aujourd-hui')">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-ambre-500 via-amber-600 to-scelle-600 flex items-center justify-center shadow-md shadow-ambre-500/20 shrink-0">
           <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -208,12 +212,12 @@
       <div class="w-full bg-noir-800 h-2 rounded-full overflow-hidden mb-3">
         <div id="loading-bar" class="bg-gradient-to-r from-scelle-600 via-ambre-500 to-amber-300 h-full w-1/3 transition-all duration-500"></div>
       </div>
-      <p class="text-xs text-slate-400 italic">Rédaction soignée avec nos propres mots, ton roman noir garanti.</p>
+      <p class="text-xs text-slate-400 italic">Rédaction soignée avec nos propres mots, sources vérifiées.</p>
     </div>
   </div>
 
   <!-- CONTENU PRINCIPAL -->
-  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 pt-5 pb-28">
+  <main class="flex-1 w-full px-3 sm:px-6 pt-5 pb-28">
 
     <!-- ===================================================================== -->
     <!-- ESPACE 0 : AUJOURD'HUI — SÉLECTION QUOTIDIENNE ÉPURÉE                 -->
@@ -230,7 +234,7 @@
     </section>
 
     <!-- ===================================================================== -->
-    <!-- ESPACE 1 : LIVRE — LISTE D'APERÇUS PUIS LECTURE & QUIZ AU CLIC        -->
+    <!-- ESPACE 1 : LIVRE — LISTE D'APERÇUS PUIS LECTURE & QUIZ 3 QUESTIONS    -->
     <!-- ===================================================================== -->
     <section id="space-livre" class="hidden space-y-6">
 
@@ -266,7 +270,7 @@
           <div class="flex justify-end gap-2">
             <button type="button" onclick="toggleBookGenPanel()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-papier-200 dark:bg-noir-800">Annuler</button>
             <button type="button" onclick="handleGenerateBookClick()" class="px-4 py-2 rounded-xl text-xs font-bold bg-ambre-500 hover:bg-ambre-400 text-noir-950 transition">
-              Générer le résumé (10-15 min) + Quiz
+              Générer le résumé (10-15 min) + Quiz (3 questions)
             </button>
           </div>
         </div>
@@ -278,8 +282,8 @@
       <!-- Vue 2 : Livre ouvert en grand (Lecture + Quiz) -->
       <div id="book-detail-view" class="hidden space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <button type="button" onclick="closeBookDetail()" class="px-5 py-3 rounded-xl text-sm sm:text-base font-bold bg-papier-200 dark:bg-noir-800 hover:border-ambre-500 border border-transparent text-papier-900 dark:text-white transition">
-            ← Retour
+          <button type="button" onclick="closeBookDetail()" class="dynamic-back-btn px-5 py-3 rounded-xl text-sm sm:text-base font-bold bg-papier-200 dark:bg-noir-800 hover:border-ambre-500 border border-transparent text-papier-900 dark:text-white transition">
+            ← Retour aux livres
           </button>
 
           <!-- Bascule Lecture / Quiz -->
@@ -288,12 +292,12 @@
               Lecture (10-15 min)
             </button>
             <button type="button" id="btn-book-sub-quiz" onclick="switchBookSubView('quiz')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 transition">
-              Quiz (8 QCM + 2 ouvertes)
+              Quiz (3 questions ouvertes)
             </button>
           </div>
         </div>
 
-        <!-- Sous-vue 1 : Lecture complète du livre -->
+        <!-- Sous-vue 1 : Lecture complète du livre + Encart unique de synthèse finale -->
         <article id="book-read-view" class="rounded-3xl bg-papier-100/85 dark:bg-noir-900/95 border border-papier-200 dark:border-noir-800 p-6 sm:p-9 shadow-xl space-y-6">
           <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-papier-200 dark:border-noir-800">
             <div class="flex items-center gap-2.5 text-xs text-slate-600 dark:text-slate-400">
@@ -313,37 +317,31 @@
 
           <div id="book-content" class="adjustable-prose dossier-prose font-serif text-lg text-papier-800 dark:text-slate-200"></div>
 
-          <!-- Synthèses structurées : Idées principales, Règles d'or & Actions -->
-          <div class="space-y-5 pt-4 border-t border-papier-200 dark:border-noir-800">
-            <div class="p-5 rounded-2xl bg-papier-50 dark:bg-noir-950 border border-ambre-500/35 space-y-2.5">
-              <h4 class="text-xs seal-stamp font-bold text-amber-800 dark:text-ambre-400">Idées Principales</h4>
-              <ul id="book-main-ideas" class="space-y-2 text-xs sm:text-sm text-papier-800 dark:text-slate-200"></ul>
-            </div>
-
-            <div class="p-5 rounded-2xl bg-papier-50 dark:bg-noir-950 border border-papier-200 dark:border-noir-800 space-y-2.5">
-              <h4 class="text-xs seal-stamp font-bold text-rose-700 dark:text-rose-400">Les Clés à Retenir</h4>
-              <ul id="book-golden-rules" class="space-y-2 text-xs sm:text-sm text-papier-800 dark:text-slate-200"></ul>
-            </div>
-
-            <div class="p-5 rounded-2xl bg-papier-50 dark:bg-noir-950 border border-papier-200 dark:border-noir-800 space-y-2.5">
-              <h4 class="text-xs seal-stamp font-bold text-emerald-700 dark:text-emerald-400">Passer à l'Action</h4>
-              <ul id="book-action-steps" class="space-y-2 text-xs sm:text-sm text-papier-800 dark:text-slate-200"></ul>
+          <!-- Encart unique de synthèse finale (Idées principales & points clés à retenir) -->
+          <div class="pt-4 border-t border-papier-200 dark:border-noir-800">
+            <div class="p-5 sm:p-6 rounded-2xl bg-papier-50 dark:bg-noir-950 border border-ambre-500/40 space-y-3">
+              <h4 class="text-xs seal-stamp font-bold text-amber-800 dark:text-ambre-400">Synthèse Finale — Idées Principales &amp; Clés à Retenir</h4>
+              <ul id="book-final-summary" class="space-y-2.5 text-xs sm:text-sm text-papier-800 dark:text-slate-200"></ul>
             </div>
           </div>
 
-          <div class="pt-4 flex justify-end">
+          <div class="pt-4 flex flex-wrap items-center justify-between gap-3">
+            <button type="button" onclick="closeBookDetail()" class="dynamic-back-btn px-5 py-3 rounded-xl text-xs sm:text-sm font-bold bg-papier-200 dark:bg-noir-800 hover:border-ambre-500 border border-transparent text-papier-900 dark:text-white transition">
+              ← Retour aux livres
+            </button>
             <button type="button" onclick="switchBookSubView('quiz')" class="px-6 py-3 rounded-2xl font-bold text-sm bg-ambre-500 hover:bg-ambre-400 text-noir-950 shadow-lg transition">
-              Passer au Quiz de compréhension (8 QCM + 2 questions) →
+              Passer au Quiz de compréhension (3 questions ouvertes) →
             </button>
           </div>
         </article>
 
-        <!-- Sous-vue 2 : Quiz de fin de lecture (8 QCM + 2 Questions ouvertes) -->
-        <div id="book-quiz-view" class="hidden rounded-3xl bg-papier-100/85 dark:bg-noir-900/95 border border-papier-200 dark:border-noir-800 p-6 sm:p-9 shadow-xl space-y-7">
+        <!-- Sous-vue 2 : Quiz de fin de lecture (3 Questions ouvertes uniquement) -->
+        <div id="book-quiz-view" class="hidden rounded-3xl bg-papier-100/85 dark:bg-noir-900/95 border border-papier-200 dark:border-noir-800 p-6 sm:p-9 shadow-xl space-y-6">
           <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-papier-200 dark:border-noir-800">
             <div>
-              <h3 class="font-display text-2xl font-extrabold text-papier-900 dark:text-white">Quiz de compréhension</h3>
-              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400">8 QCM et 2 questions ouvertes accessibles pour valider votre lecture.</p>
+              <span class="text-[11px] seal-stamp font-bold text-amber-800 dark:text-ambre-400">Récit masqué • Rappel actif</span>
+              <h3 class="font-display text-2xl font-extrabold text-papier-900 dark:text-white mt-0.5">Quiz de compréhension (3 questions)</h3>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400">Répondez avec vos propres mots aux 3 questions ouvertes pour valider et retenir l'essentiel du livre.</p>
             </div>
             <button type="button" onclick="resetBookQuiz()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-papier-200 dark:bg-noir-800 hover:border-ambre-500 border border-transparent transition">
               Réinitialiser
@@ -352,19 +350,174 @@
 
           <div id="book-quiz-result-banner" class="hidden p-5 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-sm"></div>
 
-          <div id="book-mcqs-container" class="space-y-5"></div>
-
-          <div class="pt-4 border-t border-papier-200 dark:border-noir-800 space-y-5">
-            <h4 class="font-display text-xl font-bold text-papier-900 dark:text-white">Questions ouvertes (2)</h4>
-            <div id="book-open-container" class="space-y-5"></div>
-          </div>
+          <div id="book-open-container" class="space-y-5"></div>
 
           <div class="pt-4 flex flex-wrap items-center justify-between gap-3">
-            <button type="button" onclick="switchBookSubView('read')" class="px-5 py-3 rounded-xl text-sm font-bold bg-papier-200 dark:bg-noir-800">
-              ← Retour au résumé
-            </button>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="closeBookDetail()" class="dynamic-back-btn px-4 py-3 rounded-xl text-xs sm:text-sm font-bold bg-papier-200 dark:bg-noir-800 hover:border-ambre-500 border border-transparent transition">
+                ← Retour aux livres
+              </button>
+              <button type="button" onclick="switchBookSubView('read')" class="px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold bg-papier-50 dark:bg-noir-950 border border-papier-200 dark:border-noir-700">
+                Revoir le résumé
+              </button>
+            </div>
             <button type="button" id="submit-book-quiz-btn" onclick="submitBookQuiz()" class="px-6 py-3 rounded-2xl font-bold text-sm bg-ambre-500 hover:bg-ambre-400 text-noir-950 shadow-lg transition">
               Valider mes réponses
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ESPACE 1B : DÉBATS — 3 POUR / 3 CONTRE SOURCÉS & QUIZ 2 QUESTIONS      -->
+    <!-- ===================================================================== -->
+    <section id="space-debats" class="hidden space-y-6">
+
+      <!-- Vue 1 : Liste des débats d'actualité -->
+      <div id="debates-list-view" class="space-y-5">
+        <div class="flex items-center justify-between gap-3 pb-3 border-b border-papier-200 dark:border-noir-800">
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-papier-900 dark:text-white">Débats</h2>
+          <button type="button" onclick="toggleDebateGenPanel()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-700 hover:border-ambre-500 transition">
+            + Nouveau débat
+          </button>
+        </div>
+
+        <!-- Tiroir de génération IA d'un nouveau débat (masqué par défaut) -->
+        <div id="debate-gen-panel" class="hidden p-5 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-ambre-500/40 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold mb-1 text-slate-600 dark:text-slate-300">Domaine d'actualité</label>
+              <select id="debate-theme-select" class="w-full px-3.5 py-2.5 rounded-xl bg-papier-50 dark:bg-noir-950 border border-papier-200 dark:border-noir-700 text-xs sm:text-sm">
+                <option value="Surprise grand débat d'actualité">Surprise (Grand sujet d'actualité)</option>
+                <option value="Intelligence Artificielle, Travail & Numérique">IA, Travail &amp; Numérique</option>
+                <option value="Écologie, Énergie & Transports">Écologie, Énergie &amp; Transports</option>
+                <option value="Société, Éducation & Santé">Société, Éducation &amp; Santé</option>
+                <option value="Économie, Pouvoir d'achat & Fiscalité">Économie &amp; Modèle social</option>
+                <option value="Géopolitique & Souveraineté">Géopolitique &amp; Souveraineté</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1 text-slate-600 dark:text-slate-300">Ou question précise (optionnel)</label>
+              <input id="custom-debate-input" type="text" placeholder="Ex : L'IA va-t-elle remplacer l'humain ?, Semaine de 4 jours..." class="w-full px-3.5 py-2.5 rounded-xl bg-papier-50 dark:bg-noir-950 border border-papier-200 dark:border-noir-700 text-xs sm:text-sm focus:outline-none focus:border-ambre-500" />
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Recherche web activée : 3 arguments Pour et 3 arguments Contre basés sur de vraies prises de parole d'experts identifiés (média + mois et année), vulgarisés clairement.
+          </p>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="toggleDebateGenPanel()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-papier-200 dark:bg-noir-800">Annuler</button>
+            <button type="button" onclick="handleGenerateDebateClick()" class="px-4 py-2 rounded-xl text-xs font-bold bg-ambre-500 hover:bg-ambre-400 text-noir-950 transition">
+              Générer le débat sourcé + Quiz
+            </button>
+          </div>
+        </div>
+
+        <!-- Cartes d'aperçu des débats -->
+        <div id="debates-cards-list" class="space-y-3.5"></div>
+      </div>
+
+      <!-- Vue 2 : Débat ouvert en grand (Arguments + Quiz 2 questions) -->
+      <div id="debate-detail-view" class="hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <button type="button" onclick="closeDebateDetail()" class="dynamic-back-btn px-5 py-3 rounded-xl text-sm sm:text-base font-bold bg-papier-200 dark:bg-noir-800 hover:border-ambre-500 border border-transparent text-papier-900 dark:text-white transition">
+            ← Retour aux débats
+          </button>
+
+          <!-- Bascule Arguments / Quiz -->
+          <div class="inline-flex p-1 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800">
+            <button type="button" id="btn-debate-sub-read" onclick="switchDebateSubView('read')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-ambre-500 text-noir-950 transition">
+              Arguments (3 Pour / 3 Contre)
+            </button>
+            <button type="button" id="btn-debate-sub-quiz" onclick="switchDebateSubView('quiz')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 transition">
+              Quiz (2 questions ouvertes)
+            </button>
+          </div>
+        </div>
+
+        <!-- Sous-vue 1 : Lecture du débat contradictoire -->
+        <article id="debate-read-view" class="rounded-3xl bg-papier-100/85 dark:bg-noir-900/95 border border-papier-200 dark:border-noir-800 p-6 sm:p-9 shadow-xl space-y-6">
+          <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-papier-200 dark:border-noir-800">
+            <div class="flex flex-wrap items-center gap-2.5 text-xs">
+              <span id="debate-category" class="font-bold text-sky-700 dark:text-sky-400"></span>
+              <span id="debate-read-time" class="text-slate-600 dark:text-slate-400"></span>
+            </div>
+            <button type="button" onclick="toggleFavorite('debate', appState.currentDebateId)" id="fav-debate-btn" title="Ajouter aux favoris" aria-label="Favoris" class="w-9 h-9 rounded-lg border border-papier-200 dark:border-noir-700 bg-papier-50 dark:bg-noir-800 hover:border-ambre-500 transition flex items-center justify-center text-base">
+              ☆
+            </button>
+          </div>
+
+          <header class="space-y-3">
+            <h3 id="debate-title" class="font-display text-2xl sm:text-4xl font-extrabold text-papier-900 dark:text-white leading-tight"></h3>
+            <p id="debate-context" class="adjustable-prose font-serif text-base sm:text-lg text-slate-700 dark:text-slate-300 leading-relaxed"></p>
+          </header>
+
+          <!-- Filtre rapide Tous / Pour / Contre -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">6 interventions d'experts vulgarisées :</span>
+            <div class="inline-flex p-1 rounded-xl bg-papier-50 dark:bg-noir-950 border border-papier-200 dark:border-noir-800">
+              <button type="button" id="debate-filter-all" onclick="setDebateArgFilter('all')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-ambre-500 text-noir-950 transition">Tous (6)</button>
+              <button type="button" id="debate-filter-pro" onclick="setDebateArgFilter('pro')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-emerald-700 dark:text-emerald-400 transition">Pour (3)</button>
+              <button type="button" id="debate-filter-con" onclick="setDebateArgFilter('con')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-700 dark:text-rose-400 transition">Contre (3)</button>
+            </div>
+          </div>
+
+          <!-- Bloc des 3 arguments POUR -->
+          <div id="debate-pros-section" class="space-y-4 pt-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+              <h4 class="text-xs seal-stamp font-bold text-emerald-700 dark:text-emerald-400">Camp du « Pour » — 3 arguments</h4>
+            </div>
+            <div id="debate-pros-list" class="space-y-4"></div>
+          </div>
+
+          <!-- Bloc des 3 arguments CONTRE -->
+          <div id="debate-cons-section" class="space-y-4 pt-4 border-t border-papier-200 dark:border-noir-800">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+              <h4 class="text-xs seal-stamp font-bold text-rose-700 dark:text-rose-400">Camp du « Contre » — 3 arguments</h4>
+            </div>
+            <div id="debate-cons-list" class="space-y-4"></div>
+          </div>
+
+          <div class="pt-5 border-t border-papier-200 dark:border-noir-800 flex flex-wrap items-center justify-between gap-3">
+            <button type="button" onclick="closeDebateDetail()" class="dynamic-back-btn px-5 py-3 rounded-xl text-xs sm:text-sm font-bold bg-papier-200 dark:bg-noir-800 hover:border-ambre-500 border border-transparent text-papier-900 dark:text-white transition">
+              ← Retour aux débats
+            </button>
+            <button type="button" onclick="switchDebateSubView('quiz')" class="px-6 py-3 rounded-2xl font-bold text-sm bg-ambre-500 hover:bg-ambre-400 text-noir-950 shadow-lg transition">
+              Passer au Quiz de compréhension (2 questions ouvertes) →
+            </button>
+          </div>
+        </article>
+
+        <!-- Sous-vue 2 : Quiz actif à 2 questions ouvertes (arguments masqués) -->
+        <div id="debate-quiz-view" class="hidden rounded-3xl bg-papier-100/85 dark:bg-noir-900/95 border border-papier-200 dark:border-noir-800 p-6 sm:p-9 shadow-xl space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-papier-200 dark:border-noir-800">
+            <div>
+              <span class="text-[11px] seal-stamp font-bold text-sky-700 dark:text-sky-400">Arguments masqués • Ancrage mémoriel</span>
+              <h3 class="font-display text-2xl font-extrabold text-papier-900 dark:text-white mt-0.5">Quiz de compréhension &amp; synthèse</h3>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400">Restituez les arguments avec vos propres mots (inutile de retenir par cœur les noms exacts des experts).</p>
+            </div>
+            <button type="button" onclick="resetDebateQuiz()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-papier-200 dark:bg-noir-800 hover:border-ambre-500 border border-transparent transition">
+              Réinitialiser
+            </button>
+          </div>
+
+          <div id="debate-quiz-result-banner" class="hidden p-5 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-sm"></div>
+
+          <div id="debate-open-container" class="space-y-5"></div>
+
+          <div class="pt-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="closeDebateDetail()" class="dynamic-back-btn px-4 py-3 rounded-xl text-xs sm:text-sm font-bold bg-papier-200 dark:bg-noir-800 hover:border-ambre-500 border border-transparent transition">
+                ← Retour aux débats
+              </button>
+              <button type="button" onclick="switchDebateSubView('read')" class="px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold bg-papier-50 dark:bg-noir-950 border border-papier-200 dark:border-noir-700">
+                Revoir les arguments
+              </button>
+            </div>
+            <button type="button" id="submit-debate-quiz-btn" onclick="submitDebateQuiz()" class="px-6 py-3 rounded-2xl font-bold text-sm bg-ambre-500 hover:bg-ambre-400 text-noir-950 shadow-lg transition">
+              Valider et vérifier ma compréhension
             </button>
           </div>
         </div>
@@ -385,7 +538,7 @@
           </button>
         </div>
 
-        <!-- Filtres sobres en une ligne fluide (sans icônes ni compteurs encombrants) -->
+        <!-- Filtres sobres en une ligne fluide -->
         <div id="rubriques-pills" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
 
         <!-- Liste calme des dossiers en résumés -->
@@ -395,8 +548,8 @@
       <!-- Vue 2 : Dossier complet en grand (affiché uniquement au clic) -->
       <article id="piece-reader-card" class="hidden rounded-3xl bg-papier-100/85 dark:bg-noir-900/95 border border-papier-200 dark:border-noir-800 p-6 sm:p-9 shadow-xl space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-papier-200 dark:border-noir-800">
-          <button type="button" onclick="closeCapsuleDetail()" class="px-4 py-2 rounded-xl text-sm font-bold bg-papier-200 dark:bg-noir-800 hover:border-ambre-500 border border-transparent text-papier-900 dark:text-white transition">
-            ← Retour
+          <button type="button" onclick="closeCapsuleDetail()" class="dynamic-back-btn px-4 py-2 rounded-xl text-sm font-bold bg-papier-200 dark:bg-noir-800 hover:border-ambre-500 border border-transparent text-papier-900 dark:text-white transition">
+            ← Retour à la culture
           </button>
 
           <div class="flex items-center gap-2.5">
@@ -416,9 +569,11 @@
         <div id="cap-content" class="adjustable-prose dossier-prose font-serif text-lg text-papier-800 dark:text-slate-200"></div>
 
         <div class="pt-6 border-t border-papier-200 dark:border-noir-800 flex flex-wrap items-center justify-between gap-3">
-          <span class="text-xs text-slate-500 dark:text-slate-400">Fin du dossier factuel.</span>
+          <button type="button" onclick="closeCapsuleDetail()" class="dynamic-back-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-papier-200 dark:bg-noir-800 hover:border-ambre-500 border border-transparent text-papier-900 dark:text-white transition">
+            ← Retour à la culture
+          </button>
           <button type="button" id="mark-cap-read-btn" onclick="toggleCapsuleReadStatus()" class="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-ambre-500 hover:bg-ambre-400 text-noir-950 shadow-md transition">
-            ✓ Classer cette pièce (Marquer comme lue)
+            ✓ Classer cette pièce
           </button>
         </div>
       </article>
@@ -444,8 +599,8 @@
       <!-- Vue 2 : Article complet en grand (affiché uniquement au clic) -->
       <article id="actu-reader-card" class="hidden rounded-3xl bg-papier-100/85 dark:bg-noir-900/95 border border-papier-200 dark:border-noir-800 p-6 sm:p-9 shadow-xl space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-papier-200 dark:border-noir-800">
-          <button onclick="closeActuDetail()" class="px-4 py-2 rounded-xl text-sm font-bold bg-papier-200 dark:bg-noir-800 hover:border-ambre-500 border border-transparent text-papier-900 dark:text-white transition">
-            ← Retour
+          <button type="button" onclick="closeActuDetail()" class="dynamic-back-btn px-4 py-2 rounded-xl text-sm font-bold bg-papier-200 dark:bg-noir-800 hover:border-ambre-500 border border-transparent text-papier-900 dark:text-white transition">
+            ← Retour aux actualités
           </button>
 
           <div class="flex items-center gap-2.5">
@@ -479,9 +634,11 @@
 
         <!-- Pied de dépêche : classer comme lue -->
         <div class="pt-6 border-t border-papier-200 dark:border-noir-800 flex flex-wrap items-center justify-between gap-3">
-          <span class="text-xs text-slate-500 dark:text-slate-400">Fin du décryptage d'actualité.</span>
+          <button type="button" onclick="closeActuDetail()" class="dynamic-back-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-papier-200 dark:bg-noir-800 hover:border-ambre-500 border border-transparent text-papier-900 dark:text-white transition">
+            ← Retour aux actualités
+          </button>
           <button id="mark-actu-read-btn" onclick="toggleActuReadStatus()" class="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-ambre-500 hover:bg-ambre-400 text-noir-950 shadow-md transition">
-            ✓ Classer cette actualité (Marquer comme lue)
+            ✓ Classer cette actualité
           </button>
         </div>
       </article>
@@ -499,7 +656,7 @@
       <!-- Résumé global motivant : Lu vs Reste à lire -->
       <div id="archives-global-summary" class="p-6 rounded-3xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 space-y-4"></div>
 
-      <!-- Les 3 encarts synthétiques cliquables (Livres, Culture, Actualités) -->
+      <!-- Les 4 encarts synthétiques cliquables (Livres, Débats, Culture, Actualités) -->
       <div id="archives-summary-cards" class="space-y-4"></div>
 
       <!-- Lectures déjà lues (rangées ici pour garder les autres onglets épurés, dépliables au clic) -->
@@ -575,26 +732,30 @@
     </div>
   </div>
 
-  <!-- Bandeau de navigation fixe en bas de l'écran -->
+  <!-- Bandeau de navigation fixe en bas de l'écran (6 onglets) -->
   <nav aria-label="Navigation principale" class="fixed bottom-0 left-0 right-0 z-40 backdrop-blur-md bg-papier-50/95 dark:bg-noir-950/95 border-t border-papier-200 dark:border-noir-800">
-    <div class="max-w-4xl mx-auto px-2 py-2 grid grid-cols-5 gap-1.5">
-      <button type="button" onclick="switchSpace('aujourd-hui')" id="nav-space-aujourd-hui" class="flex items-center justify-center py-2.5 px-1 rounded-xl text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-papier-900 dark:hover:text-white transition">
+    <div class="w-full px-1.5 sm:px-4 py-2 grid grid-cols-6 gap-1">
+      <button type="button" onclick="switchSpace('aujourd-hui')" id="nav-space-aujourd-hui" class="flex items-center justify-center py-2.5 px-0.5 rounded-xl text-[11px] sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-papier-900 dark:hover:text-white transition truncate">
         <span>Aujourd'hui</span>
       </button>
 
-      <button type="button" onclick="switchSpace('livre')" id="nav-space-livre" class="flex items-center justify-center py-2.5 px-1 rounded-xl text-xs sm:text-sm font-bold bg-ambre-500/15 text-amber-800 dark:text-ambre-400 transition">
+      <button type="button" onclick="switchSpace('livre')" id="nav-space-livre" class="flex items-center justify-center py-2.5 px-0.5 rounded-xl text-[11px] sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-papier-900 dark:hover:text-white transition truncate">
         <span>Livre</span>
       </button>
 
-      <button type="button" onclick="switchSpace('actus')" id="nav-space-actus" class="flex items-center justify-center py-2.5 px-1 rounded-xl text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-papier-900 dark:hover:text-white transition">
+      <button type="button" onclick="switchSpace('debats')" id="nav-space-debats" class="flex items-center justify-center py-2.5 px-0.5 rounded-xl text-[11px] sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-papier-900 dark:hover:text-white transition truncate">
+        <span>Débats</span>
+      </button>
+
+      <button type="button" onclick="switchSpace('actus')" id="nav-space-actus" class="flex items-center justify-center py-2.5 px-0.5 rounded-xl text-[11px] sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-papier-900 dark:hover:text-white transition truncate">
         <span>Actus</span>
       </button>
 
-      <button type="button" onclick="switchSpace('pieces')" id="nav-space-pieces" class="flex items-center justify-center py-2.5 px-1 rounded-xl text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-papier-900 dark:hover:text-white transition">
+      <button type="button" onclick="switchSpace('pieces')" id="nav-space-pieces" class="flex items-center justify-center py-2.5 px-0.5 rounded-xl text-[11px] sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-papier-900 dark:hover:text-white transition truncate">
         <span>Culture</span>
       </button>
 
-      <button type="button" onclick="switchSpace('archives')" id="nav-space-archives" class="flex items-center justify-center py-2.5 px-1 rounded-xl text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-papier-900 dark:hover:text-white relative transition">
+      <button type="button" onclick="switchSpace('archives')" id="nav-space-archives" class="flex items-center justify-center py-2.5 px-0.5 rounded-xl text-[11px] sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-papier-900 dark:hover:text-white relative transition truncate">
         <span>Archives</span>
         <span id="nav-archives-badge" class="hidden">0</span>
       </button>
@@ -608,7 +769,6 @@
     // =========================================================
     // 1. LES 6 RUBRIQUES DE CULTURE GÉNÉRALE
     // =========================================================
-    // Exemple : "https://raw.githubusercontent.com/VOTRE_PSEUDO/NOM_DU_REPO/main/Icon-512.png"
     const GITHUB_ICON_URL = "";
 
     function getAppIconUrl() {
@@ -682,7 +842,7 @@
     ];
 
     // =========================================================
-    // 2. LIVRE #1 PRÉ-CHARGÉ COMPLET (12 MIN DE LECTURE + QUIZ 8+2)
+    // 2. LIVRE #1 PRÉ-CHARGÉ COMPLET (SYNTHÈSE UNIQUE + 3 QUESTIONS OUVERTES)
     // =========================================================
     const INITIAL_BOOK_1 = {
       id: 'book-chris-voss-1',
@@ -742,129 +902,100 @@
 
         <p>Enfin, gardez toujours l'œil ouvert sur ce que Voss nomme les <strong>Cygnes Noirs</strong> : dans chaque négociation existent deux ou trois informations cachées — une contrainte de calendrier secrète, une pression interne, un détail d'ego — dont votre interlocuteur lui-même ne mesure parfois pas la valeur, mais qui, une fois découvertes par l'écoute active, renversent instantanément toute l'affaire en votre faveur.</p>
       `,
-      mainIdeas: [
-        "<strong>L'émotion pilote, la logique suit :</strong> Nul ne négocie de façon purement rationnelle. Tant que la peur ou l'ego d'un interlocuteur n'est pas apaisé par l'empathie tactique, les arguments factuels rebondissent sur un mur.",
-        "<strong>Écouter est un art offensif :</strong> L'effet miroir (répéter les 1 à 3 derniers mots) et l'étiquetage émotionnel (« On dirait que... ») désarment l'agressivité et font livrer des informations cruciales sans poser de questions intrusives.",
-        "<strong>Le « Non » libère, le « C'est exact » transforme :</strong> Chercher un « Oui » rapide braque l'interlocuteur, tandis que lui permettre de dire « Non » le sécurise. Le vrai tournant survient quand vous résumez si bien son monde qu'il répond « C'est exact ».",
-        "<strong>L'illusion du contrôle par le « Comment » :</strong> Demander « Comment suis-je censé faire cela ? » refuse une demande excessive sans agressivité et oblige l'autre partie à résoudre votre contrainte à votre place."
-      ],
-      goldenRules: [
-        "<strong>Ne coupez jamais la poire en deux par paresse :</strong> Un compromis tiède équivaut à porter une chaussure noire et une chaussure marron ; cherchez plutôt une solution créative ou refusez un mauvais accord.",
-        "<strong>Pratiquez l'audit d'accusation dès la première minute :</strong> Énoncez vous-même à voix haute tous les reproches que l'autre pourrait vous faire pour les vider instantanément de leur charge émotionnelle.",
-        "<strong>Bannissez le « Pourquoi » au profit du « Comment » et du « Quoi » :</strong> « Pourquoi » déclenche la justification défensive ; « Comment » et « Qu'est-ce qui » invitent à la coopération.",
-        "<strong>Méfiez-vous du « Vous avez raison » :</strong> C'est une formule polie pour vous faire taire. Visez uniquement le « C'est exact » en résumant fidèlement le point de vue adverse.",
-        "<strong>Utilisez des chiffres précis plutôt que des chiffres ronds :</strong> Un montant comme 41 350 € paraît issu d'un calcul rigoureux et résiste beaucoup mieux au marchandage qu'un simple 40 000 €."
-      ],
-      actionSteps: [
-        "<strong>L'exercice du Miroir au café ou au bureau :</strong> Aujourd'hui, lors d'une conversation anodine, répétez calmement les 3 derniers mots de votre interlocuteur puis comptez 4 secondes en silence dans votre tête.",
-        "<strong>Remplacer un e-mail de relance :</strong> Si quelqu'un ne répond plus à l'un de vos messages importants, envoyez simplement : « Avez-vous renoncé à avancer sur ce sujet ? ».",
-        "<strong>Tester une question calibrée :</strong> Face à une demande urgente ou irréaliste, souriez avec bienveillance et demandez : « Comment suis-je censé faire cela tout en tenant nos priorités actuelles ? »."
+      finalSummary: [
+        "<strong>L'émotion pilote, l'empathie tactique désarme :</strong> Personne ne négocie de façon purement logique. Contrairement à la sympathie (être d'accord), l'empathie tactique consiste à identifier et nommer froidement les craintes de l'autre pour apaiser son cerveau défensif sans jamais céder sur le fond.",
+        "<strong>Refuser le compromis paresseux (« couper la poire en deux ») :</strong> Transiger à mi-chemin par peur du conflit donne un accord médiocre qui ne satisfait personne (comme porter une chaussure noire et une chaussure marron). Un mauvais accord coûte plus cher que pas d'accord du tout.",
+        "<strong>Effet miroir, étiquetage émotionnel & audit d'accusation :</strong> Répéter les 1 à 3 derniers mots clés suivi d'un silence (miroir) fait parler sans braquer ; formuler « On dirait que... » sans dire « Je » (étiquetage) calme l'amygdale ; énoncer soi-même d'emblée les reproches que l'autre pourrait nous faire (audit d'accusation) vide sa critique de sa force.",
+        "<strong>Le pouvoir du « Non » et le sésame du « C'est exact » :</strong> Courir après un « Oui » rapide rend méfiant, alors que laisser l'autre dire « Non » lui donne un sentiment de sécurité qui ouvre l'écoute. La vraie percée survient quand vous résumez si fidèlement son point de vue qu'il répond « C'est exact » (et non le poli « Vous avez raison »).",
+        "<strong>Questions calibrées en « Comment » et chasse aux Cygnes Noirs :</strong> Bannissez le « Pourquoi » accusateur au profit de « Comment suis-je censé faire cela ? » pour amener l'interlocuteur à résoudre lui-même votre contrainte, utilisez des chiffres précis non ronds, et écoutez pour débusquer les informations cachées décisives (Cygnes Noirs)."
       ],
       quiz: {
-        mcqs: [
-          {
-            question: "Pourquoi Chris Voss affirme-t-il qu'il ne faut jamais « couper la poire en deux » lors d'une négociation importante ?",
-            options: [
-              "Parce qu'il faut toujours écraser son adversaire pour qu'il ne revienne jamais négocier.",
-              "Parce qu'un compromis à mi-chemin produit souvent un résultat médiocre qui ne satisfait les vrais besoins de personne (comme porter une chaussure noire et une chaussure marron).",
-              "Parce que la loi américaine interdit les compromis financiers aux agents fédéraux.",
-              "Parce que le premier qui propose un partage perd automatiquement 50 % de sa crédibilité."
-            ],
-            correctIndex: 1,
-            explanation: "Couper la poire en deux est souvent une solution de facilité pour fuir l'inconfort de la discussion, aboutissant à un mauvais accord bâtard plutôt qu'à une vraie résolution."
-          },
-          {
-            question: "Qu'appelle-t-on « l'empathie tactique » dans la méthode du FBI ?",
-            options: [
-              "Être d'accord avec son interlocuteur et lui donner raison pour éviter tout conflit.",
-              "Faire semblant de pleurer ou de s'énerver pour manipuler les émotions de l'autre.",
-              "Identifier précisément les émotions et les craintes de l'autre et les formuler à voix haute pour désamorcer ses défenses, sans pour autant céder sur le fond.",
-              "Raconter ses propres problèmes personnels pour attendrir la partie adverse."
-            ],
-            correctIndex: 2,
-            explanation: "L'empathie tactique n'est ni de la sympathie ni de la capitulation : c'est une écoute lucide qui apaise le cerveau émotionnel de l'autre afin qu'il puisse à nouveau vous entendre."
-          },
-          {
-            question: "En quoi consiste concrètement la technique de « l'effet miroir » (mirroring) ?",
-            options: [
-              "Copier exactement la tenue vestimentaire de la personne que l'on rencontre.",
-              "Parler exactement au même volume sonore lorsqu'un interlocuteur hausse le ton.",
-              "Répéter les un à trois derniers mots (ou mots clés) prononcés par l'interlocuteur sur un ton curieux, puis marquer un silence.",
-              "Renvoyer chaque critique par une critique équivalente."
-            ],
-            correctIndex: 2,
-            explanation: "Répéter les derniers mots clés suivi d'un court silence incite naturellement l'interlocuteur à développer sa pensée et à livrer des informations précieuses sans se sentir interrogé."
-          },
-          {
-            question: "Quelle est l'utilité d'un « audit d'accusation » au début d'une discussion délicate ?",
-            options: [
-              "Lister toutes les fautes commises par l'interlocuteur pour le mettre sur la défensive.",
-              "Énoncer soi-même à l'avance toutes les critiques ou craintes négatives que l'autre pourrait avoir contre nous afin de les désamorcer immédiatement.",
-              "Vérifier la comptabilité d'une entreprise avant de signer un contrat.",
-              "Demander à un tiers neutre de juger qui a tort et qui a raison."
-            ],
-            correctIndex: 1,
-            explanation: "Quand vous nommez vous-même les reproches potentiels (« Vous allez sans doute penser que j'exagère... »), vous désactivez l'amygdale de votre interlocuteur et neutralisez son attaque."
-          },
-          {
-            question: "Pourquoi le FBI préfère-t-il souvent provoquer un « Non » plutôt que de courir après un « Oui » rapide ?",
-            options: [
-              "Parce que le mot « Non » met fin immédiatement à la conversation.",
-              "Parce que dire « Non » donne à l'interlocuteur un sentiment de sécurité et de contrôle, ce qui fait baisser sa garde et l'incite à expliquer sa vraie position.",
-              "Parce que les gens mentent systématiquement lorsqu'ils disent « Non ».",
-              "Parce que la psychologie inversée oblige légalement l'autre à accepter ensuite."
-            ],
-            correctIndex: 1,
-            explanation: "Un « Oui » forcé rend les gens méfiants (peur du piège), alors que pouvoir dire « Non » protège leur autonomie et ouvre le véritable dialogue."
-          },
-          {
-            question: "Quelle réponse de votre interlocuteur indique une vraie percée dans la négociation, bien plus sincère qu'un simple « Vous avez raison » ?",
-            options: [
-              "« On verra bien »",
-              "« C'est exact » (That's right)",
-              "« Pourquoi pas »",
-              "« D'accord, n'en parlons plus »"
-            ],
-            correctIndex: 1,
-            explanation: "« Vous avez raison » sert souvent à clore la discussion pour avoir la paix, tandis que « C'est exact » prouve que l'autre se sent totalement compris dans votre résumé."
-          },
-          {
-            question: "Quel mot interrogatif faut-il éviter dans les questions calibrées car il sonne presque toujours comme un reproche ?",
-            options: [
-              "Comment",
-              "Qu'est-ce qui",
-              "Pourquoi",
-              "Quand"
-            ],
-            correctIndex: 2,
-            explanation: "Dans toutes les langues, « Pourquoi avez-vous fait cela ? » met immédiatement sur la défensive. Les questions en « Comment » ou « Qu'est-ce qui » invitent au contraire à collaborer."
-          },
-          {
-            question: "Qu'est-ce qu'un « Cygne Noir » dans une négociation selon Chris Voss ?",
-            options: [
-              "Un négociateur agressif envoyé pour faire échouer l'accord.",
-              "Une clause illégale cachée en petits caractères au bas d'un contrat.",
-              "Une information cachée ou inattendue qui, une fois découverte grâce à l'écoute active, change complètement la donne et débloque l'affaire.",
-              "Le moment précis où les deux parties décident de rompre les discussions."
-            ],
-            correctIndex: 2,
-            explanation: "Chaque négociation recèle des éléments méconnus (délai secret, pression interne, motivation personnelle) qui offrent un levier décisif à celui qui sait écouter."
-          }
-        ],
         openQuestions: [
           {
-            question: "Imaginez qu'un responsable ou un client vous impose un délai irréaliste pour demain matin. Comment utiliseriez-vous une « question calibrée » de Chris Voss plutôt que de dire brusquement « Non, c'est impossible » ?",
-            sampleAnswer: "Plutôt que de refuser frontalement et de créer un bras de fer, j'adopterais un ton calme et bienveillant pour demander : « Comment suis-je censé livrer ce dossier demain matin sans mettre en péril la qualité du projet prioritaire sur lequel je travaille déjà ? » Cela oblige l'interlocuteur à constater lui-même la contrainte et à hiérarchiser les priorités avec moi."
+            question: "Pourquoi Chris Voss affirme-t-il qu'il ne faut jamais « couper la poire en deux » lors d'une négociation ?",
+            sampleAnswer: "Parce qu'un compromis à mi-chemin choisi par peur du conflit donne un accord médiocre qui ne satisfait les vrais besoins de personne (comme porter une chaussure noire et une chaussure marron)."
           },
           {
-            question: "Avec vos propres mots, quelle est la différence entre dire à quelqu'un « Je comprends ce que vous ressentez » et utiliser l'étiquetage émotionnel (« On dirait que cette situation vous inquiète... ») ?",
-            sampleAnswer: "Dire « Je comprends » ramène la conversation à soi (« Je ») et agace souvent quelqu'un sous pression qui pense que l'on ne vit pas sa situation. À l'inverse, l'étiquetage (« On dirait que... », « Il semble que... ») reste neutre, observe l'émotion de l'autre sans le juger et lui permet de vider son inquiétude ou de préciser sa pensée."
+            question: "En quoi consiste concrètement « l'empathie tactique » utilisée par le FBI ?",
+            sampleAnswer: "Elle consiste à identifier les émotions et les craintes de son interlocuteur et à les formuler calmement à voix haute pour faire tomber ses défenses émotionnelles, sans être d'accord avec lui ni céder sur le fond."
+          },
+          {
+            question: "Comment une question calibrée commençant par « Comment » permet-elle de refuser une demande irréaliste sans braquer l'autre ?",
+            sampleAnswer: "Demander « Comment suis-je censé faire cela ? » évite un refus brutal et oblige l'interlocuteur à constater lui-même la contrainte pour chercher une solution réaliste à notre place."
           }
         ]
       }
     };
 
     // =========================================================
+    // 2B. DÉBAT #1 PRÉ-CHARGÉ COMPLET (3 POUR / 3 CONTRE + QUIZ 2)
+    // =========================================================
+    const INITIAL_DEBATE_1 = {
+      id: 'debat-reseaux-sociaux-15-ans',
+      category: 'Société, Santé & Numérique',
+      readTime: '6 min de lecture',
+      title: 'Faut-il interdire les réseaux sociaux aux moins de 15 ans ?',
+      context: "Face à la hausse documentée des troubles du sommeil, de l'anxiété et du cyberharcèlement chez les collégiens, plusieurs gouvernements (comme l'Australie ou la France à l'échelle européenne) poussent pour une interdiction stricte des réseaux sociaux avant 15 ou 16 ans. Mais entre protection du cerveau adolescent et crainte d'effets pervers liés à la prohibition, psychologues, neuroscientifiques et défenseurs des droits s'opposent sur la bonne méthode.",
+      pros: [
+        {
+          title: "Briser le « piège collectif » qui enferme les adolescents sur leur smartphone",
+          summary: "Jonathan Haidt explique qu'au début des années 2010, l'enfance fondée sur le jeu réel et les interactions en face-à-face a basculé vers une « enfance sur téléphone », coïncidant partout en Occident avec une flambée des dépressions et de l'anxiété chez les 11-15 ans. Selon lui, un parent seul est impuissant : s'il prive son enfant d'Instagram ou de Snapchat alors que toute sa classe y est, il l'isole socialement. Fixer par la loi un âge minimal strict libère toutes les familles en même temps de cette pression de groupe et redonne aux jeunes du sommeil et une vie sociale réelle.",
+          expert: "Jonathan Haidt — Psychologue social, professeur à l'Université de New York (NYU Stern)",
+          source: "Grand entretien dans Le Monde & parution française de « Génération anxieuse »",
+          date: "Mai 2025"
+        },
+        {
+          title: "Protéger un cerveau encore biologiquement immature face à l'économie de l'attention",
+          summary: "Dans leurs conclusions remises aux pouvoirs publics, Serge Tisseron et Amine Benyamina rappellent qu'entre 11 et 14 ans, les zones du cerveau liées à la recherche de récompense et à la sensibilité au regard des autres sont en ébullition, tandis que le cortex préfrontal — qui permet de se freiner et de prendre du recul — est loin d'être arrivé à maturité. Les fonctions comme le défilement infini (« scroll »), les « likes » chiffrés et les notifications permanentes exploitent directement cette vulnérabilité biologique pour capter des heures de sommeil indispensables au développement des collégiens.",
+          expert: "Serge Tisseron (psychiatre) & Pr Amine Benyamina (chef du service d'addictologie à l'hôpital Paul-Brousse)",
+          source: "Rapport de la Commission Écrans « Enfants et écrans : à la recherche du temps perdu » & audition publique",
+          date: "Avril 2024"
+        },
+        {
+          title: "Pallier l'échec prouvé de l'autorégulation face aux bulles algorithmiques toxiques",
+          summary: "En testant de faux comptes d'adolescents de 13 et 14 ans lors des travaux parlementaires, la commission d'enquête a constaté qu'il suffit de quelques minutes d'utilisation pour que les algorithmes de recommandation enferment un mineur fragile dans un tunnel de vidéos faisant la promotion de la scarification, des troubles alimentaires sévères ou de la violence. Puisque les grandes plateformes tirent leurs revenus publicitaires du temps passé en ligne et n'appliquent pas sérieusement leurs propres limites d'âge, seule une interdiction légale contraignante peut les forcer à bloquer l'accès aux plus jeunes.",
+          expert: "Laure Miller — Députée et rapporteure de la commission d'enquête parlementaire sur les effets psychologiques de TikTok",
+          source: "Présentation du rapport de la commission d'enquête à l'Assemblée nationale",
+          date: "Septembre 2025"
+        }
+      ],
+      cons: [
+        {
+          title: "Ne pas confondre un symptôme visible avec les vraies causes du mal-être adolescent",
+          summary: "Le neuroscientifique Grégoire Borst souligne que lorsqu'on analyse l'ensemble des grandes études scientifiques mondiales, le temps passé sur les réseaux sociaux n'explique en réalité qu'une part très faible de la dégradation de la santé mentale des jeunes, loin derrière les inégalités sociales, la pression scolaire, l'anxiété climatique ou les fragilités familiales. Selon lui, brandir une interdiction générale donne l'illusion d'agir à moindre coût tout en masquant le manque criant de pédopsychiatres, d'infirmiers scolaires et d'éducation concrète au numérique.",
+          expert: "Grégoire Borst — Professeur de psychologie du développement et de neurosciences cognitives (Université Paris Cité / CNRS)",
+          source: "Entretien sur France Culture & tribune scientifique sur l'usage des écrans",
+          date: "Janvier 2026"
+        },
+        {
+          title: "Éviter la clandestinité numérique qui empêche les mineurs en danger de demander de l'aide",
+          summary: "Les spécialistes de la prévention alertent sur l'effet pervers classique de toute prohibition sèche : les adolescents contournent très facilement les blocages grâce à des VPN, aux téléphones d'amis ou en migrant vers des messageries et forums beaucoup moins surveillés. Pire encore, si un collégien de 13 ou 14 ans subit du cyberharcèlement, du chantage à l'image intime ou l'approche d'un prédateur sur un réseau interdit, il risque de se taire et de ne pas prévenir ses parents par peur d'être puni pour s'être connecté illégalement.",
+          expert: "Fédération Addiction — Réseau national des médecins, psychologues et éducateurs spécialisés en addictologie",
+          source: "Note d'analyse et communiqué sur l'interdiction des réseaux sociaux aux mineurs",
+          date: "Février 2026"
+        },
+        {
+          title: "Refuser une vérification d'identité généralisée qui menace la vie privée de tous",
+          summary: "Pour empêcher réellement un jeune de 14 ans d'ouvrir un compte, il faut obliger 100 % des internautes — adultes compris — à prouver leur âge par reconnaissance faciale ou transmission de pièces d'identité en ligne, ce qui pose un problème majeur de surveillance et de fuite de données personnelles. Claire Hédon rappelle en outre que pour certains adolescents isolés (en milieu rural, victimes de harcèlement scolaire ou en questionnement personnel), les espaces numériques constituent parfois une soupape d'entraide et d'accès à l'information : mieux vaut donc désactiver les algorithmes addictifs que bannir les jeunes.",
+          expert: "Claire Hédon — Défenseure des droits (institution indépendante chargée de la défense des droits de l'enfant)",
+          source: "Avis officiel du Défenseur des droits et audition parlementaire sur la majorité numérique",
+          date: "Novembre 2025"
+        }
+      ],
+      quiz: {
+        openQuestions: [
+          {
+            question: "Expliquez avec vos propres mots deux arguments majeurs avancés par le camp du « Pour » (favorables à l'interdiction avant 15 ans).",
+            sampleAnswer: "1) L'interdiction brise le piège collectif où aucun parent n'ose priver seul son enfant de peur de l'isoler de sa classe. 2) Le cerveau des 11-14 ans est biologiquement immature face aux mécanismes addictifs qui réduisent le sommeil et aux algorithmes qui poussent rapidement des contenus toxiques."
+          },
+          {
+            question: "Expliquez avec vos propres mots deux arguments majeurs avancés par le camp du « Contre » (opposés à une interdiction sèche).",
+            sampleAnswer: "1) L'interdiction masque les vraies causes du mal-être adolescent (manque de suivi psychologique, inégalités, pression scolaire). 2) Les jeunes contourneront le blocage et n'oseront plus alerter leurs parents en cas de cyberharcèlement, tout en imposant un contrôle d'identité risqué pour la vie privée de tous."
+          }
+        ]
+      }
+    };
+	// =========================================================
     // 3. LES 6 CAPSULES PRÉ-CHARGÉES COMPLÈTES (100 % FAITS)
     // =========================================================
     const INITIAL_CAPSULES = [
@@ -956,7 +1087,7 @@
 
           <p>Deux positions théoriques s'opposent frontalement. La première défend la continuité formelle et fonctionnelle : puisque les remplacements ont été graduels et que l'architecture comme l'usage du navire n'ont subi aucune interruption, l'identité de l'objet est préservée. La seconde soutient le primat de la composition matérielle : l'identité d'une chose étant indissociable de la matière physique qui la constitue à son origine, la substitution complète de ses composants équivaut à une disparition de l'original au profit d'une copie.</p>
 
-          <p>En 1655, dans son traité philosophique <em>De Corpore</em>, le penseur anglais <strong>Thomas Hobbes</strong> radicalise le problème en y greffant une seconde hypothèse. Il imagine qu'un gardien ait recueilli secrètement chacune des vieilles planches retirées par les charpentiers au fil des siècles, les ait conservées dans un entrepôt, puis les ait réassemblées exactement dans leur ordre initial le jour où la dernière pièce du navire officiel était remplacée. Deux galères coexistent désormais simultanément : l'une dotée d'une continuité historique et nautique ininterrompue, l'autre constituée à 100 % des matériaux authentiques d'origine.</p>
+          <p>En 1655, dans son traité philosophique <em>De Corpore</em>, le penseur anglais <strong>Thomas Hobbes</strong> radicalise le problème en y greffant une seconde hypothèse. Il imagine qu'un gardien ait recueilli secrètement chacune des vieilles planches retirées par les charpentiers au fil des siècles, les ait conservées dans un entrepôt, puis les ait réassemblées exactement dans leur ordre initial le jour où la dernière pièce du navire officiel était remplée. Deux galères coexistent désormais simultanément : l'une dotée d'une continuité historique et nautique ininterrompue, l'autre constituée à 100 % des matériaux authentiques d'origine.</p>
 
           <p>Loin d'être une simple curiosité grecque, ce paradoxe structure des questions fondamentales en biologie et en philosophie de l'esprit. L'organisme humain renouvelle l'immense majorité de ses cellules et de ses atomes en quelques années sans perdre son statut d'individu unique ; de même, une institution, une ville ou une langue demeure identifiable alors que tous ses membres ou éléments initiaux ont été remplacés. Quelques décennies après Hobbes, John Locke proposera de trancher la question pour les êtres conscients en détachant l'identité de la matière brute pour la fonder sur la continuité de la mémoire.</p>
         `
@@ -1076,24 +1207,30 @@
     let appState = {
       theme: 'dark',
       fontSizeStep: 0,
-      activeSpace: 'aujourd-hui', // 'aujourd-hui' | 'livre' | 'actus' | 'pieces' | 'archives'
+      activeSpace: 'aujourd-hui', // 'aujourd-hui' | 'livre' | 'debats' | 'actus' | 'pieces' | 'archives'
       todayUnreadCapsuleId: null,
-      bookSubView: 'read',  // 'read' | 'quiz'
+      bookSubView: 'read',    // 'read' | 'quiz'
+      debateSubView: 'read',  // 'read' | 'quiz'
       currentBookId: INITIAL_BOOK_1.id,
+      currentDebateId: INITIAL_DEBATE_1.id,
       activeRubriqueId: 'affaire-classee',
-      cultureFilter: 'all', // 'all' | rubriqueId
+      cultureFilter: 'all',   // 'all' | rubriqueId
       currentCapsuleId: INITIAL_CAPSULES[0].id,
       currentActuId: INITIAL_ACTUS[0].id,
-      actuFilter: 'all',    // 'all' | 'sciences' | 'monde'
+      actuFilter: 'all',      // 'all' | 'sciences' | 'monde'
       books: {
         [INITIAL_BOOK_1.id]: INITIAL_BOOK_1
       },
+      debates: {
+        [INITIAL_DEBATE_1.id]: INITIAL_DEBATE_1
+      },
       capsules: {},
       actus: {},
-      completedBooks: {},    // { id: { score, total, date } }
-      completedCapsules: {}, // { id: { date } }
-      completedActus: {},    // { id: { date } }
-      favorites: [],         // [{ type: 'book'|'capsule'|'actu', id }]
+      completedBooks: {},     // { id: { title, date } }
+      completedDebates: {},   // { id: { title, date } }
+      completedCapsules: {},  // { id: { date } }
+      completedActus: {},     // { id: { date } }
+      favorites: [],          // [{ type: 'book'|'debate'|'capsule'|'actu', id }]
       streak: 1,
       lastActiveDate: new Date().toISOString().slice(0, 10)
     };
@@ -1105,13 +1242,47 @@
     INITIAL_ACTUS.forEach(a => {
       appState.actus[a.id] = a;
     });
-    // États temporaires du Quiz Livre & Lecture Livre / Actus / Culture
-    let bookMcqChoices = {};
+
+    // États temporaires des Quiz & Vues Détail
     let bookQuizDone = false;
     let bookOpenMode = false;
+    let debateQuizDone = false;
+    let debateOpenMode = false;
+    let debateArgFilter = 'all'; // 'all' | 'pro' | 'con'
     let actuOpenMode = false;
     let pieceOpenMode = false;
-    let archivesCompletedFilter = null; // null | 'book' | 'capsule' | 'actu'
+    let archivesCompletedFilter = null; // null | 'book' | 'debate' | 'capsule' | 'actu'
+	let returnOriginSpace = null; // Mémorise d'où vient l'utilisateur (ex: 'aujourd-hui')
+
+    const BACK_LABELS_BY_SPACE = {
+      'aujourd-hui': "← Retour à Aujourd'hui",
+      'livre': '← Retour aux livres',
+      'debats': '← Retour aux débats',
+      'pieces': '← Retour à la culture',
+      'actus': '← Retour aux actualités',
+      'archives': '← Retour aux archives'
+    };
+
+    function syncBackButtonsLabels(defaultSpace) {
+      const target = returnOriginSpace || defaultSpace;
+      const label = BACK_LABELS_BY_SPACE[target] || '← Retour';
+      document.querySelectorAll(`#space-${defaultSpace} .dynamic-back-btn`).forEach(btn => {
+        btn.textContent = label;
+      });
+    }
+
+    function navigateBackFromDetail(defaultSpace, closeFlagCallback, renderCallback) {
+      closeFlagCallback();
+      if (returnOriginSpace && returnOriginSpace !== defaultSpace) {
+        const dest = returnOriginSpace;
+        returnOriginSpace = null;
+        switchSpace(dest);
+      } else {
+        returnOriginSpace = null;
+        renderCallback();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
     let deferredInstallPrompt = null;
 
     function loadState() {
@@ -1120,22 +1291,30 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           const mergedCapsules = Object.assign({}, parsed.capsules || {});
-          // Toujours mettre à jour les 6 capsules pré-chargées avec leur version 100 % factuelle
           INITIAL_CAPSULES.forEach(c => { mergedCapsules[c.id] = c; });
 
           const mergedActus = Object.assign({}, parsed.actus || {});
           INITIAL_ACTUS.forEach(a => { mergedActus[a.id] = a; });
 
+          const mergedDebates = Object.assign({}, parsed.debates || {});
+          mergedDebates[INITIAL_DEBATE_1.id] = INITIAL_DEBATE_1;
+
+          // Toujours forcer la version mise à jour du Livre #1 (synthèse unique + 3 questions ouvertes)
+          const mergedBooks = Object.assign({}, parsed.books || {});
+          mergedBooks[INITIAL_BOOK_1.id] = INITIAL_BOOK_1;
+
           appState = {
             ...appState,
             ...parsed,
-            books: {
-              [INITIAL_BOOK_1.id]: INITIAL_BOOK_1,
-              ...(parsed.books || {})
-            },
+            books: mergedBooks,
+            debates: mergedDebates,
             capsules: mergedCapsules,
             actus: mergedActus,
+            completedBooks: parsed.completedBooks || {},
+            completedDebates: parsed.completedDebates || {},
+            completedCapsules: parsed.completedCapsules || {},
             completedActus: parsed.completedActus || {},
+            currentDebateId: parsed.currentDebateId && mergedDebates[parsed.currentDebateId] ? parsed.currentDebateId : INITIAL_DEBATE_1.id,
             currentActuId: parsed.currentActuId && mergedActus[parsed.currentActuId] ? parsed.currentActuId : INITIAL_ACTUS[0].id,
             favorites: Array.isArray(parsed.favorites) ? parsed.favorites : []
           };
@@ -1175,18 +1354,14 @@
     // =========================================================
     function switchSpace(space, keepDetail = false) {
       appState.activeSpace = space;
-      if (space === 'livre' && !keepDetail) {
-        bookOpenMode = false;
-      }
-      if (space === 'actus' && !keepDetail) {
-        actuOpenMode = false;
-      }
-      if (space === 'pieces' && !keepDetail) {
-        pieceOpenMode = false;
-      }
+      if (!keepDetail) returnOriginSpace = null;
+	  if (space === 'livre' && !keepDetail) bookOpenMode = false;
+      if (space === 'debats' && !keepDetail) debateOpenMode = false;
+      if (space === 'actus' && !keepDetail) actuOpenMode = false;
+      if (space === 'pieces' && !keepDetail) pieceOpenMode = false;
       saveState();
 
-      ['aujourd-hui', 'livre', 'actus', 'pieces', 'archives'].forEach(s => {
+      ['aujourd-hui', 'livre', 'debats', 'actus', 'pieces', 'archives'].forEach(s => {
         const section = document.getElementById(`space-${s}`);
         const btn = document.getElementById(`nav-space-${s}`);
         if (section) {
@@ -1194,15 +1369,16 @@
         }
         if (btn) {
           if (s === space) {
-            btn.className = 'flex items-center justify-center py-2.5 px-1 rounded-xl text-xs sm:text-sm font-bold bg-ambre-500/15 text-amber-800 dark:text-ambre-400 transition';
+            btn.className = 'flex items-center justify-center py-2.5 px-0.5 rounded-xl text-[11px] sm:text-sm font-bold bg-ambre-500/15 text-amber-800 dark:text-ambre-400 transition truncate';
           } else {
-            btn.className = 'flex items-center justify-center py-2.5 px-1 rounded-xl text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-papier-900 dark:hover:text-white transition';
+            btn.className = 'flex items-center justify-center py-2.5 px-0.5 rounded-xl text-[11px] sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-papier-900 dark:hover:text-white transition truncate';
           }
         }
       });
 
       if (space === 'aujourd-hui') renderTodaySpace();
       if (space === 'livre') renderBookSpace();
+      if (space === 'debats') renderDebatesSpace();
       if (space === 'actus') renderActusSpace();
       if (space === 'pieces') renderPiecesSpace();
       if (space === 'archives') renderArchivesSpace();
@@ -1236,8 +1412,15 @@
       return unread.length > 0 ? unread[unread.length - 1] : books[books.length - 1] || INITIAL_BOOK_1;
     }
 
+    function getLatestUnreadDebate() {
+      const debates = Object.values(appState.debates);
+      const unread = debates.filter(d => !appState.completedDebates?.[d.id]);
+      return unread.length > 0 ? unread[unread.length - 1] : debates[debates.length - 1] || INITIAL_DEBATE_1;
+    }
+
     function renderTodaySpace() {
       const latestBook = getLatestUnreadBook();
+      const latestDebate = getLatestUnreadDebate();
       const latestActu = Object.values(appState.actus).slice(-1)[0] || INITIAL_ACTUS[0];
 
       if (!appState.todayUnreadCapsuleId || !appState.capsules[appState.todayUnreadCapsuleId]) {
@@ -1246,6 +1429,7 @@
       const cap = appState.capsules[appState.todayUnreadCapsuleId] || INITIAL_CAPSULES[0];
       const rub = RUBRIQUES_META.find(r => r.id === cap.rubriqueId) || RUBRIQUES_META[0];
       const bookIsUnread = !appState.completedBooks[latestBook.id];
+      const debateIsUnread = !appState.completedDebates?.[latestDebate.id];
 
       document.getElementById('today-cards-list').innerHTML = `
         <button type="button" onclick="openLatestUnreadBook()" class="w-full text-left p-5 sm:p-6 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 hover:border-ambre-500 transition space-y-2 block">
@@ -1254,6 +1438,14 @@
           </div>
           <h3 class="font-display text-xl font-bold text-papier-900 dark:text-white">${escapeHtml(latestBook.title)}</h3>
           <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">${escapeHtml(latestBook.hook || '')}</p>
+        </button>
+
+        <button type="button" onclick="openDebateDetail('${latestDebate.id}')" class="w-full text-left p-5 sm:p-6 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 hover:border-ambre-500 transition space-y-2 block">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400">
+            ${debateIsUnread ? 'Débat à explorer' : 'Dernier débat'} • 3 Pour / 3 Contre sourcés
+          </div>
+          <h3 class="font-display text-xl font-bold text-papier-900 dark:text-white">${escapeHtml(latestDebate.title)}</h3>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">${escapeHtml(latestDebate.context || '')}</p>
         </button>
 
         <button type="button" onclick="openActuDetail('${latestActu.id}')" class="w-full text-left p-5 sm:p-6 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 hover:border-ambre-500 transition space-y-2 block">
@@ -1316,9 +1508,34 @@
       saveState();
     }
 
+    function isCurrentlyReadingArticle() {
+      if (appState.activeSpace === 'livre') {
+        return bookOpenMode && appState.bookSubView === 'read';
+      }
+      if (appState.activeSpace === 'debats') {
+        return debateOpenMode && appState.debateSubView === 'read';
+      }
+      if (appState.activeSpace === 'pieces') {
+        return pieceOpenMode;
+      }
+      if (appState.activeSpace === 'actus') {
+        return actuOpenMode;
+      }
+      return false; // Masquée dans Aujourd'hui, Archives, listes et Quiz
+    }
+
     function updateReadingProgress() {
+      const container = document.getElementById('reading-progress-container');
       const bar = document.getElementById('reading-progress-bar');
-      if (!bar) return;
+      if (!container || !bar) return;
+
+      if (!isCurrentlyReadingArticle()) {
+        container.classList.add('hidden');
+        bar.style.width = '0%';
+        return;
+      }
+
+      container.classList.remove('hidden');
       const scrollTop = window.scrollY || document.documentElement.scrollTop;
       const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
       const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
@@ -1371,6 +1588,7 @@
 
       const totalCompleted =
         Object.keys(appState.completedBooks || {}).length +
+        Object.keys(appState.completedDebates || {}).length +
         Object.keys(appState.completedCapsules || {}).length +
         Object.keys(appState.completedActus || {}).length;
       const archBadge = document.getElementById('nav-archives-badge');
@@ -1380,7 +1598,7 @@
     }
 
     // =========================================================
-    // 7. ESPACE 1 : LIVRES (LISTE D'APERÇUS PUIS LECTURE & QUIZ)
+    // 7. ESPACE 1 : LIVRES (SYNTHÈSE UNIQUE & QUIZ 3 QUESTIONS OUVERTES)
     // =========================================================
     function toggleBookGenPanel() {
       const panel = document.getElementById('book-gen-panel');
@@ -1389,22 +1607,22 @@
 
     function openBookDetail(bookId) {
       if (!appState.books[bookId]) return;
+      returnOriginSpace = appState.activeSpace;
       if (appState.currentBookId !== bookId) {
-        bookMcqChoices = {};
         bookQuizDone = false;
+        bookQuizReviews = [];
       }
       appState.currentBookId = bookId;
       appState.bookSubView = 'read';
       bookOpenMode = true;
       saveState();
       switchSpace('livre', true);
+      syncBackButtonsLabels('livre');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function closeBookDetail() {
-      bookOpenMode = false;
-      renderBookSpace();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      navigateBackFromDetail('livre', () => { bookOpenMode = false; }, renderBookSpace);
     }
 
     function switchBookSubView(subView) {
@@ -1412,6 +1630,32 @@
       saveState();
       renderBookSpace();
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function getBookUnifiedSummary(book) {
+      if (Array.isArray(book.finalSummary) && book.finalSummary.length > 0) {
+        return book.finalSummary;
+      }
+      // Rétrocompatibilité automatique avec d'éventuels anciens livres générés dans localStorage
+      const combined = [
+        ...(Array.isArray(book.mainIdeas) ? book.mainIdeas : []),
+        ...(Array.isArray(book.goldenRules) ? book.goldenRules : [])
+      ];
+      return combined.slice(0, 6);
+    }
+
+    function getBookOpenQuestions(book) {
+      const openQs = Array.isArray(book.quiz?.openQuestions) ? [...book.quiz.openQuestions] : [];
+      // Si un ancien livre sauvegardé n'avait que 2 questions ouvertes, on convertit un ancien QCM en 3e question ouverte
+      if (openQs.length < 3 && Array.isArray(book.quiz?.mcqs) && book.quiz.mcqs.length > 0) {
+        const extraMcq = book.quiz.mcqs[0];
+        const rightOpt = extraMcq.options?.[extraMcq.correctIndex] || '';
+        openQs.push({
+          question: extraMcq.question,
+          sampleAnswer: [rightOpt, extraMcq.explanation].filter(Boolean).join(' — ')
+        });
+      }
+      return openQs.slice(0, 3);
     }
 
     function renderBookSpace() {
@@ -1429,10 +1673,10 @@
 
         const cardsList = document.getElementById('books-cards-list');
         if (cardsList) {
-          if (bookPool.length === 0) {
+          if (unreadBooks.length === 0) {
             cardsList.innerHTML = `
               <div class="p-6 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 text-center space-y-3">
-                <p class="text-sm text-slate-600 dark:text-slate-300">Tous vos livres sont lus et classés dans Archives.</p>
+                <p class="text-sm text-slate-600 dark:text-slate-300">Tous vos livres actuels sont lus et classés dans Archives.</p>
                 <button type="button" onclick="toggleBookGenPanel()" class="px-4 py-2 rounded-xl text-xs font-bold bg-ambre-500 hover:bg-ambre-400 text-noir-950 transition">
                   + Générer un nouveau livre
                 </button>
@@ -1465,17 +1709,6 @@
           : getLatestUnreadBook();
       appState.currentBookId = book.id;
 
-      // Sélecteur de livres à lire (les livres déjà lus sont rangés dans Archives)
-      const sel = document.getElementById('book-selector-select');
-      if (sel) {
-        sel.innerHTML = bookPool.map(b => `
-          <option value="${b.id}" ${b.id === book.id ? 'selected' : ''}>
-            ${escapeHtml(b.title)}
-          </option>
-        `).join('');
-      }
-
-      // Boutons Lecture / Quiz
       const isQuiz = appState.bookSubView === 'quiz';
       const btnRead = document.getElementById('btn-book-sub-read');
       const btnQuiz = document.getElementById('btn-book-sub-quiz');
@@ -1491,7 +1724,6 @@
       document.getElementById('book-read-view').classList.toggle('hidden', isQuiz);
       document.getElementById('book-quiz-view').classList.toggle('hidden', !isQuiz);
 
-      // En-tête épuré : date + temps de lecture + étoile favoris
       const todayLabel = book.dateLabel || new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
       const dateEl = document.getElementById('book-date');
       if (dateEl) dateEl.textContent = `📅 ${todayLabel}`;
@@ -1502,20 +1734,16 @@
       document.getElementById('book-hook').textContent = book.hook || '';
       document.getElementById('book-content').innerHTML = book.contentHtml || '';
 
-      const renderBullets = (elId, arr, bulletColor) => {
-        const el = document.getElementById(elId);
-        if (!el) return;
-        el.innerHTML = (arr || []).map(item => `
+      const summaryEl = document.getElementById('book-final-summary');
+      if (summaryEl) {
+        const summaryItems = getBookUnifiedSummary(book);
+        summaryEl.innerHTML = summaryItems.map(item => `
           <li class="flex items-start gap-2.5 leading-relaxed">
-            <span class="${bulletColor} font-bold shrink-0">▸</span>
+            <span class="text-ambre-500 font-bold shrink-0">▸</span>
             <div>${item}</div>
           </li>
         `).join('');
-      };
-
-      renderBullets('book-main-ideas', book.mainIdeas, 'text-ambre-500');
-      renderBullets('book-golden-rules', book.goldenRules, 'text-rose-500');
-      renderBullets('book-action-steps', book.actionSteps, 'text-emerald-500');
+      }
 
       updateFavoriteButtonUI('book', book.id, 'fav-book-btn');
       renderBookQuiz(book);
@@ -1523,144 +1751,461 @@
       updateReadingProgress();
     }
 
-    function renderBookQuiz(book) {
-      const mcqs = book.quiz?.mcqs || [];
-      const openQs = book.quiz?.openQuestions || [];
-      const mcqContainer = document.getElementById('book-mcqs-container');
-      const openContainer = document.getElementById('book-open-container');
-      if (!mcqContainer || !openContainer) return;
+let bookQuizReviews = [];
+    let debateQuizReviews = [];
 
-      mcqContainer.innerHTML = mcqs.map((q, qIdx) => {
-        const chosen = bookMcqChoices[qIdx];
+    function evaluateAnswerLocally(userAnswer, sampleAnswer) {
+      const normalize = s => String(s || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9\s]/g, ' ');
+      const stopWords = new Set([
+        'dans', 'avec', 'pour', 'contre', 'plus', 'moins', 'cette', 'sont', 'etre', 'avoir',
+        'faire', 'comme', 'sans', 'tout', 'tous', 'leur', 'leurs', 'mais', 'donc', 'parce',
+        'cela', 'celui', 'elle', 'elles', 'nous', 'vous', 'meme', 'bien', 'tres', 'entre', 'autre'
+      ]);
+
+      const userWords = normalize(userAnswer).split(/\s+/).filter(w => w.length >= 4 && !stopWords.has(w));
+      const sampleWords = [...new Set(normalize(sampleAnswer).split(/\s+/).filter(w => w.length >= 4 && !stopWords.has(w)))];
+
+      if (userWords.length < 3) {
+        return {
+          isCorrect: false,
+          verdict: 'Réponse trop courte',
+          feedback: 'Votre réponse est trop brève pour valider cette idée.'
+        };
+      }
+
+      let matches = 0;
+      sampleWords.forEach(sw => {
+        const stem = sw.slice(0, 5);
+        if (userWords.some(uw => uw.slice(0, 5) === stem)) matches++;
+      });
+
+      const minNeeded = Math.max(2, Math.min(4, Math.ceil(sampleWords.length * 0.2)));
+      if (matches >= minNeeded) {
+        return {
+          isCorrect: true,
+          verdict: 'Bonne réponse',
+          feedback: 'Vous avez bien restitué l’idée essentielle avec vos propres mots.'
+        };
+      }
+      return {
+        isCorrect: false,
+        verdict: 'Réponse incorrecte ou incomplète',
+        feedback: 'Il manque les éléments clés du raisonnement pour valider cette question.'
+      };
+    }
+
+    function renderQuizFeedbackBox(rev, sampleAnswer) {
+      if (!rev) return '';
+      if (rev.isCorrect) {
         return `
-          <div class="p-5 rounded-2xl bg-papier-50 dark:bg-noir-950 border border-papier-200 dark:border-noir-800 space-y-3">
-            <div class="font-bold text-sm sm:text-base text-papier-900 dark:text-white">
-              ${qIdx + 1}. ${escapeHtml(q.question)}
-            </div>
-            <div class="space-y-2">
-              ${(q.options || []).map((opt, optIdx) => {
-                let btnCls = 'bg-papier-100 dark:bg-noir-900 border-papier-200 dark:border-noir-700 hover:border-ambre-500/60';
-                if (bookQuizDone) {
-                  if (optIdx === q.correctIndex) {
-                    btnCls = 'bg-emerald-500/20 border-emerald-500 text-emerald-900 dark:text-emerald-200 font-semibold';
-                  } else if (chosen === optIdx) {
-                    btnCls = 'bg-rose-500/20 border-rose-500 text-rose-900 dark:text-rose-200';
-                  }
-                } else if (chosen === optIdx) {
-                  btnCls = 'bg-ambre-500/20 border-ambre-500 font-semibold';
-                }
-                return `
-                  <button type="button" onclick="chooseBookMcq(${qIdx}, ${optIdx})" class="w-full text-left px-4 py-3 rounded-xl border text-xs sm:text-sm transition ${btnCls}">
-                    ${escapeHtml(opt)}
-                  </button>
-                `;
-              }).join('')}
-            </div>
-            ${
-              bookQuizDone && q.explanation
-                ? `<p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 pt-2 border-t border-papier-200 dark:border-noir-800"><strong>Explication :</strong> ${escapeHtml(q.explanation)}</p>`
-                : ''
-            }
+          <div class="p-4 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-xs sm:text-sm space-y-1">
+            <div class="font-bold text-emerald-700 dark:text-emerald-400">✓ ${escapeHtml(rev.verdict || 'Bonne réponse')}</div>
+            <p class="text-papier-800 dark:text-slate-200 leading-relaxed">${escapeHtml(rev.feedback || '')}</p>
           </div>
         `;
-      }).join('');
+      }
+      return `
+        <div class="p-4 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs sm:text-sm space-y-2">
+          <div class="font-bold text-rose-700 dark:text-rose-400">✗ ${escapeHtml(rev.verdict || 'Réponse incorrecte ou incomplète')}</div>
+          <p class="text-papier-800 dark:text-slate-200 leading-relaxed">${escapeHtml(rev.feedback || '')}</p>
+          <div class="pt-2 border-t border-rose-500/25">
+            <span class="font-bold text-amber-800 dark:text-ambre-400">Réponse attendue :</span>
+            <p class="text-papier-800 dark:text-slate-200 leading-relaxed mt-0.5">${escapeHtml(sampleAnswer || '')}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBookQuiz(book) {
+      const openQs = getBookOpenQuestions(book);
+      const openContainer = document.getElementById('book-open-container');
+      if (!openContainer) return;
 
       openContainer.innerHTML = openQs.map((oq, idx) => {
         const existingVal = document.getElementById(`open-q-input-${idx}`)?.value || '';
+        const rev = bookQuizDone ? bookQuizReviews[idx] : null;
         return `
           <div class="p-5 rounded-2xl bg-papier-50 dark:bg-noir-950 border border-papier-200 dark:border-noir-800 space-y-3">
-            <label for="open-q-input-${idx}" class="block font-bold text-sm sm:text-base text-papier-900 dark:text-white">
-              Question ouverte ${idx + 1} : ${escapeHtml(oq.question)}
+            <label for="open-q-input-${idx}" class="block font-bold text-sm sm:text-base text-papier-900 dark:text-white leading-relaxed">
+              Question ${idx + 1} : ${escapeHtml(oq.question)}
             </label>
-            <textarea id="open-q-input-${idx}" rows="3" placeholder="Écrivez votre réponse en quelques lignes avec vos propres mots..." class="w-full p-3.5 rounded-xl bg-white dark:bg-noir-900 border border-papier-200 dark:border-noir-700 text-xs sm:text-sm focus:outline-none focus:border-ambre-500">${escapeHtml(existingVal)}</textarea>
-            <div id="open-q-feedback-${idx}" class="${bookQuizDone ? '' : 'hidden'} p-3.5 rounded-xl bg-ambre-500/10 border border-ambre-500/30 text-xs sm:text-sm space-y-1.5">
-              <div class="font-bold text-amber-800 dark:text-ambre-400">Piste de réponse attendue :</div>
-              <p class="text-papier-800 dark:text-slate-200">${escapeHtml(oq.sampleAnswer || '')}</p>
-            </div>
+            <textarea id="open-q-input-${idx}" rows="3" placeholder="Écrivez votre réponse avec vos propres mots..." class="w-full p-3.5 rounded-xl bg-white dark:bg-noir-900 border border-papier-200 dark:border-noir-700 text-xs sm:text-sm focus:outline-none focus:border-ambre-500">${escapeHtml(existingVal)}</textarea>
+            <div id="open-q-feedback-${idx}">${rev ? renderQuizFeedbackBox(rev, oq.sampleAnswer) : ''}</div>
           </div>
         `;
       }).join('');
-    }
-
-    function chooseBookMcq(qIdx, optIdx) {
-      if (bookQuizDone) return;
-      bookMcqChoices[qIdx] = optIdx;
-      const book = appState.books[appState.currentBookId] || INITIAL_BOOK_1;
-      renderBookQuiz(book);
     }
 
     async function submitBookQuiz() {
       const book = appState.books[appState.currentBookId] || INITIAL_BOOK_1;
-      const mcqs = book.quiz?.mcqs || [];
-      const openQs = book.quiz?.openQuestions || [];
+      const openQs = getBookOpenQuestions(book);
+      const openAnswers = openQs.map((_, idx) => (document.getElementById(`open-q-input-${idx}`)?.value || '').trim());
 
-      if (Object.keys(bookMcqChoices).length < mcqs.length) {
-        showToast(`Répondez aux ${mcqs.length} QCM avant de valider.`, 'error');
+      if (openAnswers.some(a => a.length < 3)) {
+        showToast(`Répondez aux ${openQs.length} questions avant de valider.`, 'error');
         return;
       }
 
-      const openAnswers = openQs.map((_, idx) => (document.getElementById(`open-q-input-${idx}`)?.value || '').trim());
+      const submitBtn = document.getElementById('submit-book-quiz-btn');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Vérification de vos réponses...';
+      }
 
-      let score = 0;
-      mcqs.forEach((q, idx) => {
-        if (bookMcqChoices[idx] === q.correctIndex) score++;
-      });
+      let reviews = null;
+      if (getPersonalApiKey() || apiKey) {
+        try {
+          reviews = await evaluateOpenAnswersGemini(book.title, openQs, openAnswers);
+        } catch {
+          reviews = null;
+        }
+      }
 
+      if (!Array.isArray(reviews) || reviews.length < openQs.length) {
+        reviews = openQs.map((oq, idx) => evaluateAnswerLocally(openAnswers[idx], oq.sampleAnswer));
+      }
+
+      bookQuizReviews = reviews;
       bookQuizDone = true;
-      appState.completedBooks[book.id] = {
-        id: book.id,
-        title: book.title,
-        score,
-        total: mcqs.length,
-        date: new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
-      };
-      saveState();
-      updateGlobalBadges();
       renderBookQuiz(book);
 
-      // Rétablir le texte saisi dans les champs ouverts après le rendu
       openAnswers.forEach((val, idx) => {
         const el = document.getElementById(`open-q-input-${idx}`);
         if (el) el.value = val;
       });
 
+      const correctCount = reviews.filter(r => r?.isCorrect).length;
       const banner = document.getElementById('book-quiz-result-banner');
       if (banner) {
         banner.classList.remove('hidden');
-        banner.innerHTML = `<strong>Résultat QCM : ${score} / ${mcqs.length}</strong> — Ce livre est désormais classé dans vos Archives ! Consultez ci-dessous les explications et pistes de correction.`;
-      }
-
-      // Évaluation IA optionnelle si l'utilisateur a rédigé ses réponses ouvertes et configuré une clé
-      if (openAnswers.some(a => a.length > 5) && getPersonalApiKey()) {
-        try {
-          const reviews = await evaluateOpenAnswersGemini(book.title, openQs, openAnswers);
-          if (Array.isArray(reviews)) {
-            reviews.forEach((rev, idx) => {
-              const fb = document.getElementById(`open-q-feedback-${idx}`);
-              if (fb && rev) {
-                fb.innerHTML = `
-                  <div class="font-bold text-emerald-700 dark:text-emerald-400">Avis IA : ${escapeHtml(rev.verdict || '')}</div>
-                  <p class="text-papier-800 dark:text-slate-200">${escapeHtml(rev.feedback || '')}</p>
-                  <div class="pt-1 text-xs text-slate-500"><strong>Corrigé-type :</strong> ${escapeHtml(openQs[idx]?.sampleAnswer || '')}</div>
-                `;
-              }
-            });
-          }
-        } catch {
-          // On conserve le corrigé-type déjà affiché
+        if (correctCount === openQs.length) {
+          banner.className = 'p-5 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-sm';
+          banner.innerHTML = `<strong>Sans-faute (${correctCount} / ${openQs.length}) !</strong> — Toutes vos réponses sont justes. Ce livre est classé dans vos Archives.`;
+        } else {
+          banner.className = 'p-5 rounded-2xl bg-ambre-500/15 border border-ambre-500/40 text-sm';
+          banner.innerHTML = `<strong>Résultat : ${correctCount} / ${openQs.length} bonne(s) réponse(s).</strong> — Consultez la réponse attendue sous les questions à revoir (vous pouvez corriger et revalider).`;
         }
       }
 
-      showToast(`Quiz validé (${score}/${mcqs.length}) !`, 'success');
+      if (correctCount === openQs.length) {
+        appState.completedBooks[book.id] = {
+          id: book.id,
+          title: book.title,
+          score: correctCount,
+          total: openQs.length,
+          date: new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
+        };
+        saveState();
+        updateGlobalBadges();
+        showToast(`Bravo, ${correctCount}/${openQs.length} ! Livre classé dans Archives.`, 'success');
+      } else {
+        showToast(`${correctCount}/${openQs.length} bonne(s) réponse(s).`, 'info');
+      }
+
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Valider mes réponses';
+      }
     }
 
     function resetBookQuiz() {
-      bookMcqChoices = {};
       bookQuizDone = false;
+      bookQuizReviews = [];
       const banner = document.getElementById('book-quiz-result-banner');
       if (banner) banner.classList.add('hidden');
       const book = appState.books[appState.currentBookId] || INITIAL_BOOK_1;
+      getBookOpenQuestions(book).forEach((_, idx) => {
+        const el = document.getElementById(`open-q-input-${idx}`);
+        if (el) el.value = '';
+      });
       renderBookQuiz(book);
+    }
+
+    // =========================================================
+    // 7A-BIS. ESPACE DÉBATS : 3 POUR / 3 CONTRE & QUIZ 2 QUESTIONS
+    // =========================================================
+    function toggleDebateGenPanel() {
+      const panel = document.getElementById('debate-gen-panel');
+      if (panel) panel.classList.toggle('hidden');
+    }
+
+    function openDebateDetail(debateId) {
+      if (!appState.debates[debateId]) return;
+      returnOriginSpace = appState.activeSpace;
+      if (appState.currentDebateId !== debateId) {
+        debateQuizDone = false;
+        debateQuizReviews = [];
+      }
+      appState.currentDebateId = debateId;
+      appState.debateSubView = 'read';
+      debateArgFilter = 'all';
+      debateOpenMode = true;
+      saveState();
+      switchSpace('debats', true);
+      syncBackButtonsLabels('debats');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closeDebateDetail() {
+      navigateBackFromDetail('debats', () => { debateOpenMode = false; }, renderDebatesSpace);
+    }
+
+    function switchDebateSubView(subView) {
+      appState.debateSubView = subView === 'quiz' ? 'quiz' : 'read';
+      saveState();
+      renderDebatesSpace();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setDebateArgFilter(filter) {
+      debateArgFilter = filter;
+      const prosSec = document.getElementById('debate-pros-section');
+      const consSec = document.getElementById('debate-cons-section');
+      if (prosSec) prosSec.classList.toggle('hidden', filter === 'con');
+      if (consSec) consSec.classList.toggle('hidden', filter === 'pro');
+
+      const btnAll = document.getElementById('debate-filter-all');
+      const btnPro = document.getElementById('debate-filter-pro');
+      const btnCon = document.getElementById('debate-filter-con');
+      if (btnAll) {
+        btnAll.className = filter === 'all'
+          ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-ambre-500 text-noir-950 transition'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 transition';
+      }
+      if (btnPro) {
+        btnPro.className = filter === 'pro'
+          ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-noir-950 transition'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-emerald-700 dark:text-emerald-400 transition';
+      }
+      if (btnCon) {
+        btnCon.className = filter === 'con'
+          ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-500 text-white transition'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-700 dark:text-rose-400 transition';
+      }
+    }
+
+    function renderDebateArgCard(arg, side, index) {
+      const isPro = side === 'pro';
+      const borderAccent = isPro
+        ? 'border-emerald-500/40 dark:border-emerald-500/35'
+        : 'border-rose-500/40 dark:border-rose-500/35';
+      const badgeCls = isPro
+        ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300'
+        : 'bg-rose-500/15 text-rose-800 dark:text-rose-300';
+
+      return `
+        <div class="p-5 sm:p-6 rounded-2xl bg-papier-50 dark:bg-noir-950 border ${borderAccent} space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold uppercase tracking-wider ${badgeCls}">
+              ${isPro ? `Pour #${index + 1}` : `Contre #${index + 1}`}
+            </span>
+            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">📅 ${escapeHtml(arg.date || '')}</span>
+          </div>
+
+          <h5 class="font-display font-bold text-lg sm:text-xl text-papier-900 dark:text-white leading-snug">
+            ${escapeHtml(arg.title || '')}
+          </h5>
+
+          <p class="adjustable-prose font-serif text-base text-papier-800 dark:text-slate-200 leading-relaxed">
+            ${escapeHtml(arg.summary || '')}
+          </p>
+
+          <div class="pt-3 border-t border-papier-200 dark:border-noir-800 space-y-1 text-xs text-slate-600 dark:text-slate-400">
+            <div><strong class="text-papier-900 dark:text-slate-200">👤 Intervenant :</strong> ${escapeHtml(arg.expert || '')}</div>
+            <div><strong class="text-papier-900 dark:text-slate-200">🎙️ Source / Média :</strong> <em>${escapeHtml(arg.source || '')}</em> (${escapeHtml(arg.date || '')})</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDebatesSpace() {
+      const listView = document.getElementById('debates-list-view');
+      const detailView = document.getElementById('debate-detail-view');
+      if (!listView || !detailView) return;
+
+      const allDebates = Object.values(appState.debates);
+      const unreadDebates = allDebates.filter(d => !appState.completedDebates?.[d.id]).reverse();
+
+      if (!debateOpenMode) {
+        detailView.classList.add('hidden');
+        listView.classList.remove('hidden');
+
+        const cardsList = document.getElementById('debates-cards-list');
+        if (cardsList) {
+          if (unreadDebates.length === 0) {
+            cardsList.innerHTML = `
+              <div class="p-6 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 text-center space-y-3">
+                <p class="text-sm text-slate-600 dark:text-slate-300">Tous vos débats actuels sont validés et rangés dans Archives.</p>
+                <button type="button" onclick="toggleDebateGenPanel()" class="px-4 py-2 rounded-xl text-xs font-bold bg-ambre-500 hover:bg-ambre-400 text-noir-950 transition">
+                  + Générer un nouveau débat d'actualité
+                </button>
+              </div>
+            `;
+          } else {
+            cardsList.innerHTML = unreadDebates.map(d => `
+              <button type="button" onclick="openDebateDetail('${d.id}')" class="w-full text-left p-5 sm:p-6 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 hover:border-ambre-500 transition space-y-2.5 block">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="font-bold text-sky-700 dark:text-sky-400">${escapeHtml(d.category || 'Débat de société')} • 3 Pour / 3 Contre</span>
+                  <span class="text-slate-500 dark:text-slate-400">${escapeHtml(d.readTime || '6 min de lecture')}</span>
+                </div>
+                <h3 class="font-display font-bold text-lg sm:text-xl text-papier-900 dark:text-white leading-snug">${escapeHtml(d.title)}</h3>
+                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(d.context || '')}</p>
+              </button>
+            `).join('');
+          }
+        }
+        updateReadingProgress();
+        return;
+      }
+
+      listView.classList.add('hidden');
+      detailView.classList.remove('hidden');
+
+      const debate =
+        (appState.currentDebateId && appState.debates[appState.currentDebateId])
+          ? appState.debates[appState.currentDebateId]
+          : getLatestUnreadDebate();
+      appState.currentDebateId = debate.id;
+
+      const isQuiz = appState.debateSubView === 'quiz';
+      const btnRead = document.getElementById('btn-debate-sub-read');
+      const btnQuiz = document.getElementById('btn-debate-sub-quiz');
+      if (btnRead && btnQuiz) {
+        btnRead.className = !isQuiz
+          ? 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-ambre-500 text-noir-950 transition'
+          : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 transition';
+        btnQuiz.className = isQuiz
+          ? 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-ambre-500 text-noir-950 transition'
+          : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 transition';
+      }
+
+      document.getElementById('debate-read-view').classList.toggle('hidden', isQuiz);
+      document.getElementById('debate-quiz-view').classList.toggle('hidden', !isQuiz);
+
+      document.getElementById('debate-category').textContent = debate.category || 'Débat d’actualité';
+      document.getElementById('debate-read-time').textContent = `⏱️ ${debate.readTime || '6 min de lecture'}`;
+      document.getElementById('debate-title').textContent = debate.title;
+      document.getElementById('debate-context').textContent = debate.context || '';
+
+      document.getElementById('debate-pros-list').innerHTML = (debate.pros || [])
+        .map((arg, idx) => renderDebateArgCard(arg, 'pro', idx))
+        .join('');
+      document.getElementById('debate-cons-list').innerHTML = (debate.cons || [])
+        .map((arg, idx) => renderDebateArgCard(arg, 'con', idx))
+        .join('');
+
+      setDebateArgFilter(debateArgFilter);
+      updateFavoriteButtonUI('debate', debate.id, 'fav-debate-btn');
+      renderDebateQuiz(debate);
+      applyFontSize();
+      updateReadingProgress();
+    }
+
+ function renderDebateQuiz(debate) {
+      const openQs = debate.quiz?.openQuestions || [];
+      const container = document.getElementById('debate-open-container');
+      if (!container) return;
+
+      container.innerHTML = openQs.map((oq, idx) => {
+        const existingVal = document.getElementById(`debate-open-input-${idx}`)?.value || '';
+        const rev = debateQuizDone ? debateQuizReviews[idx] : null;
+        return `
+          <div class="p-5 rounded-2xl bg-papier-50 dark:bg-noir-950 border border-papier-200 dark:border-noir-800 space-y-3">
+            <label for="debate-open-input-${idx}" class="block font-bold text-sm sm:text-base text-papier-900 dark:text-white leading-relaxed">
+              Question ${idx + 1} : ${escapeHtml(oq.question)}
+            </label>
+            <textarea id="debate-open-input-${idx}" rows="4" placeholder="Formulez votre réponse avec vos propres mots..." class="w-full p-3.5 rounded-xl bg-white dark:bg-noir-900 border border-papier-200 dark:border-noir-700 text-xs sm:text-sm focus:outline-none focus:border-ambre-500">${escapeHtml(existingVal)}</textarea>
+            <div id="debate-open-feedback-${idx}">${rev ? renderQuizFeedbackBox(rev, oq.sampleAnswer) : ''}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function submitDebateQuiz() {
+      const debate = appState.debates[appState.currentDebateId] || INITIAL_DEBATE_1;
+      const openQs = debate.quiz?.openQuestions || [];
+      const openAnswers = openQs.map((_, idx) => (document.getElementById(`debate-open-input-${idx}`)?.value || '').trim());
+
+      if (openAnswers.some(a => a.length < 5)) {
+        showToast('Répondez aux 2 questions avant de valider.', 'error');
+        return;
+      }
+
+      const submitBtn = document.getElementById('submit-debate-quiz-btn');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Vérification de vos réponses...';
+      }
+
+      let reviews = null;
+      if (getPersonalApiKey() || apiKey) {
+        try {
+          reviews = await evaluateDebateAnswersGemini(debate, openQs, openAnswers);
+        } catch {
+          reviews = null;
+        }
+      }
+
+      if (!Array.isArray(reviews) || reviews.length < openQs.length) {
+        reviews = openQs.map((oq, idx) => evaluateAnswerLocally(openAnswers[idx], oq.sampleAnswer));
+      }
+
+      debateQuizReviews = reviews;
+      debateQuizDone = true;
+      renderDebateQuiz(debate);
+
+      openAnswers.forEach((val, idx) => {
+        const el = document.getElementById(`debate-open-input-${idx}`);
+        if (el) el.value = val;
+      });
+
+      const correctCount = reviews.filter(r => r?.isCorrect).length;
+      const banner = document.getElementById('debate-quiz-result-banner');
+      if (banner) {
+        banner.classList.remove('hidden');
+        if (correctCount === openQs.length) {
+          banner.className = 'p-5 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-sm';
+          banner.innerHTML = `<strong>Débat validé (${correctCount} / ${openQs.length}) !</strong> — Vos réponses sont justes. Ce dossier est classé dans vos Archives.`;
+        } else {
+          banner.className = 'p-5 rounded-2xl bg-ambre-500/15 border border-ambre-500/40 text-sm';
+          banner.innerHTML = `<strong>Résultat : ${correctCount} / ${openQs.length} bonne(s) réponse(s).</strong> — Consultez la réponse attendue sous la question à revoir.`;
+        }
+      }
+
+      if (correctCount === openQs.length) {
+        appState.completedDebates[debate.id] = {
+          id: debate.id,
+          title: debate.title,
+          date: new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
+        };
+        saveState();
+        updateGlobalBadges();
+        showToast('Débat validé et classé dans vos Archives !', 'success');
+      } else {
+        showToast(`${correctCount}/${openQs.length} bonne(s) réponse(s).`, 'info');
+      }
+
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Valider et vérifier ma compréhension';
+      }
+    }
+
+    function resetDebateQuiz() {
+      debateQuizDone = false;
+      debateQuizReviews = [];
+      const banner = document.getElementById('debate-quiz-result-banner');
+      if (banner) banner.classList.add('hidden');
+      const debate = appState.debates[appState.currentDebateId] || INITIAL_DEBATE_1;
+      (debate.quiz?.openQuestions || []).forEach((_, idx) => {
+        const el = document.getElementById(`debate-open-input-${idx}`);
+        if (el) el.value = '';
+      });
+      renderDebateQuiz(debate);
     }
 
     // =========================================================
@@ -1668,17 +2213,17 @@
     // =========================================================
     function openActuDetail(actuId) {
       if (!appState.actus[actuId]) return;
+      returnOriginSpace = appState.activeSpace;
       appState.currentActuId = actuId;
       actuOpenMode = true;
       saveState();
       switchSpace('actus', true);
+      syncBackButtonsLabels('actus');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function closeActuDetail() {
-      actuOpenMode = false;
-      renderActusSpace();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      navigateBackFromDetail('actus', () => { actuOpenMode = false; }, renderActusSpace);
     }
 
     function renderActusSpace() {
@@ -1742,18 +2287,18 @@
     function openCapsuleDetail(capId) {
       const cap = appState.capsules[capId];
       if (!cap) return;
+      returnOriginSpace = appState.activeSpace;
       appState.currentCapsuleId = cap.id;
       appState.activeRubriqueId = cap.rubriqueId;
       pieceOpenMode = true;
       saveState();
       switchSpace('pieces', true);
+      syncBackButtonsLabels('pieces');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function closeCapsuleDetail() {
-      pieceOpenMode = false;
-      renderPiecesSpace();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      navigateBackFromDetail('pieces', () => { pieceOpenMode = false; }, renderPiecesSpace);
     }
 
     function handleGeneratePiece() {
@@ -1855,7 +2400,7 @@
           markBtn.textContent = '✓ Pièce classée (Marquer comme non lue)';
           markBtn.className = 'px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-500/40 transition';
         } else {
-          markBtn.textContent = '✓ Classer cette pièce (Marquer comme lue)';
+          markBtn.textContent = '✓ Classer cette pièce ';
           markBtn.className = 'px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-ambre-500 hover:bg-ambre-400 text-noir-950 shadow-md transition';
         }
       }
@@ -1927,7 +2472,7 @@
           markBtn.textContent = '✓ Actualité classée (Marquer comme non lue)';
           markBtn.className = 'px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-500/40 transition';
         } else {
-          markBtn.textContent = '✓ Classer cette actualité (Marquer comme lue)';
+          markBtn.textContent = '✓ Classer cette actualité ';
           markBtn.className = 'px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-ambre-500 hover:bg-ambre-400 text-noir-950 shadow-md transition';
         }
       }
@@ -1989,6 +2534,7 @@
       saveState();
       updateGlobalBadges();
       if (type === 'book') updateFavoriteButtonUI('book', id, 'fav-book-btn');
+      if (type === 'debate') updateFavoriteButtonUI('debate', id, 'fav-debate-btn');
       if (type === 'capsule') updateFavoriteButtonUI('capsule', id, 'fav-capsule-btn');
       if (type === 'actu') updateFavoriteButtonUI('actu', id, 'fav-actu-btn');
       if (appState.activeSpace === 'archives') renderArchivesSpace();
@@ -1997,6 +2543,8 @@
     function openFromArchives(type, id) {
       if (type === 'book' && appState.books[id]) {
         openBookDetail(id);
+      } else if (type === 'debate' && appState.debates[id]) {
+        openDebateDetail(id);
       } else if (type === 'capsule' && appState.capsules[id]) {
         openCapsuleDetail(id);
       } else if (type === 'actu' && appState.actus[id]) {
@@ -2010,6 +2558,9 @@
         if (nextBook) appState.currentBookId = nextBook.id;
         appState.bookSubView = 'read';
         switchSpace('livre');
+      } else if (targetSpace === 'debats') {
+        debateOpenMode = false;
+        switchSpace('debats');
       } else if (targetSpace === 'pieces') {
         appState.cultureFilter = 'all';
         pieceOpenMode = false;
@@ -2029,8 +2580,10 @@
     function unmarkCompletedItem(type, id) {
       if (type === 'book' && appState.completedBooks?.[id]) {
         delete appState.completedBooks[id];
-        bookMcqChoices = {};
         bookQuizDone = false;
+      } else if (type === 'debate' && appState.completedDebates?.[id]) {
+        delete appState.completedDebates[id];
+        debateQuizDone = false;
       } else if (type === 'capsule' && appState.completedCapsules?.[id]) {
         delete appState.completedCapsules[id];
       } else if (type === 'actu' && appState.completedActus?.[id]) {
@@ -2048,6 +2601,11 @@
       const readBooksCount = readBooks.length;
       const unreadBooksCount = Math.max(0, allBooks.length - readBooksCount);
 
+      const allDebates = Object.values(appState.debates);
+      const readDebates = allDebates.filter(d => Boolean(appState.completedDebates?.[d.id]));
+      const readDebatesCount = readDebates.length;
+      const unreadDebatesCount = Math.max(0, allDebates.length - readDebatesCount);
+
       const allCaps = Object.values(appState.capsules);
       const readCaps = allCaps.filter(c => Boolean(appState.completedCapsules?.[c.id]));
       const readCapsCount = readCaps.length;
@@ -2058,33 +2616,22 @@
       const readActusCount = readActus.length;
       const unreadActusCount = Math.max(0, allActus.length - readActusCount);
 
-      const totalItems = allBooks.length + allCaps.length + allActus.length;
-      const totalRead = readBooksCount + readCapsCount + readActusCount;
-      const totalUnread = unreadBooksCount + unreadCapsCount + unreadActusCount;
+      const totalItems = allBooks.length + allDebates.length + allCaps.length + allActus.length;
+      const totalRead = readBooksCount + readDebatesCount + readCapsCount + readActusCount;
+      const totalUnread = unreadBooksCount + unreadDebatesCount + unreadCapsCount + unreadActusCount;
       const globalPct = totalItems > 0 ? Math.round((totalRead / totalItems) * 100) : 0;
-
-      // Moyenne des quiz livres si au moins un livre a été validé
-      const doneBooksEntries = Object.values(appState.completedBooks || {});
-      let quizNoteHtml = '';
-      if (doneBooksEntries.length > 0) {
-        const sumScore = doneBooksEntries.reduce((acc, x) => acc + (x.score || 0), 0);
-        const sumTotal = doneBooksEntries.reduce((acc, x) => acc + (x.total || 1), 0);
-        const avgQuiz = Math.round((sumScore / sumTotal) * 100);
-        quizNoteHtml = `<span class="text-xs font-semibold text-amber-700 dark:text-ambre-400">Précision aux quiz : ${avgQuiz} %</span>`;
-      }
 
       const pctBadge = document.getElementById('archives-global-pct');
       if (pctBadge) pctBadge.textContent = `${globalPct} % accompli`;
 
-      // 1. Bilan global motivant
       const globalSummaryEl = document.getElementById('archives-global-summary');
       if (globalSummaryEl) {
         const motivationMsg =
           totalUnread === 0
-            ? "Bravo, vous êtes à jour sur tous vos dossiers ! Générez un nouveau livre ou épisode quand vous le souhaitez."
+            ? "Bravo, vous êtes à jour sur tous vos dossiers ! Générez un nouveau livre, débat ou épisode quand vous le souhaitez."
             : totalRead === 0
-            ? "Votre parcours commence ici : chaque lecture validée fait progresser votre compteur."
-            : `Belle dynamique ! Vous avez déjà terminé ${totalRead} lecture${totalRead > 1 ? 's' : ''}, continuez à votre rythme.`;
+            ? "Votre parcours commence ici : chaque lecture ou débat validé fait progresser votre compteur."
+            : `Belle dynamique ! Vous avez déjà terminé ${totalRead} dossier${totalRead > 1 ? 's' : ''}, continuez à votre rythme.`;
 
         globalSummaryEl.innerHTML = `
           <div class="flex flex-wrap items-end justify-between gap-4">
@@ -2099,7 +2646,6 @@
                 <div class="font-display text-3xl sm:text-4xl font-extrabold text-papier-900 dark:text-white mt-0.5">${totalUnread}</div>
               </div>
             </div>
-            ${quizNoteHtml}
           </div>
 
           <div class="w-full h-2.5 rounded-full bg-papier-200 dark:bg-noir-800 overflow-hidden">
@@ -2110,7 +2656,6 @@
         `;
       }
 
-      // 2. Les 3 encarts synthétiques cliquables qui renvoient au bon onglet
       const cardsEl = document.getElementById('archives-summary-cards');
       if (cardsEl) {
         const categories = [
@@ -2127,6 +2672,20 @@
               unreadBooksCount > 0
                 ? `${unreadBooksCount} résumé${unreadBooksCount > 1 ? 's' : ''} de livre vous attend${unreadBooksCount > 1 ? 'ent' : ''}.`
                 : 'Tous vos livres actuels sont lus — prêt pour le prochain !'
+          },
+          {
+            target: 'debats',
+            label: 'Débats',
+            tabName: 'Voir Débats →',
+            read: readDebatesCount,
+            unread: unreadDebatesCount,
+            total: allDebates.length,
+            barColor: 'bg-sky-500',
+            accentText: 'text-sky-700 dark:text-sky-400',
+            statusText:
+              unreadDebatesCount > 0
+                ? `${unreadDebatesCount} débat${unreadDebatesCount > 1 ? 's' : ''} contradictoire${unreadDebatesCount > 1 ? 's' : ''} à explorer.`
+                : 'Tous vos débats actuels sont validés — générez-en un nouveau !'
           },
           {
             target: 'pieces',
@@ -2182,7 +2741,6 @@
         }).join('');
       }
 
-      // 2B. Lectures terminées (centralisées ici avec tiroirs par catégorie)
       const completedCountEl = document.getElementById('archives-completed-count-label');
       const completedListEl = document.getElementById('archives-completed-list');
       if (completedCountEl && completedListEl) {
@@ -2194,9 +2752,18 @@
             label: 'Livres lus',
             items: readBooks.map(b => {
               const info = appState.completedBooks?.[b.id];
-              const meta = info?.score != null ? `Quiz ${info.score}/${info.total}` : (info?.date || 'Lu');
+              const meta = info?.date ? `Quiz validé • ${info.date}` : 'Validé';
               return { id: b.id, title: b.title, meta };
             })
+          },
+          {
+            type: 'debate',
+            label: 'Débats validés',
+            items: readDebates.map(d => ({
+              id: d.id,
+              title: d.title,
+              meta: appState.completedDebates?.[d.id]?.date ? `Quiz validé • ${appState.completedDebates[d.id].date}` : 'Validé'
+            }))
           },
           {
             type: 'capsule',
@@ -2248,12 +2815,12 @@
         }).join('');
       }
 
-      // 3. Favoris épinglés (uniquement visible si au moins un dossier est épinglé)
       const favWrapper = document.getElementById('favorites-wrapper');
       const favContainer = document.getElementById('favorites-list');
       if (favWrapper && favContainer) {
         const validFavs = (appState.favorites || []).filter(fav => {
           if (fav.type === 'book') return Boolean(appState.books[fav.id]);
+          if (fav.type === 'debate') return Boolean(appState.debates[fav.id]);
           if (fav.type === 'capsule') return Boolean(appState.capsules[fav.id]);
           if (fav.type === 'actu') return Boolean(appState.actus[fav.id]);
           return false;
@@ -2267,10 +2834,16 @@
             const item =
               fav.type === 'book'
                 ? appState.books[fav.id]
+                : fav.type === 'debate'
+                ? appState.debates[fav.id]
                 : fav.type === 'capsule'
                 ? appState.capsules[fav.id]
                 : appState.actus[fav.id];
-            const typeLabel = fav.type === 'book' ? 'Livre' : fav.type === 'capsule' ? 'Culture' : 'Actus';
+            const typeLabel =
+              fav.type === 'book' ? 'Livre'
+              : fav.type === 'debate' ? 'Débat'
+              : fav.type === 'capsule' ? 'Culture'
+              : 'Actus';
             return `
               <div class="p-3.5 rounded-xl bg-papier-50 dark:bg-noir-950 border border-papier-200 dark:border-noir-800 flex items-center justify-between gap-3">
                 <button type="button" onclick="openFromArchives('${fav.type}', '${fav.id}')" class="text-left flex-1 min-w-0">
@@ -2286,7 +2859,7 @@
     }
 
     // =========================================================
-    // 10. INTÉGRATION API GEMINI (LIVRES, CAPSULES, ACTUS WEB & CORRECTION)
+    // 10. INTÉGRATION API GEMINI (LIVRES, DÉBATS, CAPSULES, ACTUS & CORRECTION)
     // =========================================================
     const apiKey = ""; // Clé fournie par l'environnement ou surchargée par la clé personnelle dans localStorage
 
@@ -2377,6 +2950,157 @@
       return useGoogleSearch ? { parsed, sources } : parsed;
     }
 
+    async function handleGenerateDebateClick() {
+      const theme = document.getElementById('debate-theme-select').value;
+      const customDebate = document.getElementById('custom-debate-input').value.trim();
+      const existingDebates = Object.values(appState.debates).map(d => d.title).join(' | ');
+      const todayFr = new Date().toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+
+      try {
+        setLoading(
+          true,
+          customDebate ? `Dossier contradictoire : « ${customDebate} »` : 'Recherche d’un grand débat d’actualité...',
+          'Vérification sur le web de 6 prises de parole réelles d’experts (3 Pour / 3 Contre) et vulgarisation...',
+          50
+        );
+
+        const prompt = `Nous sommes en ${todayFr}. Tu es rédacteur en chef d'une grande revue de débats d'idées francophone, réputé pour ta rigueur factuelle et ton talent de vulgarisation.
+Utilise Google Search pour documenter un grand débat d'actualité contemporain avec des prises de position RÉELLES.
+${customDebate ? `Sujet précis demandé par le lecteur : "${customDebate}". Formule-le sous forme de question fermée claire (ex: "Faut-il... ?", "L'IA va-t-elle... ?").` : `Domaine demandé : "${theme}". Choisis un sujet de société ou d'actualité majeur qui fait débat, différent de ceux déjà présents : [${existingDebates}].`}
+
+CONSIGNES IMPÉRATIVES :
+1. EXACTEMENT 3 arguments dans "pros" (Pour) et 3 arguments dans "cons" (Contre).
+2. VRAIS EXPERTS & VRAIES SOURCES : Chaque argument doit résumer la prise de position réelle d'une personnalité compétente et reconnue (chercheur, économiste, scientifique, magistrat, médecin, dirigeant d'institution, auteur spécialisé) dans une vraie interview, audition publique, tribune ou rapport identifié. Indique obligatoirement :
+   - "expert" : Nom Prénom + fonction/titre précis de la personne.
+   - "source" : Lieu précis de l'interview, média, émission, journal ou rapport officiel.
+   - "date" : Mois et Année exacts (ex: "Mars 2025", "Octobre 2024"). N'invente jamais d'expert fictif.
+3. CLARTÉ POUR NON-INITIÉS & PROFONDEUR : Le champ "summary" de chaque argument doit faire environ 90 à 130 mots (4 à 6 phrases bien construites). Explique les termes techniques simplement pour qu'un non-initié comprenne tout du premier coup, tout en gardant fidèlement le cœur du raisonnement, les exemples ou chiffres clés avancés par la personne.
+4. QUIZ À 2 QUESTIONS OUVERTES OPTIMISÉES POUR LA MÉMORISATION :
+   - Question 1 : Rappel actif contrasté demandant au lecteur de restituer avec ses propres mots les principaux arguments Pour et Contre.
+   - Question 2 : Question de réflexion/synthèse sur le nœud central du débat ou un cas concret permettant de vérifier la compréhension profonde.
+
+Réponds UNIQUEMENT avec un objet JSON valide respectant strictement cette structure (sans texte autour) :
+{
+  "category": "Catégorie courte",
+  "readTime": "6 min de lecture",
+  "title": "Question claire du débat ?",
+  "context": "Présentation neutre et accessible de l'enjeu du débat en 3 phrases.",
+  "pros": [
+    {
+      "title": "Titre clair résumant l'idée principale de l'argument Pour 1",
+      "summary": "Résumé détaillé, fidèle et très compréhensible de ce qu'a expliqué cet expert...",
+      "expert": "Nom Prénom — Fonction / compétence",
+      "source": "Nom du média / lieu de l'interview ou de l'article",
+      "date": "Mois Année"
+    }
+  ],
+  "cons": [
+    {
+      "title": "Titre clair résumant l'idée principale de l'argument Contre 1",
+      "summary": "Résumé détaillé, fidèle et très compréhensible de ce qu'a expliqué cet expert...",
+      "expert": "Nom Prénom — Fonction / compétence",
+      "source": "Nom du média / lieu de l'interview ou de l'article",
+      "date": "Mois Année"
+    }
+  ],
+  "quiz": {
+    "openQuestions": [
+      { "question": "...", "sampleAnswer": "..." },
+      { "question": "...", "sampleAnswer": "..." }
+    ]
+  }
+}`;
+
+        let generated;
+        try {
+          const searchRes = await callGeminiJSON(prompt, true);
+          generated = searchRes.parsed;
+        } catch {
+          generated = await callGeminiJSON(prompt, false);
+        }
+
+        if (!Array.isArray(generated?.pros) || generated.pros.length < 3 || !Array.isArray(generated?.cons) || generated.cons.length < 3) {
+          throw new Error("Le dossier généré était incomplet, veuillez relancer.");
+        }
+
+        setLoading(true, 'Mise en page du débat...', 'Préparation des 6 fiches sourcées et du quiz...', 90);
+
+        const newId = 'debat-' + Date.now();
+        const newDebate = {
+          id: newId,
+          category: generated.category || theme,
+          readTime: generated.readTime || '6 min de lecture',
+          title: generated.title || customDebate || 'Nouveau débat d’actualité',
+          context: generated.context || '',
+          pros: generated.pros.slice(0, 3),
+          cons: generated.cons.slice(0, 3),
+          quiz: {
+            openQuestions: Array.isArray(generated.quiz?.openQuestions) && generated.quiz.openQuestions.length >= 2
+              ? generated.quiz.openQuestions.slice(0, 2)
+              : [
+                  {
+                    question: "Résumez de mémoire avec vos propres mots deux arguments majeurs du camp « Pour » et deux arguments majeurs du camp « Contre ».",
+                    sampleAnswer: "Reprenez les idées directrices exposées dans les trois fiches Pour et les trois fiches Contre du dossier."
+                  },
+                  {
+                    question: "Quel est selon vous le point de tension principal qui explique que ces experts arrivent à des conclusions opposées ?",
+                    sampleAnswer: "Comparez la priorité donnée par chaque camp (efficacité immédiate, précaution, liberté individuelle, faisabilité économique ou impact social)."
+                  }
+                ]
+          }
+        };
+
+        appState.debates[newId] = newDebate;
+        appState.currentDebateId = newId;
+        appState.debateSubView = 'read';
+        debateQuizDone = false;
+        debateArgFilter = 'all';
+        debateOpenMode = true;
+        document.getElementById('custom-debate-input').value = '';
+        document.getElementById('debate-gen-panel')?.classList.add('hidden');
+        saveState();
+        renderDebatesSpace();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast(`Nouveau débat prêt : « ${newDebate.title} » !`, 'success');
+      } catch (err) {
+        if (!getPersonalApiKey()) openSettingsModal();
+        showToast(err.message || "Erreur lors de la génération du débat.", 'error');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    async function evaluateDebateAnswersGemini(debate, openQs, userAnswers) {
+      const prosSummary = (debate.pros || []).map((p, i) => `Pour #${i + 1}: ${p.title} — ${p.summary}`).join('\n');
+      const consSummary = (debate.cons || []).map((c, i) => `Contre #${i + 1}: ${c.title} — ${c.summary}`).join('\n');
+
+      const prompt = `Tu es un correcteur bienveillant et souple sur le débat : "${debate.title}".
+Arguments de référence du dossier :
+${prosSummary}
+${consSummary}
+
+RÈGLES DE SOUPLESSE :
+1. Le lecteur utilise ses propres mots de non-spécialiste et n'a JAMAIS besoin de citer les noms d'experts, médias ou chiffres exacts.
+2. Dès que le sens général des arguments demandés est compris et cohérent (même résumé simplement ou de façon concise), mets OBLIGATOIREMENT "isCorrect": true !
+3. Ne mets "isCorrect": false que si le lecteur confond les camps, fait un contresens complet ou ne cite qu'un seul argument quand on en demande deux.
+
+Question 1 : ${openQs[0]?.question}
+Réponse du lecteur 1 : ${userAnswers[0]}
+
+Question 2 : ${openQs[1]?.question}
+Réponse du lecteur 2 : ${userAnswers[1]}
+
+Réponds UNIQUEMENT en JSON valide :
+{
+  "reviews": [
+    { "isCorrect": true, "verdict": "Bonne réponse", "feedback": "Retour encourageant en 1 ou 2 phrases." },
+    { "isCorrect": true, "verdict": "Bonne réponse", "feedback": "Retour encourageant en 1 ou 2 phrases." }
+  ]
+}`;
+      const res = await callGeminiJSON(prompt, false);
+      return Array.isArray(res) ? res : res?.reviews || null;
+    }
+	
     async function generateLiveActu() {
       const existingTitles = Object.values(appState.actus).map(a => a.title).join(' | ');
       const todayFr = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -2456,7 +3180,7 @@ Réponds UNIQUEMENT avec un objet JSON valide respectant strictement ce schéma 
         setLoading(
           true,
           customBook ? `Enquête sur « ${customBook} »...` : 'Sélection d’un best-seller captivant...',
-          'Rédaction intégrale du récit façon polar (10-15 min) + création des 8 QCM et 2 questions ouvertes...',
+          'Rédaction intégrale du récit façon polar (10-15 min) + synthèse finale et 3 questions ouvertes...',
           45
         );
 
@@ -2467,8 +3191,8 @@ ${customBook ? `Livre demandé par l'utilisateur : "${customBook}".` : `Thémati
 CONSIGNES IMPÉRATIVES :
 1. Réécris tout avec TES PROPRES MOTS en français, avec le souffle narratif, le suspense, les scènes concrètes et l'accroche d'un excellent polar / roman d'enquête.
 2. Structure le champ "contentHtml" avec des balises HTML propres (<p class="dropcap"> pour le tout premier paragraphe, puis <p>, <h3> pour 4 grands chapitres numérotés I. II. III. IV., <blockquote>, <strong>, <em>).
-3. Inclus un quiz accessible sans piège tordu : exactement 8 QCM (4 choix chacun) et 2 questions ouvertes courtes avec corrigé-type.
-
+3. UN SEUL ENCART DE SYNTHÈSE FINALE ("finalSummary") : rédige 5 ou 6 points denses et limpides fusionnant les idées principales et les clés à retenir du livre (pas de section « passage à l'action » séparée).
+4. COHÉRENCE STRICTE & 1 SEULE QUESTION PAR ITEM : Le quiz contient EXCLUSIVEMENT 3 questions ouvertes courtes. Chaque question ne doit poser qu'UNE SEULE question simple et ciblée (interdiction absolue de regrouper 2 ou 3 sous-questions avec des « et pourquoi... et comment... » dans un même item), et sa réponse doit figurer clairement dans "finalSummary".
 Réponds UNIQUEMENT avec un objet JSON valide respectant exactement cette structure :
 {
   "title": "Titre français connu du livre",
@@ -2477,24 +3201,25 @@ Réponds UNIQUEMENT avec un objet JSON valide respectant exactement cette struct
   "readTime": "12 min de lecture",
   "wordCount": 2100,
   "hook": "Citation d'accroche mystérieuse façon polar en 2 phrases",
-  "dinnerHook": "Une phrase fascinante à glisser en soirée à propos de ce livre",
   "contentHtml": "<p class=\\"dropcap\\">...</p><h3>I. ...</h3><p>...</p>",
-  "mainIdeas": ["<strong>Idée 1 :</strong> ...", "<strong>Idée 2 :</strong> ...", "<strong>Idée 3 :</strong> ...", "<strong>Idée 4 :</strong> ..."],
-  "goldenRules": ["<strong>Règle #1 :</strong> ...", "<strong>Règle #2 :</strong> ...", "<strong>Règle #3 :</strong> ...", "<strong>Règle #4 :</strong> ...", "<strong>Règle #5 :</strong> ..."],
-  "actionSteps": ["<strong>Action 1 :</strong> ...", "<strong>Action 2 :</strong> ...", "<strong>Action 3 :</strong> ..."],
+  "finalSummary": [
+    "<strong>Idée & clé #1 :</strong> ...",
+    "<strong>Idée & clé #2 :</strong> ...",
+    "<strong>Idée & clé #3 :</strong> ...",
+    "<strong>Idée & clé #4 :</strong> ...",
+    "<strong>Idée & clé #5 :</strong> ..."
+  ],
   "quiz": {
-    "mcqs": [
-      { "question": "...", "options": ["...", "...", "...", "..."], "correctIndex": 0, "explanation": "..." }
-    ],
     "openQuestions": [
-      { "question": "...", "sampleAnswer": "...", "rubric": "..." },
-      { "question": "...", "sampleAnswer": "...", "rubric": "..." }
+      { "question": "Question ouverte 1...", "sampleAnswer": "Réponse complète attendue 1..." },
+      { "question": "Question ouverte 2...", "sampleAnswer": "Réponse complète attendue 2..." },
+      { "question": "Question ouverte 3...", "sampleAnswer": "Réponse complète attendue 3..." }
     ]
   }
 }`;
 
         const generated = await callGeminiJSON(prompt);
-        setLoading(true, 'Mise sous scellés...', 'Finalisation de la mise en page et du quiz...', 90);
+        setLoading(true, 'Mise sous scellés...', 'Finalisation de la synthèse unique et des 3 questions ouvertes...', 90);
 
         const newId = 'book-' + Date.now();
         const nextNumber = Object.keys(appState.books).length + 1;
@@ -2508,20 +3233,17 @@ Réponds UNIQUEMENT avec un objet JSON valide respectant exactement cette struct
           readTime: generated.readTime || '12 min de lecture',
           wordCount: Number(generated.wordCount) || 2100,
           hook: generated.hook || '',
-          dinnerHook: generated.dinnerHook || generated.hook || '',
           contentHtml: generated.contentHtml || '<p>Contenu généré.</p>',
-          mainIdeas: Array.isArray(generated.mainIdeas) ? generated.mainIdeas : [],
-          goldenRules: Array.isArray(generated.goldenRules) ? generated.goldenRules : [],
-          actionSteps: Array.isArray(generated.actionSteps) ? generated.actionSteps : [],
+          finalSummary: Array.isArray(generated.finalSummary) ? generated.finalSummary : [],
           quiz: {
-            mcqs: Array.isArray(generated.quiz?.mcqs) ? generated.quiz.mcqs.slice(0, 8) : [],
-            openQuestions: Array.isArray(generated.quiz?.openQuestions) ? generated.quiz.openQuestions.slice(0, 2) : []
+            openQuestions: Array.isArray(generated.quiz?.openQuestions) ? generated.quiz.openQuestions.slice(0, 3) : []
           }
         };
 
         appState.books[newId] = newBook;
         appState.currentBookId = newId;
         appState.bookSubView = 'read';
+        bookQuizDone = false;
         bookOpenMode = true;
         document.getElementById('custom-book-input').value = '';
         document.getElementById('book-gen-panel')?.classList.add('hidden');
@@ -2603,20 +3325,24 @@ Réponds UNIQUEMENT en JSON valide :
     }
 
     async function evaluateOpenAnswersGemini(bookTitle, openQs, userAnswers) {
-      const prompt = `Tu corriges avec bienveillance 2 questions ouvertes sur le résumé du livre "${bookTitle}".
-Question 1 : ${openQs[0]?.question}
-Attendu 1 : ${openQs[0]?.sampleAnswer}
-Réponse lecteur 1 : ${userAnswers[0]}
+      const questionsBlock = openQs.map((oq, i) => (
+        `Question ${i + 1} : ${oq?.question}\nIdée de référence ${i + 1} : ${oq?.sampleAnswer}\nRéponse du lecteur ${i + 1} : ${userAnswers[i] || ''}`
+      )).join('\n\n');
 
-Question 2 : ${openQs[1]?.question}
-Attendu 2 : ${openQs[1]?.sampleAnswer}
-Réponse lecteur 2 : ${userAnswers[1]}
+      const prompt = `Tu es un lecteur-correcteur bienveillant, souple et intelligent qui évalue la compréhension globale du livre "${bookTitle}".
 
-Réponds UNIQUEMENT en JSON :
+RÈGLES D'OR DE SOUPLESSE (TRÈS IMPORTANT) :
+1. Valorise la reformulation personnelle ! Si le lecteur exprime la bonne intuition, le bon mécanisme ou l'idée générale avec ses propres mots courants (ex: dire "comprendre l'autre sans être d'accord" pour l'empathie tactique, ou "lui renvoyer le problème pour qu'il trouve la solution à notre place" pour les questions en Comment), tu DOIS mettre "isCorrect": true !
+2. N'exige JAMAIS le vocabulaire technique exact ni tous les détails secondaires de l'idée de référence. Une seule idée juste qui répond au cœur de la question suffit largement pour valider ("isCorrect": true).
+3. Ne mets "isCorrect": false QUE si la réponse est clairement à contresens, hors-sujet ou vide de sens.
+4. Dans "feedback", félicite brièvement et complète éventuellement d'une nuance utile si "isCorrect" est true.
+
+${questionsBlock}
+
+Réponds UNIQUEMENT en JSON valide avec exactement ${openQs.length} éléments dans "reviews" :
 {
   "reviews": [
-    { "verdict": "Très pertinent / Bonne piste / À préciser", "feedback": "Commentaire encourageant et précis en 2 phrases." },
-    { "verdict": "Très pertinent / Bonne piste / À préciser", "feedback": "Commentaire encourageant et précis en 2 phrases." }
+    { "isCorrect": true, "verdict": "Bonne réponse", "feedback": "Commentaire encourageant et naturel en 1 ou 2 phrases." }
   ]
 }`;
       const res = await callGeminiJSON(prompt);
@@ -2698,7 +3424,6 @@ Réponds UNIQUEMENT en JSON :
 
     function setupDynamicPWA() {
       try {
-        // On s'appuie sur le fichier ./manifest.json hébergé sur GitHub
         let link = document.querySelector('link[rel="manifest"]');
         if (!link) {
           link = document.createElement('link');
@@ -2707,7 +3432,6 @@ Réponds UNIQUEMENT en JSON :
         }
         link.href = './manifest.json';
 
-        // Enregistrement du Service Worker ./sw.js s'il est présent sur le même domaine HTTPS
         if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
           navigator.serviceWorker.register('./sw.js').catch(err => {
             console.warn('Enregistrement sw.js ignoré:', err);
