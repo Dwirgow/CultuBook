@@ -8,7 +8,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Filecture" />
   <link rel="manifest" href="./manifest.json" />
-  <link id="apple-touch-icon-link" rel="apple-touch-icon" href="https://placehold.co/192x192/090b10/f59e0b.png?text=FL" />
+  <link id="favicon-link" rel="icon" type="image/png" href="./icon-512.png" />
+  <link id="apple-touch-icon-link" rel="apple-touch-icon" href="./icon-512.png" />
   <title>Filecture — Résumés de Livres, Débats, Culture & Actualités</title>
 
   <!-- Google Fonts : Typographie éditoriale & Polar -->
@@ -157,11 +158,7 @@
   <header class="sticky top-0 z-40 backdrop-blur-md bg-papier-50/95 dark:bg-noir-950/95 border-b border-papier-200 dark:border-noir-800">
     <div class="w-full px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchSpace('aujourd-hui')">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-ambre-500 via-amber-600 to-scelle-600 flex items-center justify-center shadow-md shadow-ambre-500/20 shrink-0">
-          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
-        </div>
+        <img id="header-logo-img" src="./icon-512.png" alt="Logo Filecture" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl object-cover shadow-md shrink-0" />
         <h1 class="font-display font-bold text-lg sm:text-xl tracking-tight text-papier-900 dark:text-white">Filecture</h1>
       </div>
 
@@ -794,16 +791,20 @@
     const GITHUB_ICON_URL = "";
 
     function getAppIconUrl() {
+      const savedUrl = getSavedIconUrl();
+      if (savedUrl) return savedUrl;
       const customUrl = (typeof GITHUB_ICON_URL === 'string' ? GITHUB_ICON_URL.trim() : '');
-      return customUrl || "https://placehold.co/192x192/090b10/f59e0b.png?text=FL";
+      return customUrl || './icon-512.png';
     }
 
     function applyAppIcon() {
       const iconUrl = getAppIconUrl();
       const appleIcon = document.getElementById('apple-touch-icon-link');
-      if (appleIcon) {
-        appleIcon.setAttribute('href', iconUrl);
-      }
+      const favicon = document.getElementById('favicon-link');
+      const headerLogo = document.getElementById('header-logo-img');
+      if (appleIcon) appleIcon.setAttribute('href', iconUrl);
+      if (favicon) favicon.setAttribute('href', iconUrl);
+      if (headerLogo) headerLogo.setAttribute('src', iconUrl);
     }
 
     const RUBRIQUES_META = [
