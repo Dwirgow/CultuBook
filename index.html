@@ -3727,8 +3727,8 @@ Réponds UNIQUEMENT avec un objet JSON valide respectant strictement cette struc
    showToast(`Nouveau débat ajouté : « ${newDebate.title} » !`, 'success');
         showToast(`Nouveau débat prêt : « ${newDebate.title} » !`, 'success');
       } catch (err) {
-        if (!getPersonalApiKey()) openSettingsModal();
-        showToast(err.message || "Erreur lors de la génération du débat.", 'error');
+        console.warn('Génération IA interrompue :', err);
+        showToast("Nouveau dossier indisponible pour l'instant.", 'info');
       } finally {
         setLoading(false);
       }
@@ -3826,8 +3826,8 @@ Réponds UNIQUEMENT avec un objet JSON valide respectant strictement ce schéma 
 		refreshUIAfterBackgroundGen('actus');
         showToast(`Nouvelle actualité ajoutée : « ${newActu.title} »`, 'success');
       } catch (err) {
-        if (!getPersonalApiKey()) openSettingsModal();
-        showToast(err.message || "Impossible de récupérer l'actualité en direct.", 'error');
+        console.warn('Génération IA interrompue :', err);
+        showToast("Nouveau dossier indisponible pour l'instant.", 'info');
       } finally {
         setLoading(false);
       }
@@ -3910,9 +3910,9 @@ Réponds UNIQUEMENT avec un objet JSON valide respectant exactement cette struct
    refreshUIAfterBackgroundGen('livre');
    showToast(`Nouveau livre ajouté : « ${newBook.title} » !`, 'success');
         showToast(`Nouveau livre prêt : « ${newBook.title} » !`, 'success');
-      } catch (err) {
-        if (!getPersonalApiKey()) openSettingsModal();
-        showToast(err.message || "Erreur lors de la génération du livre.", 'error');
+} catch (err) {
+        console.warn('Génération IA interrompue :', err);
+        showToast("Nouveau dossier indisponible pour l'instant.", 'info');
       } finally {
         setLoading(false);
       }
@@ -3968,8 +3968,8 @@ Réponds UNIQUEMENT en JSON valide :
 		refreshUIAfterBackgroundGen('pieces');
         showToast(`Nouvelle pièce débloquée : « ${newCap.title} » !`, 'success');
       } catch (err) {
-        if (!getPersonalApiKey()) openSettingsModal();
-        showToast(err.message || "Erreur lors de la génération de l'épisode.", 'error');
+        console.warn('Génération IA interrompue :', err);
+        showToast("Nouveau dossier indisponible pour l'instant.", 'info');
       } finally {
         setLoading(false);
       }
@@ -4193,34 +4193,40 @@ Réponds UNIQUEMENT en JSON valide avec exactement ${openQs.length} éléments d
       autoGenCooldown[target] = now;
       autoGenRunning = true;
 
+      let succeeded = false;
       try {
         if (target === 'book') {
           const sel = document.getElementById('book-theme-select');
           if (sel) sel.value = 'Surprise incontournable tous thèmes';
           const inp = document.getElementById('custom-book-input');
           if (inp) inp.value = '';
+          const beforeCount = Object.keys(appState.books).length;
           await handleGenerateBookClick();
-          if (space === 'aujourd-hui') switchSpace('aujourd-hui');
+          succeeded = Object.keys(appState.books).length > beforeCount;
         } else if (target === 'debate') {
           const sel = document.getElementById('debate-theme-select');
           if (sel) sel.value = "Surprise grand débat d'actualité";
           const inp = document.getElementById('custom-debate-input');
           if (inp) inp.value = '';
+          const beforeCount = Object.keys(appState.debates).length;
           await handleGenerateDebateClick();
-          if (space === 'aujourd-hui') switchSpace('aujourd-hui');
+          succeeded = Object.keys(appState.debates).length > beforeCount;
         } else if (target === 'capsule') {
           const filter = appState.cultureFilter || 'all';
+          const beforeCount = Object.keys(appState.capsules).length;
           if (filter !== 'all') await generateNewEpisodeForCurrentRubrique(filter);
           else await generateRandomCapsule();
-          if (space === 'aujourd-hui') switchSpace('aujourd-hui');
+          succeeded = Object.keys(appState.capsules).length > beforeCount;
         } else if (target === 'actu') {
+          const beforeCount = Object.keys(appState.actus).length;
           await generateLiveActu();
-          if (space === 'aujourd-hui') switchSpace('aujourd-hui');
+          succeeded = Object.keys(appState.actus).length > beforeCount;
         }
       } finally {
         autoGenRunning = false;
-        // Si l'utilisateur est sur "Aujourd'hui" et qu'une autre catégorie est aussi à 0, on enchaîne proprement
-        if (appState.activeSpace === 'aujourd-hui') {
+        const readingNow = typeof isCurrentlyReadingArticle === 'function' && isCurrentlyReadingArticle();
+        if (succeeded && !readingNow && appState.activeSpace === 'aujourd-hui') {
+          renderTodaySpace();
           setTimeout(() => checkAndAutoGenerateIfNeeded('aujourd-hui'), 400);
         }
       }
