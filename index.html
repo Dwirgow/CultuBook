@@ -288,6 +288,20 @@
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2">
+	  <!-- Jauge compacte de génération IA dans l'en-tête -->
+        <div id="loading-overlay" class="hidden flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-ambre-500/15 border border-ambre-500/40 max-w-[145px] sm:max-w-[230px] transition-all">
+          <svg class="w-3.5 h-3.5 text-ambre-500 animate-spin shrink-0" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3.5"></circle>
+            <path class="opacity-85" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+          </svg>
+          <div class="min-w-0 flex-1 space-y-1">
+            <div id="loading-title" class="text-[10px] sm:text-[11px] font-bold text-amber-800 dark:text-ambre-300 truncate leading-none">IA...</div>
+            <div class="w-full bg-papier-200 dark:bg-noir-700 h-1 rounded-full overflow-hidden">
+              <div id="loading-bar" class="bg-gradient-to-r from-scelle-600 via-ambre-500 to-amber-300 h-full w-1/3 transition-all duration-500"></div>
+            </div>
+          </div>
+          <span id="loading-step" class="hidden"></span>
+        </div>
         <!-- Série de jours avec icône vectorielle -->
         <div id="streak-badge" title="Jours de lecture consécutifs" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-papier-100 dark:bg-noir-800 border border-papier-200 dark:border-noir-700 text-xs font-bold text-papier-900 dark:text-slate-200">
           <svg class="w-3.5 h-3.5 text-ambre-500 shrink-0" fill="currentColor" viewBox="0 0 24 24">
@@ -323,21 +337,22 @@
   <div id="toast-container" class="fixed bottom-20 right-5 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2.5rem)] pointer-events-none"></div>
 
   <!-- Écran de génération IA immersif -->
-  <div id="loading-overlay" class="hidden fixed inset-0 z-50 bg-noir-950/90 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="max-w-md w-full bg-noir-900 border border-ambre-500/40 rounded-3xl p-6 sm:p-8 shadow-2xl text-center">
-      <div class="w-16 h-16 mx-auto mb-5 rounded-2xl bg-ambre-500/15 border border-ambre-500/40 flex items-center justify-center">
-        <svg class="w-8 h-8 text-ambre-400 animate-spin" fill="none" viewBox="0 0 24 24">
-          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+  <!-- Pastille de génération IA en arrière-plan (non-bloquante) -->
+  <div id="loading-overlay" class="hidden fixed bottom-20 left-3 right-3 sm:left-auto sm:right-5 sm:w-80 z-40 pointer-events-none">
+    <div class="bg-papier-100/95 dark:bg-noir-900/95 backdrop-blur-md border border-ambre-500/50 rounded-2xl p-3.5 shadow-2xl space-y-2">
+      <div class="flex items-center gap-3">
+        <svg class="w-5 h-5 text-ambre-500 animate-spin shrink-0" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3.5"></circle>
+          <path class="opacity-85" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
         </svg>
+        <div class="min-w-0 flex-1">
+          <h3 id="loading-title" class="font-bold text-xs text-papier-900 dark:text-white truncate">Rédaction en arrière-plan...</h3>
+          <p id="loading-step" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Vous pouvez continuer votre lecture.</p>
+        </div>
       </div>
-      <span class="text-[11px] seal-stamp text-rose-400 font-bold">Ouverture des Scellés</span>
-      <h3 id="loading-title" class="font-display text-xl font-bold text-white mt-1 mb-2">Rédaction de l'enquête...</h3>
-      <p id="loading-step" class="text-sm text-slate-300 mb-5">Notre détective littéraire compile les faits et prépare le quiz...</p>
-      <div class="w-full bg-noir-800 h-2 rounded-full overflow-hidden mb-3">
+      <div class="w-full bg-papier-200 dark:bg-noir-800 h-1 rounded-full overflow-hidden">
         <div id="loading-bar" class="bg-gradient-to-r from-scelle-600 via-ambre-500 to-amber-300 h-full w-1/3 transition-all duration-500"></div>
       </div>
-      <p class="text-xs text-slate-400 italic">Rédaction soignée avec nos propres mots, sources vérifiées.</p>
     </div>
   </div>
 
@@ -3473,9 +3488,13 @@ let bookQuizReviews = [];
         return;
       }
       overlay.classList.remove('hidden');
-      if (title) document.getElementById('loading-title').textContent = title;
-      if (step) document.getElementById('loading-step').textContent = step;
-      document.getElementById('loading-bar').style.width = `${progressPct}%`;
+      overlay.title = step || title || 'Génération IA en cours...';
+      const titleEl = document.getElementById('loading-title');
+      const stepEl = document.getElementById('loading-step');
+      const barEl = document.getElementById('loading-bar');
+      if (title && titleEl) titleEl.textContent = title;
+      if (step && stepEl) stepEl.textContent = step;
+      if (barEl) barEl.style.width = `${progressPct}%`;
     }
 
     async function fetchWithExponentialBackoff(url, options, maxRetries = 3) {
@@ -3491,6 +3510,29 @@ let bookQuizReviews = [];
         const errData = await response.json().catch(() => ({}));
         const msg = errData?.error?.message || `Erreur API Gemini (${response.status}) — vérifiez votre clé dans « IA & PWA ».`;
         throw new Error(msg);
+      }
+    }
+	
+	// Met à jour les listes en arrière-plan sans jamais interrompre un article ou quiz ouvert
+    function refreshUIAfterBackgroundGen(targetSpace) {
+      updateGlobalBadges();
+      const busyReadingOrQuiz =
+        (appState.activeSpace === 'livre' && bookOpenMode) ||
+        (appState.activeSpace === 'debats' && debateOpenMode) ||
+        (appState.activeSpace === 'pieces' && pieceOpenMode) ||
+        (appState.activeSpace === 'actus' && actuOpenMode);
+
+      // Si vous lisez déjà quelque chose, on sauvegarde juste en silence sans changer d'écran !
+      if (busyReadingOrQuiz) return;
+
+      if (appState.activeSpace === 'aujourd-hui') renderTodaySpace();
+      else if (appState.activeSpace === targetSpace) {
+        if (targetSpace === 'livre') renderBookSpace();
+        if (targetSpace === 'debats') renderDebatesSpace();
+        if (targetSpace === 'pieces') renderPiecesSpace();
+        if (targetSpace === 'actus') renderActusSpace();
+      } else if (appState.activeSpace === 'archives') {
+        renderArchivesSpace();
       }
     }
 
@@ -3559,6 +3601,7 @@ let bookQuizReviews = [];
       const todayFr = new Date().toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
 
       try {
+		document.getElementById('debate-gen-panel')?.classList.add('hidden');
         setLoading(
           true,
           customDebate ? `Dossier contradictoire : « ${customDebate} »` : 'Recherche d’un grand débat d’actualité...',
@@ -3668,16 +3711,10 @@ Réponds UNIQUEMENT avec un objet JSON valide respectant strictement cette struc
         };
 
         appState.debates[newId] = newDebate;
-        appState.currentDebateId = newId;
-        appState.debateSubView = 'read';
-        debateQuizDone = false;
-        debateArgFilter = 'all';
-        debateOpenMode = true;
-        document.getElementById('custom-debate-input').value = '';
-        document.getElementById('debate-gen-panel')?.classList.add('hidden');
-        saveState();
-        renderDebatesSpace();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+   document.getElementById('custom-debate-input').value = '';
+   saveState();
+   refreshUIAfterBackgroundGen('debats');
+   showToast(`Nouveau débat ajouté : « ${newDebate.title} » !`, 'success');
         showToast(`Nouveau débat prêt : « ${newDebate.title} » !`, 'success');
       } catch (err) {
         if (!getPersonalApiKey()) openSettingsModal();
@@ -3775,10 +3812,8 @@ Réponds UNIQUEMENT avec un objet JSON valide respectant strictement ce schéma 
         };
 
         appState.actus[newId] = newActu;
-        appState.currentActuId = newId;
-        actuOpenMode = false;
-        saveState();
-        renderActusSpace();
+		saveState();
+		refreshUIAfterBackgroundGen('actus');
         showToast(`Nouvelle actualité ajoutée : « ${newActu.title} »`, 'success');
       } catch (err) {
         if (!getPersonalApiKey()) openSettingsModal();
@@ -3794,6 +3829,7 @@ Réponds UNIQUEMENT avec un objet JSON valide respectant strictement ce schéma 
       const existingTitles = Object.values(appState.books).map(b => b.title).join(', ');
 
       try {
+		document.getElementById('book-gen-panel')?.classList.add('hidden');
         setLoading(
           true,
           customBook ? `Enquête sur « ${customBook} »...` : 'Sélection d’un best-seller captivant...',
@@ -3858,15 +3894,11 @@ Réponds UNIQUEMENT avec un objet JSON valide respectant exactement cette struct
         };
 
         appState.books[newId] = newBook;
-        appState.currentBookId = newId;
-        appState.bookSubView = 'read';
-        bookQuizDone = false;
-        bookOpenMode = true;
-        document.getElementById('custom-book-input').value = '';
-        document.getElementById('book-gen-panel')?.classList.add('hidden');
-        saveState();
-        renderBookSpace();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        appState.books[newId] = newBook;
+   document.getElementById('custom-book-input').value = '';
+   saveState();
+   refreshUIAfterBackgroundGen('livre');
+   showToast(`Nouveau livre ajouté : « ${newBook.title} » !`, 'success');
         showToast(`Nouveau livre prêt : « ${newBook.title} » !`, 'success');
       } catch (err) {
         if (!getPersonalApiKey()) openSettingsModal();
@@ -3922,11 +3954,8 @@ Réponds UNIQUEMENT en JSON valide :
         };
 
         appState.capsules[capId] = newCap;
-        appState.activeRubriqueId = rubId;
-        appState.currentCapsuleId = capId;
-        pieceOpenMode = false;
-        saveState();
-        switchSpace('pieces');
+		saveState();
+		refreshUIAfterBackgroundGen('pieces');
         showToast(`Nouvelle pièce débloquée : « ${newCap.title} » !`, 'success');
       } catch (err) {
         if (!getPersonalApiKey()) openSettingsModal();
@@ -4162,7 +4191,6 @@ Réponds UNIQUEMENT en JSON valide avec exactement ${openQs.length} éléments d
           if (inp) inp.value = '';
           await handleGenerateBookClick();
           if (space === 'aujourd-hui') switchSpace('aujourd-hui');
-          else closeBookDetail(); // Laisse le nouveau livre prêt dans la liste
         } else if (target === 'debate') {
           const sel = document.getElementById('debate-theme-select');
           if (sel) sel.value = "Surprise grand débat d'actualité";
@@ -4170,7 +4198,6 @@ Réponds UNIQUEMENT en JSON valide avec exactement ${openQs.length} éléments d
           if (inp) inp.value = '';
           await handleGenerateDebateClick();
           if (space === 'aujourd-hui') switchSpace('aujourd-hui');
-          else closeDebateDetail();
         } else if (target === 'capsule') {
           const filter = appState.cultureFilter || 'all';
           if (filter !== 'all') await generateNewEpisodeForCurrentRubrique(filter);
