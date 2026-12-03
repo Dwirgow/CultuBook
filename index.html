@@ -717,6 +717,17 @@
           <button onclick="clearApiKey()" class="text-rose-500 hover:underline">Effacer la clé</button>
         </div>
       </div>
+	  
+	  <!-- Option Pilote Automatique (Auto-génération à 0 non lu) -->
+      <div class="p-4 rounded-2xl bg-papier-100 dark:bg-noir-950 border border-papier-200 dark:border-noir-800 flex items-center justify-between gap-3">
+        <div>
+          <div class="text-xs font-bold text-papier-900 dark:text-white">⚡ Réapprovisionnement automatique (0 non lu)</div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+            Génère automatiquement un nouveau livre, débat, épisode culture ou actu dès qu'une catégorie tombe à 0 non lu.
+          </p>
+        </div>
+        <input id="auto-gen-checkbox" type="checkbox" onchange="toggleAutoGenSetting(this.checked)" class="w-5 h-5 accent-amber-500 rounded cursor-pointer shrink-0" />
+      </div>
 
       <!-- Export & Installation PWA -->
       <div class="p-4 rounded-2xl bg-papier-100 dark:bg-noir-950 border border-papier-200 dark:border-noir-800 space-y-3">
@@ -1243,6 +1254,7 @@
     let appState = {
       theme: 'dark',
       fontSizeStep: 0,
+	  autoGenerateWhenEmpty: true,
       activeSpace: 'aujourd-hui', // 'aujourd-hui' | 'livre' | 'debats' | 'actus' | 'pieces' | 'archives'
       todayUnreadCapsuleId: null,
       bookSubView: 'read',    // 'read' | 'quiz'
@@ -1436,6 +1448,9 @@
       if (space === 'pieces') renderPiecesSpace();
       if (space === 'archives') renderArchivesSpace();
       updateReadingProgress();
+	  if (!keepDetail) {
+        setTimeout(() => checkAndAutoGenerateIfNeeded(space), 200);
+      }
     }
 
     function pickRandomUnreadCapsuleId() {
@@ -2818,6 +2833,7 @@ let bookQuizReviews = [];
       saveState();
       updateGlobalBadges();
       renderPiecesSpace();
+	  checkAndAutoGenerateIfNeeded(appState.activeSpace);
     }
 
     function renderCurrentActu() {
@@ -2889,6 +2905,7 @@ let bookQuizReviews = [];
       saveState();
       updateGlobalBadges();
       renderActusSpace();
+	  checkAndAutoGenerateIfNeeded(appState.activeSpace);
     }
 
     // =========================================================
@@ -3763,6 +3780,8 @@ Réponds UNIQUEMENT en JSON valide avec exactement ${openQs.length} éléments d
     // =========================================================
     function openSettingsModal() {
       const modal = document.getElementById('settings-modal');
+	  const autoCheck = document.getElementById('auto-gen-checkbox');
+      if (autoCheck) autoCheck.checked = appState.autoGenerateWhenEmpty !== false;
       const input = document.getElementById('gemini-key-input');
       const iconInput = document.getElementById('github-icon-url-input');
       if (input) input.value = getPersonalApiKey();
@@ -3891,6 +3910,92 @@ Réponds UNIQUEMENT en JSON valide avec exactement ${openQs.length} éléments d
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
+    }
+	
+	// =========================================================
+    // 11B. AUTO-GÉNÉRATION QUAND UNE CATÉGORIE EST À 0 NON LU
+    // =========================================================
+    let autoGenRunning = false;
+    const autoGenCooldown = {}; // Évite de boucler en cas d'erreur réseau/API
+
+    function toggleAutoGenSetting(enabled) {
+      appState.autoGenerateWhenEmpty = Boolean(enabled);
+      saveState();
+      showToast(
+        appState.autoGenerateWhenEmpty
+          ? 'Réapprovisionnement automatique activé !'
+          : 'Réapprovisionnement automatique désactivé.'
+      );
+      if (appState.autoGenerateWhenEmpty) {
+        checkAndAutoGenerateIfNeeded(appState.activeSpace);
+      }
+    }
+
+    async function checkAndAutoGenerateIfNeeded(space) {
+      if (appState.autoGenerateWhenEmpty === false) return;
+      if (autoGenRunning) return;
+      if (!navigator.onLine) return;
+      if (!getPersonalApiKey() && !apiKey) return; // Nécessite une clé active
+
+      const unreadBooksCount = Object.values(appState.books).filter(b => !appState.completedBooks?.[b.id]).length;
+      const unreadDebatesCount = Object.values(appState.debates).filter(d => !appState.completedDebates?.[d.id]).length;
+      const unreadCapsCount = Object.values(appState.capsules).filter(c => !appState.completedCapsules?.[c.id]).length;
+      const unreadActusCount = Object.values(appState.actus).filter(a => !appState.completedActus?.[a.id]).length;
+
+      // Déterminer quelle catégorie vide doit être regarnie en priorité selon l'onglet ouvert
+      let target = null;
+      if (space === 'livre' && unreadBooksCount === 0) target = 'book';
+      else if (space === 'debats' && unreadDebatesCount === 0) target = 'debate';
+      else if (space === 'pieces' && unreadCapsCount === 0) target = 'capsule';
+      else if (space === 'actus' && unreadActusCount === 0) target = 'actu';
+      else if (space === 'aujourd-hui') {
+        if (unreadBooksCount === 0) target = 'book';
+        else if (unreadDebatesCount === 0) target = 'debate';
+        else if (unreadActusCount === 0) target = 'actu';
+        else if (unreadCapsCount === 0) target = 'capsule';
+      }
+
+      if (!target) return;
+
+      // Sécurité anti-boucle : 60 secondes minimum entre 2 tentatives auto sur la même cible
+      const now = Date.now();
+      if (autoGenCooldown[target] && now - autoGenCooldown[target] < 60000) return;
+      autoGenCooldown[target] = now;
+      autoGenRunning = true;
+
+      try {
+        if (target === 'book') {
+          const sel = document.getElementById('book-theme-select');
+          if (sel) sel.value = 'Surprise incontournable tous thèmes';
+          const inp = document.getElementById('custom-book-input');
+          if (inp) inp.value = '';
+          await handleGenerateBookClick();
+          if (space === 'aujourd-hui') switchSpace('aujourd-hui');
+          else closeBookDetail(); // Laisse le nouveau livre prêt dans la liste
+        } else if (target === 'debate') {
+          const sel = document.getElementById('debate-theme-select');
+          if (sel) sel.value = "Surprise grand débat d'actualité";
+          const inp = document.getElementById('custom-debate-input');
+          if (inp) inp.value = '';
+          await handleGenerateDebateClick();
+          if (space === 'aujourd-hui') switchSpace('aujourd-hui');
+          else closeDebateDetail();
+        } else if (target === 'capsule') {
+          const filter = appState.cultureFilter || 'all';
+          if (filter !== 'all') await generateNewEpisodeForCurrentRubrique(filter);
+          else await generateRandomCapsule();
+          if (space === 'aujourd-hui') switchSpace('aujourd-hui');
+        } else if (target === 'actu') {
+          await generateLiveActu();
+          if (space === 'aujourd-hui') switchSpace('aujourd-hui');
+        }
+      } finally {
+        autoGenRunning = false;
+        // Si l'utilisateur est sur "Aujourd'hui" et qu'une autre catégorie est aussi à 0, on enchaîne proprement
+        if (appState.activeSpace === 'aujourd-hui') {
+          setTimeout(() => checkAndAutoGenerateIfNeeded('aujourd-hui'), 400);
+        }
+      }
     }
 
     // =========================================================
