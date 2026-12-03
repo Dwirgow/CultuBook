@@ -576,7 +576,7 @@
           <!-- Bascule Arguments / Quiz -->
           <div class="inline-flex p-1 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800">
             <button type="button" id="btn-debate-sub-read" onclick="switchDebateSubView('read')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-ambre-500 text-noir-950 transition">
-              Arguments (3 Pour / 3 Contre)
+              Arguments
             </button>
             <button type="button" id="btn-debate-sub-quiz" onclick="switchDebateSubView('quiz')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 transition">
               Quiz (2 questions ouvertes)
@@ -1706,7 +1706,7 @@
           <button type="button" onclick="openBookDetail('${nextBook.id}')" class="w-full text-left p-5 sm:p-6 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 hover:border-ambre-500 transition space-y-2 block">
             <div class="flex items-center justify-between gap-2">
               <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-ambre-400">
-                Livre non lu • ${escapeHtml(nextBook.readTime || '12 min')}${restCount}
+                Livre - ${escapeHtml(nextBook.readTime || '12 min')}${restCount}
               </span>
               ${typeof getReadingProgressBadgeHtml === 'function' ? getReadingProgressBadgeHtml('book', nextBook.id) : ''}
             </div>
@@ -1723,7 +1723,7 @@
           <button type="button" onclick="openDebateDetail('${nextDebate.id}')" class="w-full text-left p-5 sm:p-6 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 hover:border-ambre-500 transition space-y-2 block">
             <div class="flex items-center justify-between gap-2">
               <span class="text-[11px] font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400">
-                Débat non lu • 3 Pour / 3 Contre${restCount}
+                Débat - ${escapeHtml(nextDebate.readTime || '12 min')}
               </span>
               ${typeof getReadingProgressBadgeHtml === 'function' ? getReadingProgressBadgeHtml('debate', nextDebate.id) : ''}
             </div>
@@ -1740,7 +1740,7 @@
           <button type="button" onclick="openActuDetail('${nextActu.id}')" class="w-full text-left p-5 sm:p-6 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 hover:border-ambre-500 transition space-y-2 block">
             <div class="flex items-center justify-between gap-2">
               <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-                Actu non lue • ${escapeHtml(nextActu.dateLabel || '')}${restCount}
+                Actus - ${escapeHtml(nextActu.dateLabel || '')}${restCount}
               </span>
               ${typeof getReadingProgressBadgeHtml === 'function' ? getReadingProgressBadgeHtml('actu', nextActu.id) : ''}
             </div>
@@ -1757,7 +1757,7 @@
           <button type="button" onclick="openCapsuleFromToday('${nextCap.id}')" class="w-full text-left p-5 sm:p-6 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 hover:border-ambre-500 transition space-y-2 block">
             <div class="flex items-center justify-between gap-2">
               <span class="text-[11px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-400">
-                Culture • ${escapeHtml(rub.title)}${restCount}
+                Culture ${restCount}
               </span>
               ${typeof getReadingProgressBadgeHtml === 'function' ? getReadingProgressBadgeHtml('capsule', nextCap.id) : ''}
             </div>
@@ -2598,7 +2598,7 @@ let bookQuizReviews = [];
             cardsList.innerHTML = unreadDebates.map(d => `
          <div onclick="openDebateDetail('${d.id}')" class="cursor-pointer w-full text-left p-5 sm:p-6 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 hover:border-ambre-500 transition space-y-2.5">
            <div class="flex items-center justify-between gap-2 text-xs">
-             <span class="font-bold text-sky-700 dark:text-sky-400">${escapeHtml(d.category || 'Débat de société')} • 3 Pour / 3 Contre</span>
+             <span class="font-bold text-sky-700 dark:text-sky-400">${escapeHtml(d.category || 'Débat de société')}</span>
              <div class="flex items-center gap-2">
                ${getReadingProgressBadgeHtml('debate', d.id)}
                <span class="text-slate-500 dark:text-slate-400">${escapeHtml(d.readTime || '6 min de lecture')}</span>
