@@ -144,6 +144,131 @@
   padding-left: 1rem;
   padding-right: 1rem;
 }
+/* 1. Grain papier subtil (mode clair & sombre) */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 35;
+      opacity: 0.03;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    .dark body::after {
+      opacity: 0.018;
+    }
+
+    /* 2. Typographie presse : césure française douce & ornement de fin */
+    .dossier-prose,
+    #debate-read-view p {
+      hyphens: auto;
+      -webkit-hyphens: auto;
+      text-rendering: optimizeLegibility;
+    }
+    .dossier-prose::after,
+    #debate-cons-section::after {
+      content: "✦   ✦   ✦";
+      display: block;
+      text-align: center;
+      font-size: 0.7rem;
+      letter-spacing: 0.35em;
+      color: rgba(245, 158, 11, 0.55);
+      margin-top: 2rem;
+      margin-bottom: 0.25rem;
+    }
+
+    /* 3. Transitions douces à l'ouverture des pages & retour tactile */
+    @keyframes fadeUpEditorial {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    main > section:not(.hidden),
+    #book-detail-view:not(.hidden),
+    #debate-detail-view:not(.hidden),
+    #piece-reader-card:not(.hidden),
+    #actu-reader-card:not(.hidden),
+    #book-read-view:not(.hidden),
+    #book-quiz-view:not(.hidden),
+    #debate-read-view:not(.hidden),
+    #debate-quiz-view:not(.hidden) {
+      animation: fadeUpEditorial 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    #today-cards-list > [onclick],
+    #books-cards-list > [onclick],
+    #debates-cards-list > [onclick],
+    #actus-cards-grid > [onclick],
+    #pieces-cards-list > [onclick],
+    #archives-summary-cards > [onclick] {
+      transition: transform 0.15s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+    #today-cards-list > [onclick]:active,
+    #books-cards-list > [onclick]:active,
+    #debates-cards-list > [onclick]:active,
+    #actus-cards-grid > [onclick]:active,
+    #pieces-cards-list > [onclick]:active,
+    #archives-summary-cards > [onclick]:active {
+      transform: scale(0.985);
+    }
+
+    /* 4. Filet latéral coloré par rubrique & aperçus réguliers (2 lignes) */
+    #books-cards-list > [onclick],
+    #today-cards-list > [onclick*="Book"],
+    #archives-summary-cards > [onclick*="'livre'"] {
+      border-left: 3.5px solid #f59e0b !important;
+    }
+    #debates-cards-list > [onclick],
+    #today-cards-list > [onclick*="Debate"],
+    #archives-summary-cards > [onclick*="'debats'"] {
+      border-left: 3.5px solid #0ea5e9 !important;
+    }
+    #actus-cards-grid > [onclick],
+    #today-cards-list > [onclick*="Actu"],
+    #archives-summary-cards > [onclick*="'actus'"] {
+      border-left: 3.5px solid #10b981 !important;
+    }
+    #pieces-cards-list > [onclick],
+    #today-cards-list > [onclick*="Capsule"],
+    #archives-summary-cards > [onclick*="'pieces'"] {
+      border-left: 3.5px solid #f43f5e !important;
+    }
+
+    #today-cards-list > button p,
+    #books-cards-list > [onclick] p:last-child,
+    #debates-cards-list > [onclick] p,
+    #actus-cards-grid > [onclick] p,
+    #pieces-cards-list > [onclick] p {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* 5. Barre de navigation native avec icônes & zone iPhone */
+    nav[aria-label="Navigation principale"] {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    nav[aria-label="Navigation principale"] button {
+      flex-direction: column !important;
+      gap: 3px !important;
+      padding-top: 0.42rem !important;
+      padding-bottom: 0.42rem !important;
+      font-size: 0.66rem !important;
+      line-height: 1.1 !important;
+      overflow: visible !important;
+    }
+    @media (min-width: 640px) {
+      nav[aria-label="Navigation principale"] button {
+        font-size: 0.75rem !important;
+      }
+    }
+    nav[aria-label="Navigation principale"] button svg {
+      transition: transform 0.18s ease;
+    }
+    nav[aria-label="Navigation principale"] button.font-bold svg {
+      transform: translateY(-1px) scale(1.08);
+      stroke-width: 2.25;
+    }
   </style>
 </head>
 
@@ -157,35 +282,38 @@
   <!-- En-tête minimaliste (uniquement logo + réglages essentiels) -->
   <header class="sticky top-0 z-40 backdrop-blur-md bg-papier-50/95 dark:bg-noir-950/95 border-b border-papier-200 dark:border-noir-800">
     <div class="w-full px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchSpace('aujourd-hui')">
-        <img id="header-logo-img" src="./icon-512.png" alt="Logo Filecture" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl object-cover shadow-md shrink-0" />
+      <div class="flex items-center gap-2.5 cursor-pointer group" onclick="switchSpace('aujourd-hui')">
+        <img id="header-logo-img" src="./icon-512.png" alt="Logo Filecture" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl object-cover shadow-md shrink-0 group-active:scale-95 transition" />
         <h1 class="font-display font-bold text-lg sm:text-xl tracking-tight text-papier-900 dark:text-white">Filecture</h1>
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2">
-        <div id="streak-badge" title="Jours d'enquête consécutifs" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-papier-100 dark:bg-noir-800 border border-papier-200 dark:border-noir-700 text-xs font-bold">
-          <span>🔥</span>
+        <!-- Série de jours avec icône vectorielle -->
+        <div id="streak-badge" title="Jours de lecture consécutifs" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-papier-100 dark:bg-noir-800 border border-papier-200 dark:border-noir-700 text-xs font-bold text-papier-900 dark:text-slate-200">
+          <svg class="w-3.5 h-3.5 text-ambre-500 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12.96 2.31a.75.75 0 00-1.28.37c-.46 2.45-1.92 4.13-3.32 5.74-1.56 1.8-3.11 3.59-3.11 6.33a6.75 6.75 0 0013.5 0c0-3.59-2.19-6.29-3.83-7.83a.75.75 0 00-1.26.44c-.09.95-.47 1.77-1.08 2.3a.75.75 0 01-1.24-.62c.13-2.55.97-4.88 1.62-6.73z" />
+          </svg>
           <span id="streak-count">1</span>
         </div>
 
-        <div class="flex items-center rounded-xl bg-papier-100 dark:bg-noir-800 border border-papier-200 dark:border-noir-700 p-0.5">
-          <button onclick="changeFontSize(-1)" title="Réduire la police" class="px-2 py-1 rounded-lg text-xs font-bold hover:bg-papier-200 dark:hover:bg-noir-700 transition">A-</button>
-          <button onclick="changeFontSize(1)" title="Agrandir la police" class="px-2 py-1 rounded-lg text-xs font-bold hover:bg-papier-200 dark:hover:bg-noir-700 transition">A+</button>
-        </div>
-
-        <button onclick="toggleTheme()" id="theme-btn" title="Polar Sombre / Papier Crème" class="p-2 rounded-xl bg-papier-100 dark:bg-noir-800 hover:bg-papier-200 dark:hover:bg-noir-700 border border-papier-200 dark:border-noir-700 transition">
+        <!-- Bascule Thème Sombre / Crème -->
+        <button onclick="toggleTheme()" id="theme-btn" title="Polar Sombre / Papier Crème" aria-label="Changer de thème" class="p-2 rounded-xl bg-papier-100 dark:bg-noir-800 hover:bg-papier-200 dark:hover:bg-noir-700 border border-papier-200 dark:border-noir-700 transition active:scale-95">
           <svg class="w-4 h-4 text-ambre-400 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="5"></circle>
-            <path stroke-linecap="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+            <circle cx="12" cy="12" r="4"></circle>
+            <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"></path>
           </svg>
           <svg class="w-4 h-4 text-amber-800 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
           </svg>
         </button>
 
-        <button onclick="openSettingsModal()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-papier-100 dark:bg-noir-800 hover:bg-papier-200 dark:hover:bg-noir-700 border border-papier-200 dark:border-noir-700 transition">
-          <span id="api-status-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
-          <span>IA &amp; PWA</span>
+        <!-- Bouton Réglages (Roue crantée + pastille d'état IA) -->
+        <!-- Bouton Réglages (Roue crantée sobre sans pastille) -->
+        <button onclick="openSettingsModal()" title="Réglages IA & Application" aria-label="Réglages" class="p-2 rounded-xl bg-papier-100 dark:bg-noir-800 hover:bg-papier-200 dark:hover:bg-noir-700 border border-papier-200 dark:border-noir-700 text-slate-700 dark:text-slate-300 transition active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
         </button>
       </div>
     </div>
@@ -697,9 +825,9 @@
   </div>
   
   <!-- Modale Paramètres IA & Installation PWA -->
-  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-noir-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="settings-modal" onclick="if (event.target === this) closeSettingsModal()" class="hidden fixed inset-0 z-50 bg-noir-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="max-w-lg w-full rounded-3xl bg-papier-50 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 p-6 sm:p-7 shadow-2xl space-y-5">
-      <div class="flex items-center justify-between">
+	<div class="flex items-center justify-between">
         <h3 class="font-display text-xl font-bold text-papier-900 dark:text-white">Paramètres IA &amp; Application</h3>
         <span id="modal-key-badge" class="text-[11px] px-2.5 py-0.5 rounded-full font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">Mode intégré actif</span>
       </div>
@@ -764,29 +892,47 @@
 
   <!-- Bandeau de navigation fixe en bas de l'écran (6 onglets) -->
   <nav aria-label="Navigation principale" class="fixed bottom-0 left-0 right-0 z-40 backdrop-blur-md bg-papier-50/95 dark:bg-noir-950/95 border-t border-papier-200 dark:border-noir-800">
-    <div class="w-full px-1.5 sm:px-4 py-2 grid grid-cols-6 gap-1">
-      <button type="button" onclick="switchSpace('aujourd-hui')" id="nav-space-aujourd-hui" class="flex items-center justify-center py-2.5 px-0.5 rounded-xl text-[11px] sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-papier-900 dark:hover:text-white transition truncate">
-        <span>Aujourd'hui</span>
+    <div class="w-full px-1.5 sm:px-4 py-1.5 grid grid-cols-6 gap-1">
+      <button type="button" onclick="switchSpace('aujourd-hui')" id="nav-space-aujourd-hui" class="flex items-center justify-center rounded-xl font-medium text-slate-600 dark:text-slate-400 transition">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+        </svg>
+        <span class="truncate max-w-full">Aujourd'hui</span>
       </button>
 
-      <button type="button" onclick="switchSpace('livre')" id="nav-space-livre" class="flex items-center justify-center py-2.5 px-0.5 rounded-xl text-[11px] sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-papier-900 dark:hover:text-white transition truncate">
-        <span>Livre</span>
+      <button type="button" onclick="switchSpace('livre')" id="nav-space-livre" class="flex items-center justify-center rounded-xl font-medium text-slate-600 dark:text-slate-400 transition">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+        </svg>
+        <span class="truncate max-w-full">Livre</span>
       </button>
 
-      <button type="button" onclick="switchSpace('debats')" id="nav-space-debats" class="flex items-center justify-center py-2.5 px-0.5 rounded-xl text-[11px] sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-papier-900 dark:hover:text-white transition truncate">
-        <span>Débats</span>
+      <button type="button" onclick="switchSpace('debats')" id="nav-space-debats" class="flex items-center justify-center rounded-xl font-medium text-slate-600 dark:text-slate-400 transition">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v17.25m0 0c-1.472 0-2.882.265-4.185.75M12 20.25c1.472 0 2.882.265 4.185.75M18.75 4.97A48.416 48.416 0 0012 4.5c-2.291 0-4.545.16-6.75.47m13.5 0c1.01.143 2.01.317 3 .52m-3-.52l2.62 10.726c.122.499-.106 1.028-.589 1.202a5.988 5.988 0 01-2.031.352 5.988 5.988 0 01-2.031-.352c-.483-.174-.711-.703-.59-1.202L18.75 4.971zm-16.5.52c.99-.203 1.99-.377 3-.52m0 0l2.62 10.726c.122.499-.106 1.028-.589 1.202a5.989 5.989 0 01-2.031.352 5.989 5.989 0 01-2.031-.352c-.483-.174-.711-.703-.59-1.202L5.25 4.971z" />
+        </svg>
+        <span class="truncate max-w-full">Débats</span>
       </button>
 
-      <button type="button" onclick="switchSpace('actus')" id="nav-space-actus" class="flex items-center justify-center py-2.5 px-0.5 rounded-xl text-[11px] sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-papier-900 dark:hover:text-white transition truncate">
-        <span>Actus</span>
+      <button type="button" onclick="switchSpace('actus')" id="nav-space-actus" class="flex items-center justify-center rounded-xl font-medium text-slate-600 dark:text-slate-400 transition">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 7.5h1.5m-1.5 3h1.5m-7.5 3h7.5m-7.5 3h7.5m3-9h3.375c.621 0 1.125.504 1.125 1.125V18a2.25 2.25 0 01-2.25 2.25M16.5 7.5V18a2.25 2.25 0 002.25 2.25M16.5 7.5V4.875c0-.621-.504-1.125-1.125-1.125H4.125C3.504 3.75 3 4.254 3 4.875V18a2.25 2.25 0 002.25 2.25h13.5M6 7.5h3v3H6v-3z" />
+        </svg>
+        <span class="truncate max-w-full">Actus</span>
       </button>
 
-      <button type="button" onclick="switchSpace('pieces')" id="nav-space-pieces" class="flex items-center justify-center py-2.5 px-0.5 rounded-xl text-[11px] sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-papier-900 dark:hover:text-white transition truncate">
-        <span>Culture</span>
+      <button type="button" onclick="switchSpace('pieces')" id="nav-space-pieces" class="flex items-center justify-center rounded-xl font-medium text-slate-600 dark:text-slate-400 transition">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 21v-8.25M15.75 21v-8.25M8.25 21v-8.25M3 9l9-6 9 6m-1.5 12V10.332A48.36 48.36 0 0012 9.75c-2.551 0-5.056.2-7.5.582V21M3 21h18M12 6.75h.008v.008H12V6.75z" />
+        </svg>
+        <span class="truncate max-w-full">Culture</span>
       </button>
 
-      <button type="button" onclick="switchSpace('archives')" id="nav-space-archives" class="flex items-center justify-center py-2.5 px-0.5 rounded-xl text-[11px] sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-papier-900 dark:hover:text-white relative transition truncate">
-        <span>Archives</span>
+      <button type="button" onclick="switchSpace('archives')" id="nav-space-archives" class="flex items-center justify-center rounded-xl font-medium text-slate-600 dark:text-slate-400 relative transition">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
+        </svg>
+        <span class="truncate max-w-full">Archives</span>
         <span id="nav-archives-badge" class="hidden">0</span>
       </button>
     </div>
@@ -4010,6 +4156,96 @@ Réponds UNIQUEMENT en JSON valide avec exactement ${openQs.length} éléments d
       applyFontSize();
       updateGlobalBadges();
       updateReadingProgress();
+    });
+	
+	// =========================================================
+    // 13. FINITIONS VISUELLES : A-/A+ EN LECTURE & ICÔNES SVG
+    // =========================================================
+    const UI_SVGS = {
+      starEmpty: `<svg class="w-4 h-4 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z"/></svg>`,
+      starFull: `<svg class="w-4 h-4 text-ambre-500" fill="currentColor" viewBox="0 0 24 24"><path d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z"/></svg>`,
+      trash: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.85" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>`,
+      calendar: `<svg class="w-3.5 h-3.5 inline-block -mt-0.5 mr-1 opacity-75 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18"/></svg>`,
+      clock: `<svg class="w-3.5 h-3.5 inline-block -mt-0.5 mr-1 opacity-75 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"/></svg>`,
+      link: `<svg class="w-3.5 h-3.5 shrink-0 opacity-80" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>`
+    };
+
+    // Remplace l'étoile texte par une étoile vectorielle nette
+    updateFavoriteButtonUI = function(type, id, btnId) {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      const fav = isFavorited(type, id);
+      btn.innerHTML = fav ? UI_SVGS.starFull : UI_SVGS.starEmpty;
+      btn.classList.toggle('border-ambre-500', fav);
+      btn.classList.toggle('bg-ambre-500/15', fav);
+    };
+
+    // Injecte les boutons A- / A+ uniquement dans l'en-tête des 4 pages de lecture
+    function injectReaderFontControls() {
+      ['fav-book-btn', 'fav-debate-btn', 'fav-capsule-btn', 'fav-actu-btn'].forEach(favId => {
+        const favBtn = document.getElementById(favId);
+        if (!favBtn || favBtn.parentElement.querySelector('.reader-font-pill')) return;
+
+        const pill = document.createElement('div');
+        pill.className = 'reader-font-pill inline-flex items-center rounded-lg bg-papier-100 dark:bg-noir-800 border border-papier-200 dark:border-noir-700 p-0.5 shrink-0';
+        pill.innerHTML = `
+          <button type="button" onclick="changeFontSize(-1)" title="Réduire la taille du texte" class="px-2 py-1 rounded-md text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-papier-200 dark:hover:bg-noir-700 transition">A-</button>
+          <span class="w-px h-3.5 bg-papier-200 dark:bg-noir-700"></span>
+          <button type="button" onclick="changeFontSize(1)" title="Agrandir la taille du texte" class="px-2 py-1 rounded-md text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-papier-200 dark:hover:bg-noir-700 transition">A+</button>
+        `;
+
+        if (favId === 'fav-book-btn' || favId === 'fav-debate-btn') {
+          const wrapper = document.createElement('div');
+          wrapper.className = 'flex items-center gap-2 shrink-0';
+          favBtn.parentNode.insertBefore(wrapper, favBtn);
+          wrapper.appendChild(pill);
+          wrapper.appendChild(favBtn);
+        } else {
+          favBtn.parentElement.classList.add('flex-wrap');
+          favBtn.parentNode.insertBefore(pill, favBtn);
+        }
+      });
+    }
+
+    // Remplace automatiquement les émojis utilitaires (🗑️, 📅, ⏱️, 🔗) par des icônes SVG
+    function upgradeDynamicIcons() {
+      const mainEl = document.querySelector('main');
+      if (!mainEl) return;
+
+      mainEl.querySelectorAll('button[onclick*="requestDeleteItem"]:not([data-svg="1"])').forEach(btn => {
+        btn.setAttribute('data-svg', '1');
+        btn.innerHTML = UI_SVGS.trash;
+      });
+
+      mainEl.querySelectorAll('span:not([data-svg="1"])').forEach(sp => {
+        if (sp.children.length > 0) return;
+        const txt = sp.textContent || '';
+        if (txt.startsWith('📅 ')) {
+          sp.setAttribute('data-svg', '1');
+          sp.innerHTML = UI_SVGS.calendar + escapeHtml(txt.slice(2).trim());
+        } else if (txt.startsWith('⏱️ ')) {
+          sp.setAttribute('data-svg', '1');
+          sp.innerHTML = UI_SVGS.clock + escapeHtml(txt.slice(2).trim());
+        } else if (txt.trim() === '🔗') {
+          sp.setAttribute('data-svg', '1');
+          sp.innerHTML = UI_SVGS.link;
+        }
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      injectReaderFontControls();
+      upgradeDynamicIcons();
+
+      const mainEl = document.querySelector('main');
+      if (mainEl && window.MutationObserver) {
+        const obs = new MutationObserver(() => {
+          obs.disconnect();
+          upgradeDynamicIcons();
+          obs.observe(mainEl, { childList: true, subtree: true });
+        });
+        obs.observe(mainEl, { childList: true, subtree: true });
+      }
     });
   </script>
 </body>
