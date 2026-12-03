@@ -1479,6 +1479,11 @@
         renderCallback();
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
+	  setTimeout(() => {
+        if (typeof checkAndAutoGenerateIfNeeded === 'function') {
+          checkAndAutoGenerateIfNeeded(appState.activeSpace);
+        }
+      }, 250);
     }
     let deferredInstallPrompt = null;
 
@@ -1600,24 +1605,21 @@
     }
 
     function pickRandomUnreadCapsuleId() {
-      const allCaps = Object.values(appState.capsules);
-      const unread = allCaps.filter(c => !appState.completedCapsules[c.id]);
-      const pool = unread.length > 0 ? unread : allCaps;
-      if (!pool.length) return INITIAL_CAPSULES[0].id;
-      const chosen = pool[Math.floor(Math.random() * pool.length)];
-      return chosen.id;
+      const unread = Object.values(appState.capsules).filter(c => !appState.completedCapsules?.[c.id]);
+      if (unread.length === 0) return null;
+      return unread[Math.floor(Math.random() * unread.length)].id;
     }
 
     function rerollTodayUnreadCapsule() {
-      const allCaps = Object.values(appState.capsules);
-      const unread = allCaps.filter(c => !appState.completedCapsules[c.id] && c.id !== appState.todayUnreadCapsuleId);
-      const pool = unread.length > 0 ? unread : allCaps.filter(c => c.id !== appState.todayUnreadCapsuleId);
-      const finalPool = pool.length > 0 ? pool : allCaps;
-      if (finalPool.length > 0) {
-        appState.todayUnreadCapsuleId = finalPool[Math.floor(Math.random() * finalPool.length)].id;
-        saveState();
-        renderTodaySpace();
+      const unread = Object.values(appState.capsules).filter(c => !appState.completedCapsules?.[c.id]);
+      if (unread.length <= 1) {
+        showToast("Un seul épisode Culture non lu restant.");
+        return;
       }
+      const others = unread.filter(c => c.id !== appState.todayUnreadCapsuleId);
+      appState.todayUnreadCapsuleId = others[Math.floor(Math.random() * others.length)].id;
+      saveState();
+      renderTodaySpace();
     }
 
     function getLatestUnreadBook() {
@@ -1633,21 +1635,41 @@
     }
 
     function renderTodaySpace() {
-      const latestBook = Object.keys(appState.books).length ? getLatestUnreadBook() : null;
-      const latestDebate = Object.keys(appState.debates).length ? getLatestUnreadDebate() : null;
-      const latestActu = Object.values(appState.actus).slice(-1)[0] || null;
+      // Récupération stricte des éléments NON LUS uniquement pour chaque section
+      const unreadBooks = Object.values(appState.books).filter(b => !appState.completedBooks?.[b.id]);
+      const nextBook = unreadBooks.length > 0 ? unreadBooks[unreadBooks.length - 1] : null;
 
-      if (!appState.todayUnreadCapsuleId || !appState.capsules[appState.todayUnreadCapsuleId]) {
-        appState.todayUnreadCapsuleId = Object.keys(appState.capsules).length ? pickRandomUnreadCapsuleId() : null;
+      const unreadDebates = Object.values(appState.debates).filter(d => !appState.completedDebates?.[d.id]);
+      const nextDebate = unreadDebates.length > 0 ? unreadDebates[unreadDebates.length - 1] : null;
+
+      const unreadActus = Object.values(appState.actus).filter(a => !appState.completedActus?.[a.id]);
+      const nextActu = unreadActus.length > 0 ? unreadActus[unreadActus.length - 1] : null;
+
+      const unreadCaps = Object.values(appState.capsules).filter(c => !appState.completedCapsules?.[c.id]);
+      if (unreadCaps.length === 0) {
+        appState.todayUnreadCapsuleId = null;
+      } else if (
+        !appState.todayUnreadCapsuleId ||
+        !appState.capsules[appState.todayUnreadCapsuleId] ||
+        appState.completedCapsules?.[appState.todayUnreadCapsuleId]
+      ) {
+        appState.todayUnreadCapsuleId = pickRandomUnreadCapsuleId();
+        saveState();
       }
-      const cap = appState.todayUnreadCapsuleId ? appState.capsules[appState.todayUnreadCapsuleId] : null;
-      const rub = cap ? (RUBRIQUES_META.find(r => r.id === cap.rubriqueId) || RUBRIQUES_META[0]) : null;
+      const nextCap = appState.todayUnreadCapsuleId ? appState.capsules[appState.todayUnreadCapsuleId] : null;
+      const rub = nextCap ? (RUBRIQUES_META.find(r => r.id === nextCap.rubriqueId) || RUBRIQUES_META[0]) : null;
+
+      // Masquer le bouton "↻ Autre rubrique" s'il y a moins de 2 capsules non lues
+      const rerollBtn = document.querySelector('#space-aujourd-hui button[onclick="rerollTodayUnreadCapsule()"]');
+      if (rerollBtn) {
+        rerollBtn.classList.toggle('hidden', unreadCaps.length <= 1);
+      }
 
       const cards = [];
 
-      // Carte Révision Espacée (visible automatiquement à J+7 / J+30 ou tant que son feedback est ouvert)
-      const dueReview = getDueSpacedReview();
-      if (dueReview || activeSpacedReviewResult) {
+      // 1. Carte Révision Espacée (J+7 / J+30) si arrivée à échéance
+      const dueReview = typeof getDueSpacedReview === 'function' ? getDueSpacedReview() : null;
+      if (dueReview || (typeof activeSpacedReviewResult !== 'undefined' && activeSpacedReviewResult)) {
         if (activeSpacedReviewResult) {
           cards.push(`
             <div class="p-5 sm:p-6 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-ambre-500/50 space-y-3">
@@ -1679,71 +1701,89 @@
         }
       }
 
-      if (latestBook) {
-        const bookIsUnread = !appState.completedBooks[latestBook.id];
+      // 2. Prochain Livre non lu
+      if (nextBook) {
+        const restCount = unreadBooks.length > 1 ? ` • ${unreadBooks.length} à lire` : '';
         cards.push(`
-          <button type="button" onclick="openLatestUnreadBook()" class="w-full text-left p-5 sm:p-6 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 hover:border-ambre-500 transition space-y-2 block">
+          <button type="button" onclick="openBookDetail('${nextBook.id}')" class="w-full text-left p-5 sm:p-6 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 hover:border-ambre-500 transition space-y-2 block">
             <div class="flex items-center justify-between gap-2">
               <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-ambre-400">
-                ${bookIsUnread ? 'Dernier livre non lu' : 'Dernier livre'} • ${escapeHtml(latestBook.readTime || '12 min')}
+                Livre non lu • ${escapeHtml(nextBook.readTime || '12 min')}${restCount}
               </span>
-              ${getReadingProgressBadgeHtml('book', latestBook.id)}
+              ${typeof getReadingProgressBadgeHtml === 'function' ? getReadingProgressBadgeHtml('book', nextBook.id) : ''}
             </div>
-            <h3 class="font-display text-xl font-bold text-papier-900 dark:text-white">${escapeHtml(latestBook.title)}</h3>
-            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">${escapeHtml(latestBook.hook || '')}</p>
+            <h3 class="font-display text-xl font-bold text-papier-900 dark:text-white">${escapeHtml(nextBook.title)}</h3>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">${escapeHtml(nextBook.hook || '')}</p>
           </button>
         `);
       }
 
-      if (latestDebate) {
-        const debateIsUnread = !appState.completedDebates?.[latestDebate.id];
+      // 3. Prochain Débat non lu
+      if (nextDebate) {
+        const restCount = unreadDebates.length > 1 ? ` • ${unreadDebates.length} à lire` : '';
         cards.push(`
-          <button type="button" onclick="openDebateDetail('${latestDebate.id}')" class="w-full text-left p-5 sm:p-6 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 hover:border-ambre-500 transition space-y-2 block">
+          <button type="button" onclick="openDebateDetail('${nextDebate.id}')" class="w-full text-left p-5 sm:p-6 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 hover:border-ambre-500 transition space-y-2 block">
             <div class="flex items-center justify-between gap-2">
               <span class="text-[11px] font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400">
-                ${debateIsUnread ? 'Débat à explorer' : 'Dernier débat'} • 3 Pour / 3 Contre sourcés
+                Débat non lu • 3 Pour / 3 Contre${restCount}
               </span>
-              ${getReadingProgressBadgeHtml('debate', latestDebate.id)}
+              ${typeof getReadingProgressBadgeHtml === 'function' ? getReadingProgressBadgeHtml('debate', nextDebate.id) : ''}
             </div>
-            <h3 class="font-display text-xl font-bold text-papier-900 dark:text-white">${escapeHtml(latestDebate.title)}</h3>
-            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">${escapeHtml(latestDebate.context || '')}</p>
+            <h3 class="font-display text-xl font-bold text-papier-900 dark:text-white">${escapeHtml(nextDebate.title)}</h3>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">${escapeHtml(nextDebate.context || '')}</p>
           </button>
         `);
       }
 
-      if (latestActu) {
+      // 4. Prochaine Actualité non lue
+      if (nextActu) {
+        const restCount = unreadActus.length > 1 ? ` • ${unreadActus.length} non lues` : '';
         cards.push(`
-          <button type="button" onclick="openActuDetail('${latestActu.id}')" class="w-full text-left p-5 sm:p-6 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 hover:border-ambre-500 transition space-y-2 block">
+          <button type="button" onclick="openActuDetail('${nextActu.id}')" class="w-full text-left p-5 sm:p-6 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 hover:border-ambre-500 transition space-y-2 block">
             <div class="flex items-center justify-between gap-2">
               <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-                Actu du jour • ${escapeHtml(latestActu.dateLabel || '')}
+                Actu non lue • ${escapeHtml(nextActu.dateLabel || '')}${restCount}
               </span>
-              ${getReadingProgressBadgeHtml('actu', latestActu.id)}
+              ${typeof getReadingProgressBadgeHtml === 'function' ? getReadingProgressBadgeHtml('actu', nextActu.id) : ''}
             </div>
-            <h3 class="font-display text-xl font-bold text-papier-900 dark:text-white">${escapeHtml(latestActu.title)}</h3>
-            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">${escapeHtml(latestActu.subtitle || '')}</p>
+            <h3 class="font-display text-xl font-bold text-papier-900 dark:text-white">${escapeHtml(nextActu.title)}</h3>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">${escapeHtml(nextActu.subtitle || '')}</p>
           </button>
         `);
       }
 
-      if (cap && rub) {
+      // 5. Prochaine Capsule Culture non lue
+      if (nextCap && rub) {
+        const restCount = unreadCaps.length > 1 ? ` • ${unreadCaps.length} non lues` : '';
         cards.push(`
-          <button type="button" onclick="openCapsuleFromToday('${cap.id}')" class="w-full text-left p-5 sm:p-6 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 hover:border-ambre-500 transition space-y-2 block">
+          <button type="button" onclick="openCapsuleFromToday('${nextCap.id}')" class="w-full text-left p-5 sm:p-6 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 hover:border-ambre-500 transition space-y-2 block">
             <div class="flex items-center justify-between gap-2">
               <span class="text-[11px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-400">
-                Culture • ${escapeHtml(rub.title)}
+                Culture • ${escapeHtml(rub.title)}${restCount}
               </span>
-              ${getReadingProgressBadgeHtml('capsule', cap.id)}
+              ${typeof getReadingProgressBadgeHtml === 'function' ? getReadingProgressBadgeHtml('capsule', nextCap.id) : ''}
             </div>
-            <h3 class="font-display text-xl font-bold text-papier-900 dark:text-white">${escapeHtml(cap.title)}</h3>
-            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">${escapeHtml(cap.subtitle || '')}</p>
+            <h3 class="font-display text-xl font-bold text-papier-900 dark:text-white">${escapeHtml(nextCap.title)}</h3>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">${escapeHtml(nextCap.subtitle || '')}</p>
           </button>
+        `);
+      }
+
+      // Écran calme si absolument tout a été lu (en attendant l'auto-génération ou hors-ligne)
+      if (cards.length === 0) {
+        cards.push(`
+          <div class="p-8 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 text-center space-y-3">
+            <div class="font-display text-xl font-bold text-papier-900 dark:text-white">Vous êtes à jour !</div>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
+              Toutes vos lectures du moment sont terminées et classées dans vos Archives.
+            </p>
+          </div>
         `);
       }
 
       document.getElementById('today-cards-list').innerHTML = cards.join('');
     }
-
+	
     function openLatestUnreadBook() {
       const target = getLatestUnreadBook();
       openBookDetail(target.id);
@@ -2965,6 +3005,9 @@ let bookQuizReviews = [];
 
       if (appState.completedCapsules[cap.id]) {
         delete appState.completedCapsules[cap.id];
+        saveState();
+        updateGlobalBadges();
+        renderPiecesSpace();
         showToast('Pièce remise en « À lire ».');
       } else {
         appState.completedCapsules[cap.id] = {
@@ -2973,13 +3016,12 @@ let bookQuizReviews = [];
           rubriqueId: cap.rubriqueId,
           date: new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
         };
+        delete appState.readingPositions?.[`capsule:${cap.id}`];
+        saveState();
+        updateGlobalBadges();
         showToast('Pièce classée dans vos Archives !', 'success');
+        closeCapsuleDetail(); // Renvoie automatiquement vers l'onglet d'origine (Aujourd'hui, Culture ou Archives)
       }
-
-      saveState();
-      updateGlobalBadges();
-      renderPiecesSpace();
-	  checkAndAutoGenerateIfNeeded(appState.activeSpace);
     }
 
     function renderCurrentActu() {
@@ -3039,6 +3081,9 @@ let bookQuizReviews = [];
       if (!appState.completedActus) appState.completedActus = {};
       if (appState.completedActus[actu.id]) {
         delete appState.completedActus[actu.id];
+        saveState();
+        updateGlobalBadges();
+        renderActusSpace();
         showToast('Actualité remise en « À lire ».');
       } else {
         appState.completedActus[actu.id] = {
@@ -3046,12 +3091,12 @@ let bookQuizReviews = [];
           title: actu.title,
           date: new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
         };
+        delete appState.readingPositions?.[`actu:${actu.id}`];
+        saveState();
+        updateGlobalBadges();
         showToast('Actualité classée dans vos Archives !', 'success');
+        closeActuDetail(); // Renvoie automatiquement vers l'onglet d'origine (Aujourd'hui, Actus ou Archives)
       }
-      saveState();
-      updateGlobalBadges();
-      renderActusSpace();
-	  checkAndAutoGenerateIfNeeded(appState.activeSpace);
     }
 
     // =========================================================
