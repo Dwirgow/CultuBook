@@ -270,11 +270,9 @@
       stroke-width: 2.25;
     }
 	
-	/* Empêche tout débordement horizontal qui fait flotter les barres fixes sur mobile */
+	/* Coupe tout débordement horizontal sans bloquer le défilement vertical */
     html, body {
-      overflow-x: hidden;
-      max-width: 100vw;
-      overscroll-behavior-y: none;
+      overflow-x: clip;
     }
 
     /* Verrouille la barre de navigation du bas sur son propre calque matériel */
@@ -287,6 +285,18 @@
       transform: translateY(-1px) scale(1.06);
       transition: transform 0.18s ease;
     }
+	
+	/* Mode Lecture tranquille : masquage fluide de la barre du bas au défilement */
+    nav[aria-label="Navigation principale"] {
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+    nav[aria-label="Navigation principale"].quiet-nav-hidden {
+      transform: translate3d(0, 110%, 0) !important;
+      -webkit-transform: translate3d(0, 110%, 0) !important;
+      opacity: 0;
+      pointer-events: none;
+    }
+	
   </style>
 </head>
 
@@ -4331,6 +4341,64 @@ Réponds UNIQUEMENT en JSON valide avec exactement ${openQs.length} éléments d
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) updateDynamicCalendarIcon();
     });
+	
+	// =========================================================
+    // MODE LECTURE TRANQUILLE (MASQUAGE AUTO DE LA BARRE DU BAS)
+    // =========================================================
+    let lastQuietScrollY = window.scrollY || 0;
+    let quietScrollTicking = false;
+
+    function setQuietNavHidden(hidden) {
+      const navEl = document.querySelector('nav[aria-label="Navigation principale"]');
+      if (!navEl) return;
+      navEl.classList.toggle('quiet-nav-hidden', Boolean(hidden));
+    }
+
+    function updateQuietReadingMode() {
+      const currentY = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);
+      const readingNow = typeof isCurrentlyReadingArticle === 'function' && isCurrentlyReadingArticle();
+
+      // Hors lecture d'article ou tout en haut : toujours visible
+      if (!readingNow || currentY <= 48) {
+        setQuietNavHidden(false);
+        lastQuietScrollY = currentY;
+        quietScrollTicking = false;
+        return;
+      }
+
+      const deltaY = currentY - lastQuietScrollY;
+      const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      const nearBottom = docHeight > 0 && currentY >= docHeight - 90;
+
+      if (nearBottom) {
+        // Fin d'article : on réaffiche la barre pour faciliter le passage à l'étape suivante
+        setQuietNavHidden(false);
+      } else if (deltaY > 10) {
+        // Défilement vers le bas : immersion maximale
+        setQuietNavHidden(true);
+      } else if (deltaY < -8) {
+        // Remontée même légère : réapparition immédiate de la navigation
+        setQuietNavHidden(false);
+      }
+
+      lastQuietScrollY = currentY;
+      quietScrollTicking = false;
+    }
+
+    window.addEventListener('scroll', () => {
+      if (!quietScrollTicking) {
+        quietScrollTicking = true;
+        requestAnimationFrame(updateQuietReadingMode);
+      }
+    }, { passive: true });
+
+    // Réaffiche toujours la barre lors d'un changement d'onglet ou d'ouverture/fermeture de vue
+    document.addEventListener('click', () => {
+      setTimeout(() => {
+        lastQuietScrollY = Math.max(0, window.scrollY || 0);
+        updateQuietReadingMode();
+      }, 60);
+    }, { passive: true });
 	
   </script>
 </body>
