@@ -449,21 +449,22 @@
 
         <!-- Sous-vue 1 : Lecture complète du livre + Encart unique de synthèse finale -->
         <article id="book-read-view" class="rounded-3xl bg-papier-100/85 dark:bg-noir-900/95 border border-papier-200 dark:border-noir-800 p-6 sm:p-9 shadow-xl space-y-6">
-          <div class="flex items-center justify-between gap-2 pb-3 border-b border-papier-200/80 dark:border-noir-800">
-            <span id="book-category-badge" class="text-[11px] seal-stamp font-bold text-amber-800 dark:text-ambre-400"></span>
+         <!-- Barre supérieure : Pastille + Temps à gauche | A-/A+ & Favori à droite -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span id="book-category-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-ambre-500/15 text-amber-800 dark:text-ambre-400 border border-ambre-500/30"></span>
+              <span id="book-read-time" class="text-xs font-medium text-slate-500 dark:text-slate-400"></span>
+            </div>
             <button type="button" onclick="toggleFavorite('book', appState.currentBookId)" id="fav-book-btn" title="Ajouter aux favoris" aria-label="Favoris" class="w-9 h-9 rounded-lg border border-papier-200 dark:border-noir-700 bg-papier-50 dark:bg-noir-800 hover:border-ambre-500 transition flex items-center justify-center text-base">
               ☆
             </button>
           </div>
 
-          <header class="text-center max-w-2xl mx-auto pt-2 pb-3 space-y-3">
+          <!-- Titre, auteur & accroche alignés à gauche -->
+          <header class="space-y-2.5 pb-5 border-b border-papier-200 dark:border-noir-800 text-left">
             <h3 id="book-title" class="font-display text-2xl sm:text-4xl font-extrabold text-papier-900 dark:text-white leading-tight"></h3>
-            <p id="book-author" class="text-sm sm:text-base font-medium text-amber-800 dark:text-ambre-400"></p>
-            <div class="flex items-center justify-center text-xs font-medium text-slate-500 dark:text-slate-400">
-              <span id="book-read-time"></span>
-            </div>
-            <p id="book-hook" class="pt-1 text-sm sm:text-base italic font-serif text-slate-600 dark:text-slate-300 leading-relaxed"></p>
-            <div class="w-12 h-0.5 bg-ambre-500/70 mx-auto rounded-full mt-4"></div>
+            <p id="book-author" class="text-sm sm:text-base font-semibold text-amber-800 dark:text-ambre-400"></p>
+            <p id="book-hook" class="pt-1 text-base sm:text-lg font-serif text-slate-600 dark:text-slate-300 leading-relaxed"></p>
           </header>
 
           <div id="book-content" class="adjustable-prose dossier-prose font-serif text-lg text-papier-800 dark:text-slate-200"></div>
@@ -578,20 +579,21 @@
 
         <!-- Sous-vue 1 : Lecture du débat contradictoire -->
         <article id="debate-read-view" class="rounded-3xl bg-papier-100/85 dark:bg-noir-900/95 border border-papier-200 dark:border-noir-800 p-6 sm:p-9 shadow-xl space-y-6">
-          <div class="flex items-center justify-between gap-2 pb-3 border-b border-papier-200/80 dark:border-noir-800">
-            <span id="debate-category" class="text-[11px] seal-stamp font-bold text-sky-700 dark:text-sky-400"></span>
+          <!-- Barre supérieure : Pastille + Temps à gauche | A-/A+ & Favori à droite -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span id="debate-category" class="px-3 py-1 rounded-full text-xs font-bold bg-sky-500/15 text-sky-800 dark:text-sky-400 border border-sky-500/30"></span>
+              <span id="debate-read-time" class="text-xs font-medium text-slate-500 dark:text-slate-400"></span>
+            </div>
             <button type="button" onclick="toggleFavorite('debate', appState.currentDebateId)" id="fav-debate-btn" title="Ajouter aux favoris" aria-label="Favoris" class="w-9 h-9 rounded-lg border border-papier-200 dark:border-noir-700 bg-papier-50 dark:bg-noir-800 hover:border-ambre-500 transition flex items-center justify-center text-base">
               ☆
             </button>
           </div>
 
-          <header class="text-center max-w-2xl mx-auto pt-2 pb-3 space-y-3">
+          <!-- Titre & contexte alignés à gauche -->
+          <header class="space-y-3 pb-5 border-b border-papier-200 dark:border-noir-800 text-left">
             <h3 id="debate-title" class="font-display text-2xl sm:text-4xl font-extrabold text-papier-900 dark:text-white leading-tight"></h3>
-            <div class="flex items-center justify-center text-xs font-medium text-slate-500 dark:text-slate-400">
-              <span id="debate-read-time"></span>
-            </div>
-            <p id="debate-context" class="adjustable-prose font-serif text-sm sm:text-base italic text-slate-600 dark:text-slate-300 leading-relaxed"></p>
-            <div class="w-12 h-0.5 bg-sky-500/70 mx-auto rounded-full mt-4"></div>
+            <p id="debate-context" class="adjustable-prose font-serif text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed"></p>
           </header>
 
           <!-- Filtre rapide Tous / Pour / Contre -->
@@ -692,25 +694,23 @@
         <div id="pieces-cards-list" class="space-y-3.5"></div>
       </div>
 
-      <!-- Vue 2 : Dossier complet en grand (affiché uniquement au clic) -->
-      <!-- Vue 2 : Dossier complet en grand -->
+      <!-- Vue 2 : Dossier complet en grand (Option 3 alignée à gauche) -->
       <article id="piece-reader-card" class="hidden rounded-3xl bg-papier-100/85 dark:bg-noir-900/95 border border-papier-200 dark:border-noir-800 p-6 sm:p-9 shadow-xl space-y-6">
-        <div class="flex items-center justify-between gap-2 pb-3 border-b border-papier-200/80 dark:border-noir-800">
-          <span id="cap-rubrique-badge" class="text-[11px] seal-stamp font-bold text-rose-700 dark:text-rose-400"></span>
-          <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span id="cap-rubrique-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-rose-500/15 text-rose-800 dark:text-rose-400 border border-rose-500/30"></span>
+            <span id="cap-read-time" class="text-xs font-medium text-slate-500 dark:text-slate-400"></span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
             <button type="button" onclick="toggleFavorite('capsule', appState.currentCapsuleId)" id="fav-capsule-btn" title="Ajouter aux favoris" aria-label="Favoris" class="w-9 h-9 rounded-lg border border-papier-200 dark:border-noir-700 bg-papier-50 dark:bg-noir-800 hover:border-ambre-500 transition flex items-center justify-center text-base">
               ☆
             </button>
           </div>
         </div>
 
-        <header class="text-center max-w-2xl mx-auto pt-2 pb-3 space-y-3">
+        <header class="space-y-2.5 pb-5 border-b border-papier-200 dark:border-noir-800 text-left">
           <h3 id="cap-title" class="font-display text-2xl sm:text-4xl font-extrabold text-papier-900 dark:text-white leading-tight"></h3>
-          <div class="flex items-center justify-center text-xs font-medium text-slate-500 dark:text-slate-400">
-            <span id="cap-read-time"></span>
-          </div>
-          <p id="cap-subtitle" class="text-sm sm:text-base italic font-serif text-slate-600 dark:text-slate-300 leading-relaxed"></p>
-          <div class="w-12 h-0.5 bg-rose-500/70 mx-auto rounded-full mt-4"></div>
+          <p id="cap-subtitle" class="text-base sm:text-lg font-serif text-slate-600 dark:text-slate-300 leading-relaxed"></p>
         </header>
 
         <div id="cap-content" class="adjustable-prose dossier-prose font-serif text-lg text-papier-800 dark:text-slate-200"></div>
@@ -723,9 +723,6 @@
       </article>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- ESPACE 3 : ACTUS — ACTUALITÉS DU JOUR (LISTE PUIS LECTURE AU CLIC)    -->
-    <!-- ===================================================================== -->
     <!-- ===================================================================== -->
     <!-- ESPACE 3 : ACTUS — ACTUALITÉS DU JOUR (LISTE PUIS LECTURE AU CLIC)    -->
     <!-- ===================================================================== -->
@@ -743,24 +740,23 @@
         <div id="actus-cards-grid" class="space-y-3.5"></div>
       </div>
 
-      <!-- Vue 2 : Article complet en grand (Proposition B centrée, sans date ni bouton retour interne) -->
+      <!-- Vue 2 : Article complet en grand (Option 3 alignée à gauche) -->
       <article id="actu-reader-card" class="hidden rounded-3xl bg-papier-100/85 dark:bg-noir-900/95 border border-papier-200 dark:border-noir-800 p-6 sm:p-9 shadow-xl space-y-6">
-        <div class="flex items-center justify-between gap-2 pb-3 border-b border-papier-200/80 dark:border-noir-800">
-          <span id="actu-category-badge" class="text-[11px] seal-stamp font-bold text-emerald-700 dark:text-emerald-400"></span>
-          <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span id="actu-category-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-800 dark:text-emerald-400 border border-emerald-500/30"></span>
+            <span id="actu-read-time" class="text-xs font-medium text-slate-500 dark:text-slate-400"></span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
             <button type="button" onclick="toggleFavorite('actu', appState.currentActuId)" id="fav-actu-btn" title="Ajouter aux favoris" aria-label="Favoris" class="w-9 h-9 rounded-lg border border-papier-200 dark:border-noir-700 bg-papier-50 dark:bg-noir-800 hover:border-ambre-500 transition flex items-center justify-center text-base">
               ☆
             </button>
           </div>
         </div>
 
-        <header class="text-center max-w-2xl mx-auto pt-2 pb-3 space-y-3">
+        <header class="space-y-2.5 pb-5 border-b border-papier-200 dark:border-noir-800 text-left">
           <h3 id="actu-title" class="font-display text-2xl sm:text-4xl font-extrabold text-papier-900 dark:text-white leading-tight"></h3>
-          <div class="flex items-center justify-center text-xs font-medium text-slate-500 dark:text-slate-400">
-            <span id="actu-read-time"></span>
-          </div>
-          <p id="actu-subtitle" class="text-sm sm:text-base italic font-serif text-slate-600 dark:text-slate-300 leading-relaxed"></p>
-          <div class="w-12 h-0.5 bg-emerald-500/70 mx-auto rounded-full mt-4"></div>
+          <p id="actu-subtitle" class="text-base sm:text-lg font-serif text-slate-600 dark:text-slate-300 leading-relaxed"></p>
         </header>
 
         <!-- Synthèse factuelle immédiate (Les 3 faits clés) -->
