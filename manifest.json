@@ -1,6 +1,6 @@
 {
-  "name": "Filecture - Résumé de livres et dossiers de culture générale",
-  "short_name": "Filecture",
+  "name": "CultuBook - Résumé de livres et dossiers de culture générale",
+  "short_name": "CultuBook",
   "description": "Résumé de livres et dossiers de culture générale",
   "start_url": "./",
   "scope": "./",
