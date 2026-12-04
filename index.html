@@ -1,21 +1,21 @@
 <!DOCTYPE html>
-<html lang="fr" class="dark">
+<html lang="fr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <meta name="theme-color" content="#090b10" id="meta-theme-color" />
+  <meta name="theme-color" content="#fdfbf7" id="meta-theme-color" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Filecture" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="CultuBook" />
   <link rel="manifest" href="./manifest.json" />
   <link id="favicon-link" rel="icon" type="image/png" href="./icon-512.png" />
   <link id="apple-touch-icon-link" rel="apple-touch-icon" href="./icon-512.png" />
-  <title>Filecture — Résumés de Livres, Débats, Culture & Actualités</title>
+  <title>CultuBook — Résumés de Livres, Débats, Culture &amp; Actualités</title>
 
   <!-- Google Fonts : Typographie éditoriale & Polar -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,700&family=Cinzel:wght@700&family=Cormorant+Garamond:ital,wght@0,700;1,600&family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;500;600;700;800&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -297,50 +297,8 @@
       pointer-events: none;
     }
 	
-	/* Illustration éditoriale intégrée dans le texte (habillage flottant) */
-    .editorial-figure {
-      margin: 0.35rem auto 1.25rem auto;
-      max-width: 240px;
-      border-radius: 0.9rem;
-      overflow: hidden;
-      border: 1px solid rgba(148, 163, 184, 0.28);
-      background: rgba(255, 255, 255, 0.45);
-      box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.25);
-    }
-    .dark .editorial-figure {
-      background: rgba(15, 19, 28, 0.85);
-      border-color: rgba(245, 158, 11, 0.25);
-    }
-    @media (min-width: 520px) {
-      .editorial-figure {
-        float: right;
-        width: 220px;
-        max-width: 42%;
-        margin: 0.25rem 0 0.9rem 1.35rem;
-      }
-    }
-    .editorial-figure img {
-      display: block;
-      width: 100%;
-      max-height: 210px;
-      object-fit: cover;
-    }
-    .editorial-figure figcaption {
-      padding: 0.5rem 0.65rem;
-      font-family: 'Inter', system-ui, sans-serif;
-      font-size: 0.7rem;
-      line-height: 1.35;
-      font-style: italic;
-      color: #64748b;
-      border-top: 1px solid rgba(148, 163, 184, 0.2);
-    }
-    .dark .editorial-figure figcaption {
-      color: #94a3b8;
-      border-top-color: rgba(53, 64, 87, 0.6);
-    }
-    .dossier-prose h3,
-    .dossier-prose::after {
-      clear: both;
+	#header-brand-title {
+      font-family: 'Cinzel', Georgia, serif !important;
     }
 	
   </style>
@@ -353,56 +311,51 @@
     <div id="reading-progress-bar" class="h-full bg-gradient-to-r from-scelle-600 via-ambre-500 to-amber-300 w-0 transition-all duration-150"></div>
   </div>
 
-  <!-- En-tête minimaliste (uniquement logo + réglages essentiels) -->
-  <header class="sticky top-0 z-40 backdrop-blur-md bg-papier-50/95 dark:bg-noir-950/95 border-b border-papier-200 dark:border-noir-800">
-    <div class="w-full px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3">
-     <!-- Logo + Titre Filecture (l'icône laisse place à la flèche retour pendant la lecture) -->
-      <div class="flex items-center gap-2.5">
-        <img id="header-logo-img" onclick="switchSpace('aujourd-hui')" src="./icon-512.png" alt="Logo Filecture" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl object-cover shadow-md shrink-0 cursor-pointer active:scale-95 transition" />
-        <button type="button" id="header-back-btn" onclick="triggerActiveBackNavigation()" aria-label="Retour" title="Retour" class="hidden w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-papier-100 dark:bg-noir-800 hover:bg-papier-200 dark:hover:bg-noir-700 border border-papier-200 dark:border-noir-700 text-papier-900 dark:text-white transition active:scale-95 shrink-0 flex items-center justify-center">
+ <!-- En-tête : Logo/Retour à gauche | CultuBook centré | Série & Réglages à droite -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-papier-50/95 border-b border-papier-200">
+    <div class="relative w-full px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+
+      <!-- Gauche : Logo CultuBook (ou Flèche retour pendant la lecture) -->
+      <div class="flex items-center z-10">
+        <img id="header-logo-img" onclick="switchSpace('aujourd-hui')" src="./icon-512.png" alt="Logo CultuBook" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl object-cover shadow-sm border border-papier-200 shrink-0 cursor-pointer active:scale-95 transition" />
+        <button type="button" id="header-back-btn" onclick="triggerActiveBackNavigation()" aria-label="Retour" title="Retour" class="hidden w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-papier-100 hover:bg-papier-200 border border-papier-200 text-papier-900 transition active:scale-95 shrink-0 flex items-center justify-center">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
           </svg>
         </button>
-        <h1 id="header-brand-title" onclick="switchSpace('aujourd-hui')" class="cursor-pointer font-display font-bold text-lg sm:text-xl tracking-tight text-papier-900 dark:text-white">Filecture</h1>
       </div>
 
-      <div class="flex items-center gap-1.5 sm:gap-2">
-   <!-- Jauge compacte qui ne pousse jamais la largeur de l'en-tête sur mobile -->
+      <!-- Centre : Titre CultuBook toujours visible et centré -->
+      <h1 id="header-brand-title" onclick="switchSpace('aujourd-hui')" style="font-family: 'Cormorant Garamond', Georgia, serif;" class="absolute left-1/2 -translate-x-1/2 cursor-pointer font-bold text-2xl sm:text-3xl tracking-wide text-papier-900 select-none">
+        Cultu<span class="text-ambre-600 italic font-semibold">Book</span>
+      </h1>
+
+      <!-- Droite : Jauge IA + Série + Réglages -->
+      <div class="flex items-center gap-1.5 sm:gap-2 z-10">
         <div id="loading-overlay" class="hidden flex items-center gap-1.5 px-2 py-1.5 rounded-xl bg-ambre-500/15 border border-ambre-500/40 shrink-0">
           <svg class="w-3.5 h-3.5 text-ambre-500 animate-spin shrink-0" fill="none" viewBox="0 0 24 24">
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3.5"></circle>
             <path class="opacity-85" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
           </svg>
-          <div class="w-10 sm:w-24 space-y-1">
-            <div id="loading-title" class="hidden sm:block text-[10px] font-bold text-amber-800 dark:text-ambre-300 truncate leading-none">IA...</div>
-            <div class="w-full bg-papier-200 dark:bg-noir-700 h-1 rounded-full overflow-hidden">
+          <div class="w-10 sm:w-20 space-y-1">
+            <div id="loading-title" class="hidden sm:block text-[10px] font-bold text-amber-800 truncate leading-none">IA...</div>
+            <div class="w-full bg-papier-200 h-1 rounded-full overflow-hidden">
               <div id="loading-bar" class="bg-gradient-to-r from-scelle-600 via-ambre-500 to-amber-300 h-full w-1/3 transition-all duration-500"></div>
             </div>
           </div>
           <span id="loading-step" class="hidden"></span>
         </div>
-        <!-- Série de jours avec icône vectorielle -->
-        <div id="streak-badge" title="Jours de lecture consécutifs" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-papier-100 dark:bg-noir-800 border border-papier-200 dark:border-noir-700 text-xs font-bold text-papier-900 dark:text-slate-200">
+
+        <!-- Série de jours -->
+        <div id="streak-badge" title="Jours de lecture consécutifs" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-papier-100 border border-papier-200 text-xs font-bold text-papier-900">
           <svg class="w-3.5 h-3.5 text-ambre-500 shrink-0" fill="currentColor" viewBox="0 0 24 24">
             <path d="M12.96 2.31a.75.75 0 00-1.28.37c-.46 2.45-1.92 4.13-3.32 5.74-1.56 1.8-3.11 3.59-3.11 6.33a6.75 6.75 0 0013.5 0c0-3.59-2.19-6.29-3.83-7.83a.75.75 0 00-1.26.44c-.09.95-.47 1.77-1.08 2.3a.75.75 0 01-1.24-.62c.13-2.55.97-4.88 1.62-6.73z" />
           </svg>
           <span id="streak-count">1</span>
         </div>
 
-        <!-- Bascule Thème Sombre / Crème -->
-        <button onclick="toggleTheme()" id="theme-btn" title="Polar Sombre / Papier Crème" aria-label="Changer de thème" class="p-2 rounded-xl bg-papier-100 dark:bg-noir-800 hover:bg-papier-200 dark:hover:bg-noir-700 border border-papier-200 dark:border-noir-700 transition active:scale-95">
-          <svg class="w-4 h-4 text-ambre-400 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"></path>
-          </svg>
-          <svg class="w-4 h-4 text-amber-800 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
-          </svg>
-        </button>
-
-       <!-- Bouton Réglages (Roue crantée sobre sans pastille) -->
-        <button onclick="openSettingsModal()" title="Réglages IA & Application" aria-label="Réglages" class="p-2 rounded-xl bg-papier-100 dark:bg-noir-800 hover:bg-papier-200 dark:hover:bg-noir-700 border border-papier-200 dark:border-noir-700 text-slate-700 dark:text-slate-300 transition active:scale-95">
+        <!-- Bouton Réglages -->
+        <button onclick="openSettingsModal()" title="Réglages IA & Application" aria-label="Réglages" class="p-2 rounded-xl bg-papier-100 hover:bg-papier-200 border border-papier-200 text-slate-700 transition active:scale-95">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
             <circle cx="12" cy="12" r="3" />
@@ -496,14 +449,15 @@
         <article id="book-read-view" class="rounded-3xl bg-papier-100/85 dark:bg-noir-900/95 border border-papier-200 dark:border-noir-800 p-6 sm:p-9 shadow-xl space-y-6">
          <!-- Barre supérieure : Pastille + Temps à gauche | A-/A+ & Favori à droite -->
           <!-- Ligne unique : Thème + X min | Favori, séparée du titre par un trait léger -->
-          <div class="flex items-center justify-between gap-2 flex-nowrap pb-3 border-b border-papier-200/80 dark:border-noir-800">
-            <div class="flex items-center gap-2 min-w-0">
-              <span id="book-category-badge" class="truncate px-2.5 py-1 rounded-full text-xs font-bold bg-ambre-500/15 text-amber-800 dark:text-ambre-400 border border-ambre-500/30"></span>
-              <span id="book-read-time" class="shrink-0 whitespace-nowrap text-xs font-medium text-slate-500 dark:text-slate-400"></span>
+          <!-- Ligne unique : Thème à gauche | Temps de lecture + Favori à droite -->
+          <div class="flex items-center justify-between gap-2 flex-nowrap pb-3 border-b border-papier-200/80">
+            <span id="book-category-badge" class="min-w-0 truncate px-2.5 py-1 rounded-full text-xs font-bold bg-ambre-500/15 text-amber-800 border border-ambre-500/30"></span>
+            <div class="flex items-center gap-2 shrink-0">
+              <span id="book-read-time" class="whitespace-nowrap text-xs font-medium text-slate-500"></span>
+              <button type="button" onclick="toggleFavorite('book', appState.currentBookId)" id="fav-book-btn" title="Ajouter aux favoris" aria-label="Favoris" class="w-8 h-8 rounded-lg border border-papier-200 bg-papier-50 hover:border-ambre-500 transition flex items-center justify-center text-base">
+                ☆
+              </button>
             </div>
-            <button type="button" onclick="toggleFavorite('book', appState.currentBookId)" id="fav-book-btn" title="Ajouter aux favoris" aria-label="Favoris" class="shrink-0 w-8 h-8 rounded-lg border border-papier-200 dark:border-noir-700 bg-papier-50 dark:bg-noir-800 hover:border-ambre-500 transition flex items-center justify-center text-base">
-              ☆
-            </button>
           </div>
 
           <header class="space-y-2.5 text-left">
@@ -626,14 +580,15 @@
         <article id="debate-read-view" class="rounded-3xl bg-papier-100/85 dark:bg-noir-900/95 border border-papier-200 dark:border-noir-800 p-6 sm:p-9 shadow-xl space-y-6">
           <!-- Barre supérieure : Pastille + Temps à gauche | A-/A+ & Favori à droite -->
           <!-- Ligne unique : Thème + X min | Favori, séparée du titre par un trait léger -->
-          <div class="flex items-center justify-between gap-2 flex-nowrap pb-3 border-b border-papier-200/80 dark:border-noir-800">
-            <div class="flex items-center gap-2 min-w-0">
-              <span id="debate-category" class="truncate px-2.5 py-1 rounded-full text-xs font-bold bg-sky-500/15 text-sky-800 dark:text-sky-400 border border-sky-500/30"></span>
-              <span id="debate-read-time" class="shrink-0 whitespace-nowrap text-xs font-medium text-slate-500 dark:text-slate-400"></span>
+          <!-- Ligne unique : Thème à gauche | Temps de lecture + Favori à droite -->
+          <div class="flex items-center justify-between gap-2 flex-nowrap pb-3 border-b border-papier-200/80">
+            <span id="debate-category" class="min-w-0 truncate px-2.5 py-1 rounded-full text-xs font-bold bg-sky-500/15 text-sky-800 border border-sky-500/30"></span>
+            <div class="flex items-center gap-2 shrink-0">
+              <span id="debate-read-time" class="whitespace-nowrap text-xs font-medium text-slate-500"></span>
+              <button type="button" onclick="toggleFavorite('debate', appState.currentDebateId)" id="fav-debate-btn" title="Ajouter aux favoris" aria-label="Favoris" class="w-8 h-8 rounded-lg border border-papier-200 bg-papier-50 hover:border-ambre-500 transition flex items-center justify-center text-base">
+                ☆
+              </button>
             </div>
-            <button type="button" onclick="toggleFavorite('debate', appState.currentDebateId)" id="fav-debate-btn" title="Ajouter aux favoris" aria-label="Favoris" class="shrink-0 w-8 h-8 rounded-lg border border-papier-200 dark:border-noir-700 bg-papier-50 dark:bg-noir-800 hover:border-ambre-500 transition flex items-center justify-center text-base">
-              ☆
-            </button>
           </div>
 
           <header class="space-y-2.5 text-left">
@@ -741,14 +696,15 @@
 
       <!-- Vue 2 : Dossier complet en grand (Option 3 alignée à gauche) -->
       <article id="piece-reader-card" class="hidden rounded-3xl bg-papier-100/85 dark:bg-noir-900/95 border border-papier-200 dark:border-noir-800 p-6 sm:p-9 shadow-xl space-y-6">
-        <div class="flex items-center justify-between gap-2 flex-nowrap pb-3 border-b border-papier-200/80 dark:border-noir-800">
-          <div class="flex items-center gap-2 min-w-0">
-            <span id="cap-rubrique-badge" class="truncate px-2.5 py-1 rounded-full text-xs font-bold bg-rose-500/15 text-rose-800 dark:text-rose-400 border border-rose-500/30"></span>
-            <span id="cap-read-time" class="shrink-0 whitespace-nowrap text-xs font-medium text-slate-500 dark:text-slate-400"></span>
+        <!-- Ligne unique : Thème à gauche | Temps de lecture + Favori à droite -->
+        <div class="flex items-center justify-between gap-2 flex-nowrap pb-3 border-b border-papier-200/80">
+          <span id="cap-rubrique-badge" class="min-w-0 truncate px-2.5 py-1 rounded-full text-xs font-bold bg-rose-500/15 text-rose-800 border border-rose-500/30"></span>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="cap-read-time" class="whitespace-nowrap text-xs font-medium text-slate-500"></span>
+            <button type="button" onclick="toggleFavorite('capsule', appState.currentCapsuleId)" id="fav-capsule-btn" title="Ajouter aux favoris" aria-label="Favoris" class="w-8 h-8 rounded-lg border border-papier-200 bg-papier-50 hover:border-ambre-500 transition flex items-center justify-center text-base">
+              ☆
+            </button>
           </div>
-          <button type="button" onclick="toggleFavorite('capsule', appState.currentCapsuleId)" id="fav-capsule-btn" title="Ajouter aux favoris" aria-label="Favoris" class="shrink-0 w-8 h-8 rounded-lg border border-papier-200 dark:border-noir-700 bg-papier-50 dark:bg-noir-800 hover:border-ambre-500 transition flex items-center justify-center text-base">
-            ☆
-          </button>
         </div>
 
         <header class="space-y-2.5 text-left">
@@ -785,15 +741,15 @@
 
       <!-- Vue 2 : Article complet en grand (Option 3 alignée à gauche) -->
       <article id="actu-reader-card" class="hidden rounded-3xl bg-papier-100/85 dark:bg-noir-900/95 border border-papier-200 dark:border-noir-800 p-6 sm:p-9 shadow-xl space-y-6">
-        <!-- Ligne unique : Thème + X min | Favori, séparée du titre par un trait léger -->
-        <div class="flex items-center justify-between gap-2 flex-nowrap pb-3 border-b border-papier-200/80 dark:border-noir-800">
-          <div class="flex items-center gap-2 min-w-0">
-            <span id="actu-category-badge" class="truncate px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-800 dark:text-emerald-400 border border-emerald-500/30"></span>
-            <span id="actu-read-time" class="shrink-0 whitespace-nowrap text-xs font-medium text-slate-500 dark:text-slate-400"></span>
+        <!-- Ligne unique : Thème à gauche | Temps de lecture + Favori à droite -->
+        <div class="flex items-center justify-between gap-2 flex-nowrap pb-3 border-b border-papier-200/80">
+          <span id="actu-category-badge" class="min-w-0 truncate px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-800 border border-emerald-500/30"></span>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="actu-read-time" class="whitespace-nowrap text-xs font-medium text-slate-500"></span>
+            <button type="button" onclick="toggleFavorite('actu', appState.currentActuId)" id="fav-actu-btn" title="Ajouter aux favoris" aria-label="Favoris" class="w-8 h-8 rounded-lg border border-papier-200 bg-papier-50 hover:border-ambre-500 transition flex items-center justify-center text-base">
+              ☆
+            </button>
           </div>
-          <button type="button" onclick="toggleFavorite('actu', appState.currentActuId)" id="fav-actu-btn" title="Ajouter aux favoris" aria-label="Favoris" class="shrink-0 w-8 h-8 rounded-lg border border-papier-200 dark:border-noir-700 bg-papier-50 dark:bg-noir-800 hover:border-ambre-500 transition flex items-center justify-center text-base">
-            ☆
-          </button>
         </div>
 
         <header class="space-y-2.5 text-left">
@@ -1845,23 +1801,18 @@
       openCapsuleDetail(capId);
     }
 
-    function applyTheme() {
-      const isDark = appState.theme === 'dark';
-      document.documentElement.classList.toggle('dark', isDark);
+	function applyTheme() {
+      appState.theme = 'light';
+      document.documentElement.classList.remove('dark');
       const metaTheme = document.getElementById('meta-theme-color');
       if (metaTheme) {
-        metaTheme.setAttribute('content', isDark ? '#090b10' : '#fdfbf7');
+        metaTheme.setAttribute('content', '#fdfbf7');
       }
     }
 
     function toggleTheme() {
-      appState.theme = appState.theme === 'dark' ? 'light' : 'dark';
       applyTheme();
-      saveState();
-      showToast(appState.theme === 'dark' ? 'Mode Polar Sombre activé' : 'Mode Papier Crème activé');
     }
-
-    const FONT_SIZES_REM = ['0.98rem', '1.08rem', '1.18rem', '1.28rem', '1.4rem'];
 
     function applyFontSize() {
       const idx = Math.min(Math.max((appState.fontSizeStep || 0) + 1, 0), FONT_SIZES_REM.length - 1);
@@ -2381,7 +2332,6 @@
       document.getElementById('book-author').textContent = book.author || '';
       document.getElementById('book-hook').textContent = book.hook || '';
       document.getElementById('book-content').innerHTML = book.contentHtml || '';
-	  injectArticleWikiImage(book, 'book-content');
 
       const summaryEl = document.getElementById('book-final-summary');
       if (summaryEl) {
@@ -3082,7 +3032,6 @@ let bookQuizReviews = [];
       document.getElementById('cap-title').textContent = cap.title;
       document.getElementById('cap-subtitle').textContent = cap.subtitle;
       document.getElementById('cap-content').innerHTML = cap.contentHtml;
-	  injectArticleWikiImage(cap, 'cap-content');
 
       const markBtn = document.getElementById('mark-cap-read-btn');
       if (markBtn) {
@@ -3145,7 +3094,6 @@ let bookQuizReviews = [];
 
       const contentEl = document.getElementById('actu-content');
       if (contentEl) contentEl.innerHTML = actu.contentHtml || '';
-	  injectArticleWikiImage(actu, 'actu-content');
 
       const factsEl = document.getElementById('actu-key-facts');
       if (factsEl) {
@@ -3890,7 +3838,17 @@ Réponds UNIQUEMENT avec un objet JSON valide respectant strictement ce schéma 
   "contentHtml": "<p class=\\"dropcap\\">...</p><p>...</p><p>...</p><p>...</p>"
 }`;
 
-        const { parsed, sources } = await callGeminiJSON(prompt, true);
+        let parsed = null;
+        let sources = [];
+        try {
+          const searchRes = await callGeminiJSON(prompt, true);
+          parsed = searchRes.parsed;
+          sources = searchRes.sources || [];
+        } catch (searchErr) {
+          console.warn('Recherche Google Search échouée pour Actus, bascule en mode JSON strict :', searchErr);
+          parsed = await callGeminiJSON(prompt, false);
+          sources = [];
+        }
         setLoading(true, 'Mise sous presse...', 'Ajout des sources vérifiées...', 90);
 
         const newId = 'actu-' + Date.now();
@@ -4333,112 +4291,6 @@ Réponds UNIQUEMENT en JSON valide avec exactement ${openQs.length} éléments d
         }
       }
     }
-	
-	// =========================================================
-    // ILLUSTRATIONS WIKIPÉDIA / WIKIMÉDIA INTÉGRÉES AU TEXTE
-    // =========================================================
-    const WIKI_PRESETS = {
-      'book-chris-voss-1': { query: 'Federal Bureau of Investigation', lang: 'fr', caption: 'Négociation de crise et méthodes du FBI.' },
-      'cap-mincemeat-1943': { query: 'Opération Mincemeat', lang: 'fr', caption: 'Archives de l’Opération Mincemeat (1943).' },
-      'cap-biais-survivant': { query: 'Biais des survivants', lang: 'fr', caption: 'Schéma des impacts sur les bombardiers (Abraham Wald).' },
-      'cap-ambassadeurs-holbein': { query: 'Les Ambassadeurs (Holbein)', lang: 'fr', caption: 'Hans Holbein le Jeune, Les Ambassadeurs (1533).' },
-      'cap-mot-limoger-cassandre': { query: 'Joseph Joffre', lang: 'fr', caption: 'Le général Joseph Joffre en 1914.' },
-      'cap-bateau-thesee': { query: 'Bateau de Thésée', lang: 'fr', caption: 'Représentation antique du navire de Thésée.' },
-      'cap-bouclier-silicium-taiwan': { query: 'TSMC', lang: 'fr', caption: 'Fonderie de semi-conducteurs de pointe (TSMC).' },
-      'actu-riemann-nombres-premiers-ia-2026': { query: 'Hypothèse de Riemann', lang: 'fr', caption: 'Fonction zêta de Riemann et répartition des nombres premiers.' },
-      'actu-cop31-antalya-impasse-2026': { query: 'Antalya', lang: 'fr', caption: 'Antalya, hôte des négociations climatiques de la COP31.' },
-      'actu-equation-13-novembre-2026-demographie': { query: 'Population mondiale', lang: 'fr', caption: 'Évolution démographique et transition mondiale.' }
-    };
-
-    async function fetchWikiImage(query, lang = 'fr') {
-      const cleanQuery = String(query || '').trim();
-      if (!cleanQuery) return null;
-
-      // 1. Tentative par titre exact
-      const directUrl = `https://${lang}.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=500&titles=${encodeURIComponent(cleanQuery)}`;
-      try {
-        const r1 = await fetch(directUrl);
-        if (r1.ok) {
-          const d1 = await r1.json();
-          const pages = Object.values(d1?.query?.pages || {});
-          const found = pages.find(p => p?.thumbnail?.source);
-          if (found) {
-            return { src: found.thumbnail.source, title: found.title };
-          }
-        }
-      } catch {}
-
-      // 2. Repli par recherche Wikipédia
-      const searchUrl = `https://${lang}.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrsearch=${encodeURIComponent(cleanQuery)}&gsrlimit=4&prop=pageimages&piprop=thumbnail&pithumbsize=500`;
-      try {
-        const r2 = await fetch(searchUrl);
-        if (r2.ok) {
-          const d2 = await r2.json();
-          const pages = Object.values(d2?.query?.pages || {});
-          const found = pages.find(p => p?.thumbnail?.source);
-          if (found) {
-            return { src: found.thumbnail.source, title: found.title };
-          }
-        }
-      } catch {}
-
-      return null;
-    }
-
-    function insertFigureInProse(containerEl, imgSrc, captionText) {
-      if (!containerEl || !imgSrc) return;
-      // Évite les doublons
-      containerEl.querySelectorAll('.editorial-figure').forEach(el => el.remove());
-
-      const fig = document.createElement('figure');
-      fig.className = 'editorial-figure';
-      fig.innerHTML = `
-        <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(captionText)}" loading="lazy" onerror="this.closest('figure').remove()" />
-        <figcaption>${escapeHtml(captionText)}</figcaption>
-      `;
-
-      // Insertion juste après le 1er paragraphe (pour préserver la lettrine et encadrer le texte suivant)
-      const paragraphs = containerEl.querySelectorAll('p');
-      if (paragraphs.length >= 2) {
-        paragraphs[0].insertAdjacentElement('afterend', fig);
-      } else {
-        containerEl.prepend(fig);
-      }
-    }
-
-    async function injectArticleWikiImage(item, containerId) {
-      const containerEl = document.getElementById(containerId);
-      if (!item || !containerEl) return;
-
-      if (!appState.wikiImagesCache) appState.wikiImagesCache = {};
-      const cacheKey = item.id;
-
-      // Si déjà en cache, affichage instantané
-      if (appState.wikiImagesCache[cacheKey]) {
-        const cached = appState.wikiImagesCache[cacheKey];
-        if (cached.src) insertFigureInProse(containerEl, cached.src, cached.caption);
-        return;
-      }
-
-      if (!navigator.onLine) return;
-
-      const preset = WIKI_PRESETS[item.id];
-      const query = item.wikiQuery || preset?.query || String(item.title || '').split(':')[0].trim();
-      const caption = item.imageCaption || preset?.caption || query;
-
-      let result = await fetchWikiImage(query, preset?.lang || 'fr');
-      if (!result) {
-        result = await fetchWikiImage(query, 'en');
-      }
-
-      if (result?.src) {
-        const finalCaption = caption || `${result.title} (Wikimédia)`;
-        appState.wikiImagesCache[cacheKey] = { src: result.src, caption: finalCaption };
-        saveState();
-        // Vérifie que l'utilisateur lit toujours cet article avant d'injecter
-        insertFigureInProse(containerEl, result.src, finalCaption);
-      }
-    }
 
     // =========================================================
     // 12. DÉMARRAGE DE L'APPLICATION
@@ -4590,6 +4442,28 @@ Réponds UNIQUEMENT en JSON valide avec exactement ${openQs.length} éléments d
         updateQuietReadingMode();
       }, 60);
     }, { passive: true });
+	
+	// Force le remplacement du logo par la flèche retour en lecture
+    function forceHeaderLogoToggle() {
+      const logoEl = document.getElementById('header-logo-img');
+      const backBtn = document.getElementById('header-back-btn');
+      const titleEl = document.getElementById('header-brand-title');
+      if (!logoEl || !backBtn) return;
+
+      const detailOpen =
+        (appState.activeSpace === 'livre' && bookOpenMode) ||
+        (appState.activeSpace === 'debats' && debateOpenMode) ||
+        (appState.activeSpace === 'pieces' && pieceOpenMode) ||
+        (appState.activeSpace === 'actus' && actuOpenMode);
+
+      logoEl.style.display = detailOpen ? 'none' : 'block';
+      backBtn.style.display = detailOpen ? 'flex' : 'none';
+      if (titleEl) titleEl.style.display = 'block';
+    }
+
+    syncHeaderBackButton = forceHeaderLogoToggle;
+    window.addEventListener('DOMContentLoaded', forceHeaderLogoToggle);
+    document.addEventListener('click', () => setTimeout(forceHeaderLogoToggle, 50));
 	
   </script>
 </body>
