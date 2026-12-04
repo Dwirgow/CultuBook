@@ -297,6 +297,52 @@
       pointer-events: none;
     }
 	
+	/* Illustration éditoriale intégrée dans le texte (habillage flottant) */
+    .editorial-figure {
+      margin: 0.35rem auto 1.25rem auto;
+      max-width: 240px;
+      border-radius: 0.9rem;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(255, 255, 255, 0.45);
+      box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.25);
+    }
+    .dark .editorial-figure {
+      background: rgba(15, 19, 28, 0.85);
+      border-color: rgba(245, 158, 11, 0.25);
+    }
+    @media (min-width: 520px) {
+      .editorial-figure {
+        float: right;
+        width: 220px;
+        max-width: 42%;
+        margin: 0.25rem 0 0.9rem 1.35rem;
+      }
+    }
+    .editorial-figure img {
+      display: block;
+      width: 100%;
+      max-height: 210px;
+      object-fit: cover;
+    }
+    .editorial-figure figcaption {
+      padding: 0.5rem 0.65rem;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 0.7rem;
+      line-height: 1.35;
+      font-style: italic;
+      color: #64748b;
+      border-top: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .dark .editorial-figure figcaption {
+      color: #94a3b8;
+      border-top-color: rgba(53, 64, 87, 0.6);
+    }
+    .dossier-prose h3,
+    .dossier-prose::after {
+      clear: both;
+    }
+	
   </style>
 </head>
 
@@ -2335,6 +2381,7 @@
       document.getElementById('book-author').textContent = book.author || '';
       document.getElementById('book-hook').textContent = book.hook || '';
       document.getElementById('book-content').innerHTML = book.contentHtml || '';
+	  injectArticleWikiImage(book, 'book-content');
 
       const summaryEl = document.getElementById('book-final-summary');
       if (summaryEl) {
@@ -3035,6 +3082,7 @@ let bookQuizReviews = [];
       document.getElementById('cap-title').textContent = cap.title;
       document.getElementById('cap-subtitle').textContent = cap.subtitle;
       document.getElementById('cap-content').innerHTML = cap.contentHtml;
+	  injectArticleWikiImage(cap, 'cap-content');
 
       const markBtn = document.getElementById('mark-cap-read-btn');
       if (markBtn) {
@@ -3097,6 +3145,7 @@ let bookQuizReviews = [];
 
       const contentEl = document.getElementById('actu-content');
       if (contentEl) contentEl.innerHTML = actu.contentHtml || '';
+	  injectArticleWikiImage(actu, 'actu-content');
 
       const factsEl = document.getElementById('actu-key-facts');
       if (factsEl) {
@@ -4282,6 +4331,112 @@ Réponds UNIQUEMENT en JSON valide avec exactement ${openQs.length} éléments d
           renderTodaySpace();
           setTimeout(() => checkAndAutoGenerateIfNeeded('aujourd-hui'), 400);
         }
+      }
+    }
+	
+	// =========================================================
+    // ILLUSTRATIONS WIKIPÉDIA / WIKIMÉDIA INTÉGRÉES AU TEXTE
+    // =========================================================
+    const WIKI_PRESETS = {
+      'book-chris-voss-1': { query: 'Federal Bureau of Investigation', lang: 'fr', caption: 'Négociation de crise et méthodes du FBI.' },
+      'cap-mincemeat-1943': { query: 'Opération Mincemeat', lang: 'fr', caption: 'Archives de l’Opération Mincemeat (1943).' },
+      'cap-biais-survivant': { query: 'Biais des survivants', lang: 'fr', caption: 'Schéma des impacts sur les bombardiers (Abraham Wald).' },
+      'cap-ambassadeurs-holbein': { query: 'Les Ambassadeurs (Holbein)', lang: 'fr', caption: 'Hans Holbein le Jeune, Les Ambassadeurs (1533).' },
+      'cap-mot-limoger-cassandre': { query: 'Joseph Joffre', lang: 'fr', caption: 'Le général Joseph Joffre en 1914.' },
+      'cap-bateau-thesee': { query: 'Bateau de Thésée', lang: 'fr', caption: 'Représentation antique du navire de Thésée.' },
+      'cap-bouclier-silicium-taiwan': { query: 'TSMC', lang: 'fr', caption: 'Fonderie de semi-conducteurs de pointe (TSMC).' },
+      'actu-riemann-nombres-premiers-ia-2026': { query: 'Hypothèse de Riemann', lang: 'fr', caption: 'Fonction zêta de Riemann et répartition des nombres premiers.' },
+      'actu-cop31-antalya-impasse-2026': { query: 'Antalya', lang: 'fr', caption: 'Antalya, hôte des négociations climatiques de la COP31.' },
+      'actu-equation-13-novembre-2026-demographie': { query: 'Population mondiale', lang: 'fr', caption: 'Évolution démographique et transition mondiale.' }
+    };
+
+    async function fetchWikiImage(query, lang = 'fr') {
+      const cleanQuery = String(query || '').trim();
+      if (!cleanQuery) return null;
+
+      // 1. Tentative par titre exact
+      const directUrl = `https://${lang}.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=500&titles=${encodeURIComponent(cleanQuery)}`;
+      try {
+        const r1 = await fetch(directUrl);
+        if (r1.ok) {
+          const d1 = await r1.json();
+          const pages = Object.values(d1?.query?.pages || {});
+          const found = pages.find(p => p?.thumbnail?.source);
+          if (found) {
+            return { src: found.thumbnail.source, title: found.title };
+          }
+        }
+      } catch {}
+
+      // 2. Repli par recherche Wikipédia
+      const searchUrl = `https://${lang}.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrsearch=${encodeURIComponent(cleanQuery)}&gsrlimit=4&prop=pageimages&piprop=thumbnail&pithumbsize=500`;
+      try {
+        const r2 = await fetch(searchUrl);
+        if (r2.ok) {
+          const d2 = await r2.json();
+          const pages = Object.values(d2?.query?.pages || {});
+          const found = pages.find(p => p?.thumbnail?.source);
+          if (found) {
+            return { src: found.thumbnail.source, title: found.title };
+          }
+        }
+      } catch {}
+
+      return null;
+    }
+
+    function insertFigureInProse(containerEl, imgSrc, captionText) {
+      if (!containerEl || !imgSrc) return;
+      // Évite les doublons
+      containerEl.querySelectorAll('.editorial-figure').forEach(el => el.remove());
+
+      const fig = document.createElement('figure');
+      fig.className = 'editorial-figure';
+      fig.innerHTML = `
+        <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(captionText)}" loading="lazy" onerror="this.closest('figure').remove()" />
+        <figcaption>${escapeHtml(captionText)}</figcaption>
+      `;
+
+      // Insertion juste après le 1er paragraphe (pour préserver la lettrine et encadrer le texte suivant)
+      const paragraphs = containerEl.querySelectorAll('p');
+      if (paragraphs.length >= 2) {
+        paragraphs[0].insertAdjacentElement('afterend', fig);
+      } else {
+        containerEl.prepend(fig);
+      }
+    }
+
+    async function injectArticleWikiImage(item, containerId) {
+      const containerEl = document.getElementById(containerId);
+      if (!item || !containerEl) return;
+
+      if (!appState.wikiImagesCache) appState.wikiImagesCache = {};
+      const cacheKey = item.id;
+
+      // Si déjà en cache, affichage instantané
+      if (appState.wikiImagesCache[cacheKey]) {
+        const cached = appState.wikiImagesCache[cacheKey];
+        if (cached.src) insertFigureInProse(containerEl, cached.src, cached.caption);
+        return;
+      }
+
+      if (!navigator.onLine) return;
+
+      const preset = WIKI_PRESETS[item.id];
+      const query = item.wikiQuery || preset?.query || String(item.title || '').split(':')[0].trim();
+      const caption = item.imageCaption || preset?.caption || query;
+
+      let result = await fetchWikiImage(query, preset?.lang || 'fr');
+      if (!result) {
+        result = await fetchWikiImage(query, 'en');
+      }
+
+      if (result?.src) {
+        const finalCaption = caption || `${result.title} (Wikimédia)`;
+        appState.wikiImagesCache[cacheKey] = { src: result.src, caption: finalCaption };
+        saveState();
+        // Vérifie que l'utilisateur lit toujours cet article avant d'injecter
+        insertFigureInProse(containerEl, result.src, finalCaption);
       }
     }
 
