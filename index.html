@@ -3802,21 +3802,30 @@ Réponds UNIQUEMENT en JSON valide :
       return Array.isArray(res) ? res : res?.reviews || null;
     }
 	
-    async function generateLiveActu() {
-      const existingTitles = Object.values(appState.actus).map(a => a.title).join(' | ');
+    async function generateLiveActu(forcedCount = null) {
+      const unreadCount = Object.values(appState.actus).filter(a => !appState.completedActus?.[a.id]).length;
+      const totalToGen = forcedCount !== null ? forcedCount : (unreadCount === 0 ? 3 : 1);
       const todayFr = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 
-      try {
-        setLoading(
-          true,
-          'Recherche des actualités du jour...',
-          'Vérification des sources en direct avec Google Search et rédaction du dossier factuel...',
-          50
-        );
+      let addedCount = 0;
+      let lastTitle = '';
 
-        const prompt = `Nous sommes le ${todayFr}. Tu es un grand journaliste d'investigation scientifique et géopolitique au style précis, factuel et captivant comme un polar documentaire.
+      try {
+        for (let i = 1; i <= totalToGen; i++) {
+          const existingTitles = Object.values(appState.actus).map(a => a.title).join(' | ');
+          const progressStart = Math.round(((i - 1) / totalToGen) * 100) + 15;
+          const progressEnd = Math.round((i / totalToGen) * 100) - 5;
+
+          setLoading(
+            true,
+            totalToGen > 1 ? `Actualités (${i}/${totalToGen})...` : 'Recherche des actualités du jour...',
+            `Vérification des sources (${i}/${totalToGen}) et rédaction du dossier factuel...`,
+            Math.min(progressStart, 85)
+          );
+
+          const prompt = `Nous sommes le ${todayFr}. Tu es un grand journaliste d'investigation scientifique et géopolitique au style précis, factuel et captivant comme un polar documentaire.
 Utilise Google Search pour trouver une véritable actualité majeure et vérifiée du jour ou des derniers jours (avancée scientifique, IA, mathématiques, espace ou événement mondial marquant).
-Évite de répéter exactement ces dossiers déjà présents : [${existingTitles}].
+Varie les domaines et évite absolument de répéter ces dossiers déjà présents : [${existingTitles}].
 
 CONSIGNES IMPÉRATIVES :
 1. 100 % FACTUEL : Dates exactes, noms des chercheurs, institutions, pays, chiffres vérifiés. N'invente aucun fait.
@@ -3839,42 +3848,60 @@ Réponds UNIQUEMENT avec un objet JSON valide respectant strictement ce schéma 
   "contentHtml": "<p class=\\"dropcap\\">...</p><p>...</p><p>...</p><p>...</p>"
 }`;
 
-        let parsed = null;
-        let sources = [];
-        try {
-          const searchRes = await callGeminiJSON(prompt, true);
-          parsed = searchRes.parsed;
-          sources = searchRes.sources || [];
-        } catch (searchErr) {
-          console.warn('Recherche Google Search échouée pour Actus, bascule en mode JSON strict :', searchErr);
-          parsed = await callGeminiJSON(prompt, false);
-          sources = [];
+          let parsed = null;
+          let sources = [];
+          try {
+            const searchRes = await callGeminiJSON(prompt, true);
+            parsed = searchRes.parsed;
+            sources = searchRes.sources || [];
+          } catch (searchErr) {
+            console.warn(`Recherche Google Search échouée (${i}/${totalToGen}), bascule en JSON strict :`, searchErr);
+            parsed = await callGeminiJSON(prompt, false);
+            sources = [];
+          }
+
+          setLoading(
+            true,
+            totalToGen > 1 ? `Actualités (${i}/${totalToGen})...` : 'Mise sous presse...',
+            'Ajout des sources vérifiées...',
+            Math.min(progressEnd, 95)
+          );
+
+          const newId = 'actu-' + Date.now() + '-' + i;
+          const groupVal = parsed.group === 'monde' ? 'monde' : 'sciences';
+
+          const newActu = {
+            id: newId,
+            group: groupVal,
+            categoryLabel: parsed.categoryLabel || (groupVal === 'monde' ? '🌍 Monde' : '🔬 Sciences & IA'),
+            dateLabel: parsed.dateLabel || todayFr,
+            readTime: parsed.readTime || '4 min de lecture',
+            title: parsed.title || 'Nouvelle dépêche vérifiée',
+            subtitle: parsed.subtitle || '',
+            keyFacts: Array.isArray(parsed.keyFacts) ? parsed.keyFacts.slice(0, 4) : [],
+            contentHtml: parsed.contentHtml || '<p>Dossier généré.</p>',
+            sources: sources || []
+          };
+
+          appState.actus[newId] = newActu;
+          addedCount++;
+          lastTitle = newActu.title;
+          saveState();
+          refreshUIAfterBackgroundGen('actus');
         }
-        setLoading(true, 'Mise sous presse...', 'Ajout des sources vérifiées...', 90);
 
-        const newId = 'actu-' + Date.now();
-        const groupVal = parsed.group === 'monde' ? 'monde' : 'sciences';
-
-        const newActu = {
-          id: newId,
-          group: groupVal,
-          categoryLabel: parsed.categoryLabel || (groupVal === 'monde' ? '🌍 Monde' : '🔬 Sciences & IA'),
-          dateLabel: parsed.dateLabel || todayFr,
-          readTime: parsed.readTime || '4 min de lecture',
-          title: parsed.title || 'Nouvelle dépêche vérifiée',
-          subtitle: parsed.subtitle || '',
-          keyFacts: Array.isArray(parsed.keyFacts) ? parsed.keyFacts.slice(0, 4) : [],
-          contentHtml: parsed.contentHtml || '<p>Dossier généré.</p>',
-          sources: sources || []
-        };
-
-        appState.actus[newId] = newActu;
-		saveState();
-		refreshUIAfterBackgroundGen('actus');
-        showToast(`Nouvelle actualité ajoutée : « ${newActu.title} »`, 'success');
+        if (addedCount > 1) {
+          showToast(`${addedCount} nouvelles actualités ajoutées !`, 'success');
+        } else if (addedCount === 1) {
+          showToast(`Nouvelle actualité ajoutée : « ${lastTitle} »`, 'success');
+        }
       } catch (err) {
         console.warn('Génération IA interrompue :', err);
-        showToast("Nouveau dossier indisponible pour l'instant.", 'info');
+        if (addedCount > 0) {
+          showToast(`${addedCount} actualité${addedCount > 1 ? 's' : ''} ajoutée${addedCount > 1 ? 's' : ''} avant interruption.`, 'info');
+        } else {
+          showToast("Nouveau dossier indisponible pour l'instant.", 'info');
+        }
       } finally {
         setLoading(false);
       }
