@@ -1845,18 +1845,17 @@
       }
       return false; // Masquée dans Aujourd'hui, Archives, listes et Quiz
     }
-// =========================================================
-    // REPRISE AUTOMATIQUE DE POSITION DE LECTURE
+	
+	// =========================================================
+    // REPRISE AUTOMATIQUE DE POSITION DE LECTURE (LIVRES UNIQUEMENT)
     // =========================================================
     let isRestoringScroll = false;
     let scrollSaveTimer = null;
 
     function getActiveReadingKey() {
-      if (!isCurrentlyReadingArticle()) return null;
-      if (appState.activeSpace === 'livre') return `book:${appState.currentBookId}`;
-      if (appState.activeSpace === 'debats') return `debate:${appState.currentDebateId}`;
-      if (appState.activeSpace === 'pieces') return `capsule:${appState.currentCapsuleId}`;
-      if (appState.activeSpace === 'actus') return `actu:${appState.currentActuId}`;
+      if (appState.activeSpace === 'livre' && bookOpenMode && appState.bookSubView === 'read' && appState.currentBookId) {
+        return `book:${appState.currentBookId}`;
+      }
       return null;
     }
 
@@ -1865,43 +1864,51 @@
       const key = getActiveReadingKey();
       if (!key) return;
       const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-      if (docHeight <= 120) return;
-      const ratio = (window.scrollY || document.documentElement.scrollTop) / docHeight;
+      if (docHeight <= 100) return;
+      const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+      const ratio = scrollTop / docHeight;
       if (!appState.readingPositions) appState.readingPositions = {};
 
-      if (ratio > 0.04 && ratio < 0.94) {
+      if (ratio > 0.03 && ratio < 0.95) {
         appState.readingPositions[key] = Number(ratio.toFixed(4));
-      } else if (ratio >= 0.94) {
-        delete appState.readingPositions[key]; // Lecture arrivée au bout : on repartira d'en haut la prochaine fois
+        saveState();
+      } else if (ratio >= 0.95) {
+        delete appState.readingPositions[key];
+        saveState();
       }
-      saveState();
     }
 
     function restoreReadingPositionOrTop(type, id) {
-      const key = `${type}:${id}`;
+      if (type !== 'book') {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        return;
+      }
+
+      const key = `book:${id}`;
       const savedRatio = appState.readingPositions?.[key];
-      if (savedRatio && savedRatio > 0.04) {
+      if (savedRatio && savedRatio > 0.03) {
         isRestoringScroll = true;
-        requestAnimationFrame(() => {
-          setTimeout(() => {
-            const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-            if (docHeight > 120) {
-              window.scrollTo({ top: Math.round(docHeight * savedRatio), behavior: 'smooth' });
-              showToast(`Reprise de votre lecture à ${Math.round(savedRatio * 100)} %`);
-            }
-            setTimeout(() => { isRestoringScroll = false; }, 450);
-          }, 60);
-        });
+        setTimeout(() => {
+          const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+          if (docHeight > 100) {
+            window.scrollTo({ top: Math.round(docHeight * savedRatio), behavior: 'instant' });
+            showToast(`Reprise de votre lecture à ${Math.round(savedRatio * 100)} %`);
+          }
+          setTimeout(() => { isRestoringScroll = false; }, 600);
+        }, 120);
       } else {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.scrollTo({ top: 0, behavior: 'instant' });
       }
     }
 
-    function getReadingProgressBadgeHtml(type, id) {
-      const ratio = appState.readingPositions?.[`${type}:${id}`];
-      if (!ratio || ratio <= 0.04) return '';
-      return `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-ambre-500/20 text-amber-800 dark:text-ambre-300">Reprendre (${Math.round(ratio * 100)} %)</span>`;
+    function getReadingProgressBadgeHtml() {
+      return '';
     }
+
+    // Sauvegarde automatique si vous quittez ou mettez l'appli en arrière-plan
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) saveCurrentReadingPosition();
+    });
 
     // =========================================================
     // RÉVISION ESPACÉE (J+7, J+30, J+90) DANS AUJOURD'HUI
@@ -3310,7 +3317,7 @@ let bookQuizReviews = [];
       if (globalSummaryEl) {
         globalSummaryEl.innerHTML = `
           <div class="flex items-center justify-between gap-2 pb-3 border-b border-papier-200 dark:border-noir-800">
-            <h3 class="font-display text-lg sm:text-xl font-extrabold text-papier-900 dark:text-white">Avancement</h3>
+            <h3 class="font-display text-3xl sm:text-4xl font-extrabold text-papier-900 dark:text-white">Avancement</h3>
             <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">${totalRead} / ${totalItems} dossiers</span>
           </div>
 
