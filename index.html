@@ -310,9 +310,14 @@
   <!-- En-tête minimaliste (uniquement logo + réglages essentiels) -->
   <header class="sticky top-0 z-40 backdrop-blur-md bg-papier-50/95 dark:bg-noir-950/95 border-b border-papier-200 dark:border-noir-800">
     <div class="w-full px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 cursor-pointer group" onclick="switchSpace('aujourd-hui')">
-        <img id="header-logo-img" src="./icon-512.png" alt="Logo Filecture" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl object-cover shadow-md shrink-0 group-active:scale-95 transition" />
-        <h1 class="font-display font-bold text-lg sm:text-xl tracking-tight text-papier-900 dark:text-white">Filecture</h1>
+      <div class="flex items-center gap-2">
+        <img id="header-logo-img" onclick="switchSpace('aujourd-hui')" src="./icon-512.png" alt="Logo Filecture" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl object-cover shadow-md shrink-0 cursor-pointer active:scale-95 transition" />
+        <h1 id="header-brand-title" onclick="switchSpace('aujourd-hui')" class="cursor-pointer font-display font-bold text-lg sm:text-xl tracking-tight text-papier-900 dark:text-white">Filecture</h1>
+        <button type="button" id="header-back-btn" onclick="triggerActiveBackNavigation()" aria-label="Retour" title="Retour" class="hidden p-2 rounded-xl bg-papier-100 dark:bg-noir-800 hover:bg-papier-200 dark:hover:bg-noir-700 border border-papier-200 dark:border-noir-700 text-papier-900 dark:text-white transition active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+          </svg>
+        </button>
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2">
@@ -430,11 +435,7 @@
 
       <!-- Vue 2 : Livre ouvert en grand (Lecture + Quiz) -->
       <div id="book-detail-view" class="hidden space-y-6">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <button type="button" onclick="closeBookDetail()" class="dynamic-back-btn px-5 py-3 rounded-xl text-sm sm:text-base font-bold bg-papier-200 dark:bg-noir-800 hover:border-ambre-500 border border-transparent text-papier-900 dark:text-white transition">
-            ← Retour aux livres
-          </button>
-
+        <div class="flex items-center justify-center">
           <!-- Bascule Lecture / Quiz -->
           <div class="inline-flex p-1 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800">
             <button type="button" id="btn-book-sub-read" onclick="switchBookSubView('read')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-ambre-500 text-noir-950 transition">
@@ -448,20 +449,21 @@
 
         <!-- Sous-vue 1 : Lecture complète du livre + Encart unique de synthèse finale -->
         <article id="book-read-view" class="rounded-3xl bg-papier-100/85 dark:bg-noir-900/95 border border-papier-200 dark:border-noir-800 p-6 sm:p-9 shadow-xl space-y-6">
-          <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-papier-200 dark:border-noir-800">
-            <div class="flex items-center gap-2.5 text-xs text-slate-600 dark:text-slate-400">
-              <span id="book-date"></span>
-              <span id="book-read-time"></span>
-            </div>
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-papier-200/80 dark:border-noir-800">
+            <span id="book-category-badge" class="text-[11px] seal-stamp font-bold text-amber-800 dark:text-ambre-400"></span>
             <button type="button" onclick="toggleFavorite('book', appState.currentBookId)" id="fav-book-btn" title="Ajouter aux favoris" aria-label="Favoris" class="w-9 h-9 rounded-lg border border-papier-200 dark:border-noir-700 bg-papier-50 dark:bg-noir-800 hover:border-ambre-500 transition flex items-center justify-center text-base">
               ☆
             </button>
           </div>
 
-          <header class="space-y-2.5">
+          <header class="text-center max-w-2xl mx-auto pt-2 pb-3 space-y-3">
             <h3 id="book-title" class="font-display text-2xl sm:text-4xl font-extrabold text-papier-900 dark:text-white leading-tight"></h3>
             <p id="book-author" class="text-sm sm:text-base font-medium text-amber-800 dark:text-ambre-400"></p>
-            <p id="book-hook" class="pt-2 text-sm sm:text-base italic font-serif text-slate-600 dark:text-slate-300"></p>
+            <div class="flex items-center justify-center text-xs font-medium text-slate-500 dark:text-slate-400">
+              <span id="book-read-time"></span>
+            </div>
+            <p id="book-hook" class="pt-1 text-sm sm:text-base italic font-serif text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+            <div class="w-12 h-0.5 bg-ambre-500/70 mx-auto rounded-full mt-4"></div>
           </header>
 
           <div id="book-content" class="adjustable-prose dossier-prose font-serif text-lg text-papier-800 dark:text-slate-200"></div>
@@ -474,10 +476,7 @@
             </div>
           </div>
 
-          <div class="pt-4 flex flex-wrap items-center justify-between gap-3">
-            <button type="button" onclick="closeBookDetail()" class="dynamic-back-btn px-5 py-3 rounded-xl text-xs sm:text-sm font-bold bg-papier-200 dark:bg-noir-800 hover:border-ambre-500 border border-transparent text-papier-900 dark:text-white transition">
-              ← Retour aux livres
-            </button>
+          <div class="pt-4 flex justify-end">
             <button type="button" onclick="switchBookSubView('quiz')" class="px-6 py-3 rounded-2xl font-bold text-sm bg-ambre-500 hover:bg-ambre-400 text-noir-950 shadow-lg transition">
               Passer au Quiz de compréhension (3 questions ouvertes) →
             </button>
@@ -503,9 +502,6 @@
 
           <div class="pt-4 flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="closeBookDetail()" class="dynamic-back-btn px-4 py-3 rounded-xl text-xs sm:text-sm font-bold bg-papier-200 dark:bg-noir-800 hover:border-ambre-500 border border-transparent transition">
-                ← Retour aux livres
-              </button>
               <button type="button" onclick="switchBookSubView('read')" class="px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold bg-papier-50 dark:bg-noir-950 border border-papier-200 dark:border-noir-700">
                 Revoir le résumé
               </button>
@@ -568,11 +564,7 @@
 
       <!-- Vue 2 : Débat ouvert en grand (Arguments + Quiz 2 questions) -->
       <div id="debate-detail-view" class="hidden space-y-6">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <button type="button" onclick="closeDebateDetail()" class="dynamic-back-btn px-5 py-3 rounded-xl text-sm sm:text-base font-bold bg-papier-200 dark:bg-noir-800 hover:border-ambre-500 border border-transparent text-papier-900 dark:text-white transition">
-            ← Retour aux débats
-          </button>
-
+        <div class="flex items-center justify-center">
           <!-- Bascule Arguments / Quiz -->
           <div class="inline-flex p-1 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800">
             <button type="button" id="btn-debate-sub-read" onclick="switchDebateSubView('read')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-ambre-500 text-noir-950 transition">
@@ -586,19 +578,20 @@
 
         <!-- Sous-vue 1 : Lecture du débat contradictoire -->
         <article id="debate-read-view" class="rounded-3xl bg-papier-100/85 dark:bg-noir-900/95 border border-papier-200 dark:border-noir-800 p-6 sm:p-9 shadow-xl space-y-6">
-          <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-papier-200 dark:border-noir-800">
-            <div class="flex flex-wrap items-center gap-2.5 text-xs">
-              <span id="debate-category" class="font-bold text-sky-700 dark:text-sky-400"></span>
-              <span id="debate-read-time" class="text-slate-600 dark:text-slate-400"></span>
-            </div>
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-papier-200/80 dark:border-noir-800">
+            <span id="debate-category" class="text-[11px] seal-stamp font-bold text-sky-700 dark:text-sky-400"></span>
             <button type="button" onclick="toggleFavorite('debate', appState.currentDebateId)" id="fav-debate-btn" title="Ajouter aux favoris" aria-label="Favoris" class="w-9 h-9 rounded-lg border border-papier-200 dark:border-noir-700 bg-papier-50 dark:bg-noir-800 hover:border-ambre-500 transition flex items-center justify-center text-base">
               ☆
             </button>
           </div>
 
-          <header class="space-y-3">
+          <header class="text-center max-w-2xl mx-auto pt-2 pb-3 space-y-3">
             <h3 id="debate-title" class="font-display text-2xl sm:text-4xl font-extrabold text-papier-900 dark:text-white leading-tight"></h3>
-            <p id="debate-context" class="adjustable-prose font-serif text-base sm:text-lg text-slate-700 dark:text-slate-300 leading-relaxed"></p>
+            <div class="flex items-center justify-center text-xs font-medium text-slate-500 dark:text-slate-400">
+              <span id="debate-read-time"></span>
+            </div>
+            <p id="debate-context" class="adjustable-prose font-serif text-sm sm:text-base italic text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+            <div class="w-12 h-0.5 bg-sky-500/70 mx-auto rounded-full mt-4"></div>
           </header>
 
           <!-- Filtre rapide Tous / Pour / Contre -->
@@ -640,10 +633,7 @@
             </div>
           </div>
 		  
-          <div class="pt-5 border-t border-papier-200 dark:border-noir-800 flex flex-wrap items-center justify-between gap-3">
-            <button type="button" onclick="closeDebateDetail()" class="dynamic-back-btn px-5 py-3 rounded-xl text-xs sm:text-sm font-bold bg-papier-200 dark:bg-noir-800 hover:border-ambre-500 border border-transparent text-papier-900 dark:text-white transition">
-              ← Retour aux débats
-            </button>
+          <div class="pt-5 border-t border-papier-200 dark:border-noir-800 flex justify-end">
             <button type="button" onclick="switchDebateSubView('quiz')" class="px-6 py-3 rounded-2xl font-bold text-sm bg-ambre-500 hover:bg-ambre-400 text-noir-950 shadow-lg transition">
               Passer au Quiz de compréhension (2 questions ouvertes) →
             </button>
@@ -669,9 +659,6 @@
 
           <div class="pt-4 flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="closeDebateDetail()" class="dynamic-back-btn px-4 py-3 rounded-xl text-xs sm:text-sm font-bold bg-papier-200 dark:bg-noir-800 hover:border-ambre-500 border border-transparent transition">
-                ← Retour aux débats
-              </button>
               <button type="button" onclick="switchDebateSubView('read')" class="px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold bg-papier-50 dark:bg-noir-950 border border-papier-200 dark:border-noir-700">
                 Revoir les arguments
               </button>
@@ -706,32 +693,29 @@
       </div>
 
       <!-- Vue 2 : Dossier complet en grand (affiché uniquement au clic) -->
-      <article id="piece-reader-card" class="hidden rounded-3xl bg-papier-100/85 dark:bg-noir-900/95 border border-papier-200 dark:border-noir-800 p-6 sm:p-9 shadow-xl space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-papier-200 dark:border-noir-800">
-          <button type="button" onclick="closeCapsuleDetail()" class="dynamic-back-btn px-4 py-2 rounded-xl text-sm font-bold bg-papier-200 dark:bg-noir-800 hover:border-ambre-500 border border-transparent text-papier-900 dark:text-white transition">
-            ← Retour à la culture
-          </button>
-
-          <div class="flex items-center gap-2.5">
-            <span id="cap-date" class="text-xs text-slate-600 dark:text-slate-400"></span>
-            <span id="cap-read-time" class="text-xs text-slate-600 dark:text-slate-400"></span>
+      <!-- Vue 2 : Dossier complet en grand -->
+      <article id="piece-reader-card" class="hidden rounded-3xl bg-papier-100/85 dark:bg-noir-900/95 border border-papier-200 dark:border-noir-800 p-6 sm:p-9 shadow-xl space-y-6">
+        <div class="flex items-center justify-between gap-2 pb-3 border-b border-papier-200/80 dark:border-noir-800">
+          <span id="cap-rubrique-badge" class="text-[11px] seal-stamp font-bold text-rose-700 dark:text-rose-400"></span>
+          <div class="flex items-center gap-2">
             <button type="button" onclick="toggleFavorite('capsule', appState.currentCapsuleId)" id="fav-capsule-btn" title="Ajouter aux favoris" aria-label="Favoris" class="w-9 h-9 rounded-lg border border-papier-200 dark:border-noir-700 bg-papier-50 dark:bg-noir-800 hover:border-ambre-500 transition flex items-center justify-center text-base">
               ☆
             </button>
           </div>
         </div>
 
-        <header class="space-y-2">
+        <header class="text-center max-w-2xl mx-auto pt-2 pb-3 space-y-3">
           <h3 id="cap-title" class="font-display text-2xl sm:text-4xl font-extrabold text-papier-900 dark:text-white leading-tight"></h3>
-          <p id="cap-subtitle" class="text-sm sm:text-base italic font-serif text-slate-600 dark:text-slate-300"></p>
+          <div class="flex items-center justify-center text-xs font-medium text-slate-500 dark:text-slate-400">
+            <span id="cap-read-time"></span>
+          </div>
+          <p id="cap-subtitle" class="text-sm sm:text-base italic font-serif text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+          <div class="w-12 h-0.5 bg-rose-500/70 mx-auto rounded-full mt-4"></div>
         </header>
 
         <div id="cap-content" class="adjustable-prose dossier-prose font-serif text-lg text-papier-800 dark:text-slate-200"></div>
 
-        <div class="pt-6 border-t border-papier-200 dark:border-noir-800 flex flex-wrap items-center justify-between gap-3">
-          <button type="button" onclick="closeCapsuleDetail()" class="dynamic-back-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-papier-200 dark:bg-noir-800 hover:border-ambre-500 border border-transparent text-papier-900 dark:text-white transition">
-            ← Retour à la culture
-          </button>
+        <div class="pt-6 border-t border-papier-200 dark:border-noir-800 flex justify-end">
           <button type="button" id="mark-cap-read-btn" onclick="toggleCapsuleReadStatus()" class="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-ambre-500 hover:bg-ambre-400 text-noir-950 shadow-md transition">
             ✓ Classer cette pièce
           </button>
@@ -742,13 +726,16 @@
     <!-- ===================================================================== -->
     <!-- ESPACE 3 : ACTUS — ACTUALITÉS DU JOUR (LISTE PUIS LECTURE AU CLIC)    -->
     <!-- ===================================================================== -->
+    <!-- ===================================================================== -->
+    <!-- ESPACE 3 : ACTUS — ACTUALITÉS DU JOUR (LISTE PUIS LECTURE AU CLIC)    -->
+    <!-- ===================================================================== -->
     <section id="space-actus" class="hidden space-y-6">
 
       <!-- Vue 1 : Titre + Liste des résumés uniquement -->
       <div id="actus-list-view" class="space-y-5">
         <div class="flex items-center justify-between gap-3 pb-3 border-b border-papier-200 dark:border-noir-800">
           <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-papier-900 dark:text-white">Actualités du Jour</h2>
-          <button onclick="generateLiveActu()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-700 hover:border-ambre-500 transition">
+          <button type="button" onclick="generateLiveActu()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-700 hover:border-ambre-500 transition">
             ↻ Actualiser
           </button>
         </div>
@@ -756,25 +743,24 @@
         <div id="actus-cards-grid" class="space-y-3.5"></div>
       </div>
 
-      <!-- Vue 2 : Article complet en grand (affiché uniquement au clic) -->
-      <article id="actu-reader-card" class="hidden rounded-3xl bg-papier-100/85 dark:bg-noir-900/95 border border-papier-200 dark:border-noir-800 p-6 sm:p-9 shadow-xl space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-papier-200 dark:border-noir-800">
-          <button type="button" onclick="closeActuDetail()" class="dynamic-back-btn px-4 py-2 rounded-xl text-sm font-bold bg-papier-200 dark:bg-noir-800 hover:border-ambre-500 border border-transparent text-papier-900 dark:text-white transition">
-            ← Retour aux actualités
-          </button>
-
-          <div class="flex items-center gap-2.5">
-            <span id="actu-date" class="text-xs font-semibold text-amber-800 dark:text-ambre-400"></span>
-            <span id="actu-read-time" class="text-xs text-slate-600 dark:text-slate-400"></span>
-            <button onclick="toggleFavorite('actu', appState.currentActuId)" id="fav-actu-btn" title="Ajouter aux favoris" aria-label="Favoris" class="w-9 h-9 rounded-lg border border-papier-200 dark:border-noir-700 bg-papier-50 dark:bg-noir-800 hover:border-ambre-500 transition flex items-center justify-center text-base">
+      <!-- Vue 2 : Article complet en grand (Proposition B centrée, sans date ni bouton retour interne) -->
+      <article id="actu-reader-card" class="hidden rounded-3xl bg-papier-100/85 dark:bg-noir-900/95 border border-papier-200 dark:border-noir-800 p-6 sm:p-9 shadow-xl space-y-6">
+        <div class="flex items-center justify-between gap-2 pb-3 border-b border-papier-200/80 dark:border-noir-800">
+          <span id="actu-category-badge" class="text-[11px] seal-stamp font-bold text-emerald-700 dark:text-emerald-400"></span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="toggleFavorite('actu', appState.currentActuId)" id="fav-actu-btn" title="Ajouter aux favoris" aria-label="Favoris" class="w-9 h-9 rounded-lg border border-papier-200 dark:border-noir-700 bg-papier-50 dark:bg-noir-800 hover:border-ambre-500 transition flex items-center justify-center text-base">
               ☆
             </button>
           </div>
         </div>
 
-        <header class="space-y-2">
+        <header class="text-center max-w-2xl mx-auto pt-2 pb-3 space-y-3">
           <h3 id="actu-title" class="font-display text-2xl sm:text-4xl font-extrabold text-papier-900 dark:text-white leading-tight"></h3>
-          <p id="actu-subtitle" class="text-sm sm:text-base italic font-serif text-slate-600 dark:text-slate-300"></p>
+          <div class="flex items-center justify-center text-xs font-medium text-slate-500 dark:text-slate-400">
+            <span id="actu-read-time"></span>
+          </div>
+          <p id="actu-subtitle" class="text-sm sm:text-base italic font-serif text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+          <div class="w-12 h-0.5 bg-emerald-500/70 mx-auto rounded-full mt-4"></div>
         </header>
 
         <!-- Synthèse factuelle immédiate (Les 3 faits clés) -->
@@ -788,16 +774,13 @@
 
         <!-- Sources vérifiées issues du Web -->
         <div id="actu-sources-wrapper" class="hidden pt-4 border-t border-papier-200 dark:border-noir-800 space-y-2">
-          <div class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Sources & Références vérifiées</div>
+          <div class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Sources &amp; Références vérifiées</div>
           <div id="actu-sources-list" class="flex flex-wrap gap-2"></div>
         </div>
 
         <!-- Pied de dépêche : classer comme lue -->
-        <div class="pt-6 border-t border-papier-200 dark:border-noir-800 flex flex-wrap items-center justify-between gap-3">
-          <button type="button" onclick="closeActuDetail()" class="dynamic-back-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-papier-200 dark:bg-noir-800 hover:border-ambre-500 border border-transparent text-papier-900 dark:text-white transition">
-            ← Retour aux actualités
-          </button>
-          <button id="mark-actu-read-btn" onclick="toggleActuReadStatus()" class="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-ambre-500 hover:bg-ambre-400 text-noir-950 shadow-md transition">
+        <div class="pt-6 border-t border-papier-200 dark:border-noir-800 flex justify-end">
+          <button type="button" id="mark-actu-read-btn" onclick="toggleActuReadStatus()" class="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-ambre-500 hover:bg-ambre-400 text-noir-950 shadow-md transition">
             ✓ Classer cette actualité
           </button>
         </div>
@@ -1458,12 +1441,33 @@
       'archives': '← Retour aux archives'
     };
 
-    function syncBackButtonsLabels(defaultSpace) {
-      const target = returnOriginSpace || defaultSpace;
-      const label = BACK_LABELS_BY_SPACE[target] || '← Retour';
-      document.querySelectorAll(`#space-${defaultSpace} .dynamic-back-btn`).forEach(btn => {
-        btn.textContent = label;
-      });
+   function isAnyDetailOpen() {
+      return (
+        (appState.activeSpace === 'livre' && bookOpenMode) ||
+        (appState.activeSpace === 'debats' && debateOpenMode) ||
+        (appState.activeSpace === 'pieces' && pieceOpenMode) ||
+        (appState.activeSpace === 'actus' && actuOpenMode)
+      );
+    }
+
+    function syncHeaderBackButton() {
+      const titleEl = document.getElementById('header-brand-title');
+      const backBtn = document.getElementById('header-back-btn');
+      if (!titleEl || !backBtn) return;
+      const detailOpen = isAnyDetailOpen();
+      titleEl.classList.toggle('hidden', detailOpen);
+      backBtn.classList.toggle('hidden', !detailOpen);
+    }
+
+    function syncBackButtonsLabels() {
+      syncHeaderBackButton();
+    }
+
+    function triggerActiveBackNavigation() {
+      if (appState.activeSpace === 'livre' && bookOpenMode) closeBookDetail();
+      else if (appState.activeSpace === 'debats' && debateOpenMode) closeDebateDetail();
+      else if (appState.activeSpace === 'pieces' && pieceOpenMode) closeCapsuleDetail();
+      else if (appState.activeSpace === 'actus' && actuOpenMode) closeActuDetail();
     }
 
     function navigateBackFromDetail(defaultSpace, closeFlagCallback, renderCallback) {
@@ -1476,14 +1480,14 @@
         returnOriginSpace = null;
         renderCallback();
       }
+      syncHeaderBackButton();
       window.scrollTo({ top: 0, behavior: 'smooth' });
-	  setTimeout(() => {
+      setTimeout(() => {
         if (typeof checkAndAutoGenerateIfNeeded === 'function') {
           checkAndAutoGenerateIfNeeded(appState.activeSpace);
         }
       }, 250);
     }
-    let deferredInstallPrompt = null;
 
     function loadState() {
       try {
@@ -2272,9 +2276,8 @@
       document.getElementById('book-read-view').classList.toggle('hidden', isQuiz);
       document.getElementById('book-quiz-view').classList.toggle('hidden', !isQuiz);
 
-      const todayLabel = book.dateLabel || new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
-      const dateEl = document.getElementById('book-date');
-      if (dateEl) dateEl.textContent = `📅 ${todayLabel}`;
+      const catEl = document.getElementById('book-category-badge');
+      if (catEl) catEl.textContent = book.category || 'Livre • Non-fiction';
       document.getElementById('book-read-time').textContent = `⏱️ ${book.readTime || '12 min de lecture'}`;
 
       document.getElementById('book-title').textContent = book.title;
@@ -2826,6 +2829,7 @@ let bookQuizReviews = [];
         .filter(a => !appState.completedActus?.[a.id])
         .reverse();
       const grid = document.getElementById('actus-cards-grid');
+      if (!grid) return;
 
       if (unreadActus.length === 0) {
         grid.innerHTML = `
@@ -2838,19 +2842,19 @@ let bookQuizReviews = [];
         `;
       } else {
         grid.innerHTML = unreadActus.map(a => `
-     <div onclick="openActuDetail('${a.id}')" class="cursor-pointer w-full text-left p-5 sm:p-6 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 hover:border-ambre-500 transition space-y-2.5">
-       <div class="flex items-center justify-between gap-2 text-xs">
-         <span class="font-bold text-emerald-700 dark:text-emerald-400">${escapeHtml(a.categoryLabel || 'Actualité')} • ${escapeHtml(a.dateLabel || '')}</span>
-         <div class="flex items-center gap-2">
-           ${getReadingProgressBadgeHtml('actu', a.id)}
-           <span class="text-slate-500 dark:text-slate-400">${escapeHtml(a.readTime || '4 min')}</span>
-           <button type="button" onclick="requestDeleteItem(event, 'actu', '${a.id}')" title="Supprimer" class="px-2 py-1 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition">🗑️</button>
-         </div>
-       </div>
-       <h3 class="font-display font-bold text-lg sm:text-xl text-papier-900 dark:text-white leading-snug">${escapeHtml(a.title)}</h3>
-       <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(a.subtitle || '')}</p>
-     </div>
-   `).join('');
+          <div onclick="openActuDetail('${a.id}')" class="cursor-pointer w-full text-left p-5 sm:p-6 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 hover:border-ambre-500 transition space-y-2.5">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="font-bold text-emerald-700 dark:text-emerald-400">${escapeHtml(a.categoryLabel || 'Actualité')}</span>
+              <div class="flex items-center gap-2">
+                ${getReadingProgressBadgeHtml('actu', a.id)}
+                <span class="text-slate-500 dark:text-slate-400">${escapeHtml(a.readTime || '4 min')}</span>
+                <button type="button" onclick="requestDeleteItem(event, 'actu', '${a.id}')" title="Supprimer" class="px-2 py-1 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition">🗑️</button>
+              </div>
+            </div>
+            <h3 class="font-display font-bold text-lg sm:text-xl text-papier-900 dark:text-white leading-snug">${escapeHtml(a.title)}</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(a.subtitle || '')}</p>
+          </div>
+        `).join('');
       }
 
       updateReadingProgress();
@@ -2972,10 +2976,9 @@ let bookQuizReviews = [];
       appState.currentCapsuleId = cap.id;
 
       const isDone = Boolean(appState.completedCapsules[cap.id]);
-      const capDateEl = document.getElementById('cap-date');
-      if (capDateEl) {
-        capDateEl.textContent = `📅 ${cap.dateLabel || new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}`;
-      }
+      const rubMeta = RUBRIQUES_META.find(r => r.id === cap.rubriqueId) || RUBRIQUES_META[0];
+      const capRubBadge = document.getElementById('cap-rubrique-badge');
+      if (capRubBadge) capRubBadge.textContent = rubMeta.title;
       document.getElementById('cap-read-time').textContent = `⏱️ ${cap.readTime || '4 min de lecture'}`;
 
       document.getElementById('cap-title').textContent = cap.title;
@@ -3028,33 +3031,48 @@ let bookQuizReviews = [];
       appState.currentActuId = actu.id;
 
       const isDone = Boolean(appState.completedActus?.[actu.id]);
-      document.getElementById('actu-date').textContent = actu.dateLabel ? `📅 ${actu.dateLabel}` : '';
-      document.getElementById('actu-read-time').textContent = `⏱️ ${actu.readTime || '4 min de lecture'}`;
 
-      document.getElementById('actu-title').textContent = actu.title;
-      document.getElementById('actu-subtitle').textContent = actu.subtitle || '';
-      document.getElementById('actu-content').innerHTML = actu.contentHtml || '';
+      const actuCatEl = document.getElementById('actu-category-badge');
+      if (actuCatEl) {
+        actuCatEl.textContent = (actu.categoryLabel || 'Actualité').replace(/^[^\wÀ-ÿ]+/, '').trim();
+      }
+
+      const readTimeEl = document.getElementById('actu-read-time');
+      if (readTimeEl) readTimeEl.textContent = `⏱️ ${actu.readTime || '4 min de lecture'}`;
+
+      const titleEl = document.getElementById('actu-title');
+      if (titleEl) titleEl.textContent = actu.title;
+
+      const subEl = document.getElementById('actu-subtitle');
+      if (subEl) subEl.textContent = actu.subtitle || '';
+
+      const contentEl = document.getElementById('actu-content');
+      if (contentEl) contentEl.innerHTML = actu.contentHtml || '';
 
       const factsEl = document.getElementById('actu-key-facts');
-      factsEl.innerHTML = (actu.keyFacts || []).map(f => `
-        <li class="flex items-start gap-2.5 leading-relaxed">
-          <span class="text-ambre-500 font-bold shrink-0">▸</span>
-          <div>${f}</div>
-        </li>
-      `).join('');
+      if (factsEl) {
+        factsEl.innerHTML = (actu.keyFacts || []).map(f => `
+          <li class="flex items-start gap-2.5 leading-relaxed">
+            <span class="text-ambre-500 font-bold shrink-0">▸</span>
+            <div>${f}</div>
+          </li>
+        `).join('');
+      }
 
       const sourcesWrapper = document.getElementById('actu-sources-wrapper');
       const sourcesList = document.getElementById('actu-sources-list');
-      if (Array.isArray(actu.sources) && actu.sources.length > 0) {
-        sourcesWrapper.classList.remove('hidden');
-        sourcesList.innerHTML = actu.sources.map(s => `
-          <a href="${escapeHtml(s.uri)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-papier-50 dark:bg-noir-950 border border-papier-200 dark:border-noir-700 hover:border-ambre-500 text-amber-800 dark:text-ambre-400 transition">
-            <span>🔗</span>
-            <span class="truncate max-w-[260px]">${escapeHtml(s.title)}</span>
-          </a>
-        `).join('');
-      } else {
-        sourcesWrapper.classList.add('hidden');
+      if (sourcesWrapper && sourcesList) {
+        if (Array.isArray(actu.sources) && actu.sources.length > 0) {
+          sourcesWrapper.classList.remove('hidden');
+          sourcesList.innerHTML = actu.sources.map(s => `
+            <a href="${escapeHtml(s.uri)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-papier-50 dark:bg-noir-950 border border-papier-200 dark:border-noir-700 hover:border-ambre-500 text-amber-800 dark:text-ambre-400 transition">
+              <span>🔗</span>
+              <span class="truncate max-w-[260px]">${escapeHtml(s.title)}</span>
+            </a>
+          `).join('');
+        } else {
+          sourcesWrapper.classList.add('hidden');
+        }
       }
 
       const markBtn = document.getElementById('mark-actu-read-btn');
@@ -3063,7 +3081,7 @@ let bookQuizReviews = [];
           markBtn.textContent = '✓ Actualité classée (Marquer comme non lue)';
           markBtn.className = 'px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-500/40 transition';
         } else {
-          markBtn.textContent = '✓ Classer cette actualité ';
+          markBtn.textContent = '✓ Classer cette actualité';
           markBtn.className = 'px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-ambre-500 hover:bg-ambre-400 text-noir-950 shadow-md transition';
         }
       }
@@ -3093,7 +3111,7 @@ let bookQuizReviews = [];
         saveState();
         updateGlobalBadges();
         showToast('Actualité classée dans vos Archives !', 'success');
-        closeActuDetail(); // Renvoie automatiquement vers l'onglet d'origine (Aujourd'hui, Actus ou Archives)
+        closeActuDetail();
       }
     }
 
@@ -3189,6 +3207,19 @@ let bookQuizReviews = [];
       renderArchivesSpace();
       showToast('Remis dans les lectures à faire.');
     }
+	
+	function parseMinutesFromReadTime(readTimeStr, fallbackMinutes) {
+      const match = String(readTimeStr || '').match(/(\d+)/);
+      return match ? parseInt(match[1], 10) : fallbackMinutes;
+    }
+
+    function formatTotalReadingTime(totalMinutes) {
+      if (!totalMinutes || totalMinutes <= 0) return '0 min';
+      if (totalMinutes < 60) return `${totalMinutes} min`;
+      const hours = Math.floor(totalMinutes / 60);
+      const mins = totalMinutes % 60;
+      return mins > 0 ? `${hours}h ${String(mins).padStart(2, '0')}m` : `${hours}h`;
+    }
 
     function renderArchivesSpace() {
       const allBooks = Object.values(appState.books);
@@ -3219,6 +3250,14 @@ let bookQuizReviews = [];
       const pctBadge = document.getElementById('archives-global-pct');
       if (pctBadge) pctBadge.textContent = `${globalPct} % accompli`;
 
+	  const totalMinutesRead =
+        readBooks.reduce((acc, b) => acc + parseMinutesFromReadTime(b.readTime, 12), 0) +
+        readDebates.reduce((acc, d) => acc + parseMinutesFromReadTime(d.readTime, 6), 0) +
+        readCaps.reduce((acc, c) => acc + parseMinutesFromReadTime(c.readTime, 4), 0) +
+        readActus.reduce((acc, a) => acc + parseMinutesFromReadTime(a.readTime, 4), 0);
+
+      const formattedTimeRead = formatTotalReadingTime(totalMinutesRead);
+
       const globalSummaryEl = document.getElementById('archives-global-summary');
       if (globalSummaryEl) {
         const motivationMsg =
@@ -3229,17 +3268,18 @@ let bookQuizReviews = [];
             : `Belle dynamique ! Vous avez déjà terminé ${totalRead} dossier${totalRead > 1 ? 's' : ''}, continuez à votre rythme.`;
 
         globalSummaryEl.innerHTML = `
-          <div class="flex flex-wrap items-end justify-between gap-4">
-            <div class="flex items-center gap-6 sm:gap-10">
-              <div>
-                <div class="text-xs uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Déjà lu</div>
-                <div class="font-display text-3xl sm:text-4xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">${totalRead}</div>
-              </div>
-              <div class="h-10 w-px bg-papier-200 dark:bg-noir-700"></div>
-              <div>
-                <div class="text-xs uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Reste à lire</div>
-                <div class="font-display text-3xl sm:text-4xl font-extrabold text-papier-900 dark:text-white mt-0.5">${totalUnread}</div>
-              </div>
+          <div class="grid grid-cols-3 gap-3 sm:gap-8 text-center sm:text-left">
+            <div>
+              <div class="text-[11px] sm:text-xs uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Déjà lu</div>
+              <div class="font-display text-2xl sm:text-4xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">${totalRead}</div>
+            </div>
+            <div class="border-x border-papier-200 dark:border-noir-700 px-2 sm:px-6">
+              <div class="text-[11px] sm:text-xs uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Reste à lire</div>
+              <div class="font-display text-2xl sm:text-4xl font-extrabold text-papier-900 dark:text-white mt-0.5">${totalUnread}</div>
+            </div>
+            <div>
+              <div class="text-[11px] sm:text-xs uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Temps lu</div>
+              <div class="font-display text-2xl sm:text-4xl font-extrabold text-amber-600 dark:text-ambre-400 mt-0.5">${formattedTimeRead}</div>
             </div>
           </div>
 
