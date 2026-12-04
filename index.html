@@ -682,7 +682,7 @@
       <!-- Vue 1 : Titre + Filtres courts + Liste des résumés uniquement -->
       <div id="pieces-list-view" class="space-y-5">
         <div class="flex items-center justify-between gap-3 pb-3 border-b border-papier-200 dark:border-noir-800">
-          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-papier-900 dark:text-white">Culture</h2>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-papier-900 dark:text-white">Cultures</h2>
           <button type="button" id="btn-gen-piece" onclick="handleGeneratePiece()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-700 hover:border-ambre-500 transition">
             + Nouvel épisode
           </button>
@@ -1814,6 +1814,8 @@
     function toggleTheme() {
       applyTheme();
     }
+
+	const FONT_SIZES_REM = ['0.95rem', '1.08rem', '1.2rem', '1.35rem', '1.5rem'];
 
     function applyFontSize() {
       const idx = Math.min(Math.max((appState.fontSizeStep || 0) + 1, 0), FONT_SIZES_REM.length - 1);
@@ -3318,7 +3320,7 @@ let bookQuizReviews = [];
         globalSummaryEl.innerHTML = `
           <div class="flex items-center justify-between gap-2 pb-3 border-b border-papier-200 dark:border-noir-800">
             <h3 class="font-display text-3xl sm:text-4xl font-extrabold text-papier-900 dark:text-white">Avancement</h3>
-            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">${totalRead} / ${totalItems} dossiers</span>
+            <span class="text-3xs font-semibold text-slate-500 dark:text-slate-400">${totalRead} / ${totalItems} dossiers</span>
           </div>
 
           <div class="grid grid-cols-3 gap-2 sm:gap-8 py-2 text-center">
@@ -4499,6 +4501,114 @@ Réponds UNIQUEMENT en JSON valide avec exactement ${openQs.length} éléments d
     syncHeaderBackButton = forceHeaderLogoToggle;
     window.addEventListener('DOMContentLoaded', forceHeaderLogoToggle);
     document.addEventListener('click', () => setTimeout(forceHeaderLogoToggle, 50));
+	
+	// =========================================================
+    // REPRISE DE LECTURE (LIVRES UNIQUEMENT — VERSION AUTONOME)
+    // =========================================================
+    (function() {
+      const STORAGE_KEY = 'cultubook_book_scrolls';
+      let restoring = false;
+
+      function getPositions() {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        } catch {
+          return {};
+        }
+      }
+
+      function savePositions(map) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(map));
+        } catch {}
+      }
+
+      function isReadingBook() {
+        return appState.activeSpace === 'livre' && !!bookOpenMode && !!appState.currentBookId;
+      }
+
+      function saveBookScroll() {
+        if (restoring || !isReadingBook()) return;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        if (docHeight <= 100) return;
+
+        const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+        const ratio = scrollTop / docHeight;
+        const map = getPositions();
+
+        if (ratio > 0.03 && ratio < 0.95) {
+          map[appState.currentBookId] = Number(ratio.toFixed(4));
+        } else if (ratio >= 0.95) {
+          delete map[appState.currentBookId];
+        }
+        savePositions(map);
+      }
+
+      function restoreBookScroll(bookId) {
+        const map = getPositions();
+        const ratio = map[bookId];
+        if (!ratio || ratio <= 0.03) {
+          window.scrollTo(0, 0);
+          return;
+        }
+
+        restoring = true;
+        const jump = () => {
+          const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+          if (docHeight > 100) {
+            window.scrollTo(0, Math.round(docHeight * ratio));
+          }
+        };
+
+        setTimeout(() => {
+          jump();
+          if (typeof showToast === 'function') {
+            showToast(`Reprise de votre lecture à ${Math.round(ratio * 100)} %`);
+          }
+          setTimeout(() => {
+            jump();
+            restoring = false;
+          }, 200);
+        }, 150);
+      }
+
+      // Sauvegarde en continu pendant le défilement et à la mise en arrière-plan
+      window.addEventListener('scroll', saveBookScroll, { passive: true });
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) saveBookScroll();
+      });
+
+      // Sauvegarde avant de quitter le livre
+      if (typeof closeBookDetail === 'function') {
+        const _origClose = closeBookDetail;
+        closeBookDetail = function() {
+          saveBookScroll();
+          return _origClose.apply(this, arguments);
+        };
+      }
+
+      if (typeof switchSpace === 'function') {
+        const _origSwitch = switchSpace;
+        switchSpace = function() {
+          saveBookScroll();
+          return _origSwitch.apply(this, arguments);
+        };
+      }
+
+      // Restauration à l'ouverture d'un livre
+      restoreReadingPositionOrTop = function(type, id) {
+        if (type === 'book' && id) {
+          restoreBookScroll(id);
+        } else {
+          window.scrollTo(0, 0);
+        }
+      };
+
+      // Pas de badge "Reprendre (X%)"
+      getReadingProgressBadgeHtml = function() {
+        return '';
+      };
+    })();
 	
   </script>
 </body>
