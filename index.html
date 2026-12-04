@@ -310,19 +310,19 @@
   <!-- En-tête minimaliste (uniquement logo + réglages essentiels) -->
   <header class="sticky top-0 z-40 backdrop-blur-md bg-papier-50/95 dark:bg-noir-950/95 border-b border-papier-200 dark:border-noir-800">
     <div class="w-full px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2">
+     <!-- Logo + Titre Filecture (l'icône laisse place à la flèche retour pendant la lecture) -->
+      <div class="flex items-center gap-2.5">
         <img id="header-logo-img" onclick="switchSpace('aujourd-hui')" src="./icon-512.png" alt="Logo Filecture" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl object-cover shadow-md shrink-0 cursor-pointer active:scale-95 transition" />
-        <h1 id="header-brand-title" onclick="switchSpace('aujourd-hui')" class="cursor-pointer font-display font-bold text-lg sm:text-xl tracking-tight text-papier-900 dark:text-white">Filecture</h1>
-        <button type="button" id="header-back-btn" onclick="triggerActiveBackNavigation()" aria-label="Retour" title="Retour" class="hidden p-2 rounded-xl bg-papier-100 dark:bg-noir-800 hover:bg-papier-200 dark:hover:bg-noir-700 border border-papier-200 dark:border-noir-700 text-papier-900 dark:text-white transition active:scale-95">
+        <button type="button" id="header-back-btn" onclick="triggerActiveBackNavigation()" aria-label="Retour" title="Retour" class="hidden w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-papier-100 dark:bg-noir-800 hover:bg-papier-200 dark:hover:bg-noir-700 border border-papier-200 dark:border-noir-700 text-papier-900 dark:text-white transition active:scale-95 shrink-0 flex items-center justify-center">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
           </svg>
         </button>
+        <h1 id="header-brand-title" onclick="switchSpace('aujourd-hui')" class="cursor-pointer font-display font-bold text-lg sm:text-xl tracking-tight text-papier-900 dark:text-white">Filecture</h1>
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2">
-	  <!-- Jauge compacte de génération IA dans l'en-tête -->
-        <!-- Jauge compacte qui ne pousse jamais la largeur de l'en-tête sur mobile -->
+   <!-- Jauge compacte qui ne pousse jamais la largeur de l'en-tête sur mobile -->
         <div id="loading-overlay" class="hidden flex items-center gap-1.5 px-2 py-1.5 rounded-xl bg-ambre-500/15 border border-ambre-500/40 shrink-0">
           <svg class="w-3.5 h-3.5 text-ambre-500 animate-spin shrink-0" fill="none" viewBox="0 0 24 24">
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3.5"></circle>
@@ -355,8 +355,7 @@
           </svg>
         </button>
 
-        <!-- Bouton Réglages (Roue crantée + pastille d'état IA) -->
-        <!-- Bouton Réglages (Roue crantée sobre sans pastille) -->
+       <!-- Bouton Réglages (Roue crantée sobre sans pastille) -->
         <button onclick="openSettingsModal()" title="Réglages IA & Application" aria-label="Réglages" class="p-2 rounded-xl bg-papier-100 dark:bg-noir-800 hover:bg-papier-200 dark:hover:bg-noir-700 border border-papier-200 dark:border-noir-700 text-slate-700 dark:text-slate-300 transition active:scale-95">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
@@ -450,18 +449,18 @@
         <!-- Sous-vue 1 : Lecture complète du livre + Encart unique de synthèse finale -->
         <article id="book-read-view" class="rounded-3xl bg-papier-100/85 dark:bg-noir-900/95 border border-papier-200 dark:border-noir-800 p-6 sm:p-9 shadow-xl space-y-6">
          <!-- Barre supérieure : Pastille + Temps à gauche | A-/A+ & Favori à droite -->
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="flex flex-wrap items-center gap-2.5">
-              <span id="book-category-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-ambre-500/15 text-amber-800 dark:text-ambre-400 border border-ambre-500/30"></span>
-              <span id="book-read-time" class="text-xs font-medium text-slate-500 dark:text-slate-400"></span>
+          <!-- Ligne unique : Thème + X min | Favori, séparée du titre par un trait léger -->
+          <div class="flex items-center justify-between gap-2 flex-nowrap pb-3 border-b border-papier-200/80 dark:border-noir-800">
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="book-category-badge" class="truncate px-2.5 py-1 rounded-full text-xs font-bold bg-ambre-500/15 text-amber-800 dark:text-ambre-400 border border-ambre-500/30"></span>
+              <span id="book-read-time" class="shrink-0 whitespace-nowrap text-xs font-medium text-slate-500 dark:text-slate-400"></span>
             </div>
-            <button type="button" onclick="toggleFavorite('book', appState.currentBookId)" id="fav-book-btn" title="Ajouter aux favoris" aria-label="Favoris" class="w-9 h-9 rounded-lg border border-papier-200 dark:border-noir-700 bg-papier-50 dark:bg-noir-800 hover:border-ambre-500 transition flex items-center justify-center text-base">
+            <button type="button" onclick="toggleFavorite('book', appState.currentBookId)" id="fav-book-btn" title="Ajouter aux favoris" aria-label="Favoris" class="shrink-0 w-8 h-8 rounded-lg border border-papier-200 dark:border-noir-700 bg-papier-50 dark:bg-noir-800 hover:border-ambre-500 transition flex items-center justify-center text-base">
               ☆
             </button>
           </div>
 
-          <!-- Titre, auteur & accroche alignés à gauche -->
-          <header class="space-y-2.5 pb-5 border-b border-papier-200 dark:border-noir-800 text-left">
+          <header class="space-y-2.5 text-left">
             <h3 id="book-title" class="font-display text-2xl sm:text-4xl font-extrabold text-papier-900 dark:text-white leading-tight"></h3>
             <p id="book-author" class="text-sm sm:text-base font-semibold text-amber-800 dark:text-ambre-400"></p>
             <p id="book-hook" class="pt-1 text-base sm:text-lg font-serif text-slate-600 dark:text-slate-300 leading-relaxed"></p>
@@ -580,18 +579,18 @@
         <!-- Sous-vue 1 : Lecture du débat contradictoire -->
         <article id="debate-read-view" class="rounded-3xl bg-papier-100/85 dark:bg-noir-900/95 border border-papier-200 dark:border-noir-800 p-6 sm:p-9 shadow-xl space-y-6">
           <!-- Barre supérieure : Pastille + Temps à gauche | A-/A+ & Favori à droite -->
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="flex flex-wrap items-center gap-2.5">
-              <span id="debate-category" class="px-3 py-1 rounded-full text-xs font-bold bg-sky-500/15 text-sky-800 dark:text-sky-400 border border-sky-500/30"></span>
-              <span id="debate-read-time" class="text-xs font-medium text-slate-500 dark:text-slate-400"></span>
+          <!-- Ligne unique : Thème + X min | Favori, séparée du titre par un trait léger -->
+          <div class="flex items-center justify-between gap-2 flex-nowrap pb-3 border-b border-papier-200/80 dark:border-noir-800">
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="debate-category" class="truncate px-2.5 py-1 rounded-full text-xs font-bold bg-sky-500/15 text-sky-800 dark:text-sky-400 border border-sky-500/30"></span>
+              <span id="debate-read-time" class="shrink-0 whitespace-nowrap text-xs font-medium text-slate-500 dark:text-slate-400"></span>
             </div>
-            <button type="button" onclick="toggleFavorite('debate', appState.currentDebateId)" id="fav-debate-btn" title="Ajouter aux favoris" aria-label="Favoris" class="w-9 h-9 rounded-lg border border-papier-200 dark:border-noir-700 bg-papier-50 dark:bg-noir-800 hover:border-ambre-500 transition flex items-center justify-center text-base">
+            <button type="button" onclick="toggleFavorite('debate', appState.currentDebateId)" id="fav-debate-btn" title="Ajouter aux favoris" aria-label="Favoris" class="shrink-0 w-8 h-8 rounded-lg border border-papier-200 dark:border-noir-700 bg-papier-50 dark:bg-noir-800 hover:border-ambre-500 transition flex items-center justify-center text-base">
               ☆
             </button>
           </div>
 
-          <!-- Titre & contexte alignés à gauche -->
-          <header class="space-y-3 pb-5 border-b border-papier-200 dark:border-noir-800 text-left">
+          <header class="space-y-2.5 text-left">
             <h3 id="debate-title" class="font-display text-2xl sm:text-4xl font-extrabold text-papier-900 dark:text-white leading-tight"></h3>
             <p id="debate-context" class="adjustable-prose font-serif text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed"></p>
           </header>
@@ -696,19 +695,17 @@
 
       <!-- Vue 2 : Dossier complet en grand (Option 3 alignée à gauche) -->
       <article id="piece-reader-card" class="hidden rounded-3xl bg-papier-100/85 dark:bg-noir-900/95 border border-papier-200 dark:border-noir-800 p-6 sm:p-9 shadow-xl space-y-6">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-2.5">
-            <span id="cap-rubrique-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-rose-500/15 text-rose-800 dark:text-rose-400 border border-rose-500/30"></span>
-            <span id="cap-read-time" class="text-xs font-medium text-slate-500 dark:text-slate-400"></span>
+        <div class="flex items-center justify-between gap-2 flex-nowrap pb-3 border-b border-papier-200/80 dark:border-noir-800">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="cap-rubrique-badge" class="truncate px-2.5 py-1 rounded-full text-xs font-bold bg-rose-500/15 text-rose-800 dark:text-rose-400 border border-rose-500/30"></span>
+            <span id="cap-read-time" class="shrink-0 whitespace-nowrap text-xs font-medium text-slate-500 dark:text-slate-400"></span>
           </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <button type="button" onclick="toggleFavorite('capsule', appState.currentCapsuleId)" id="fav-capsule-btn" title="Ajouter aux favoris" aria-label="Favoris" class="w-9 h-9 rounded-lg border border-papier-200 dark:border-noir-700 bg-papier-50 dark:bg-noir-800 hover:border-ambre-500 transition flex items-center justify-center text-base">
-              ☆
-            </button>
-          </div>
+          <button type="button" onclick="toggleFavorite('capsule', appState.currentCapsuleId)" id="fav-capsule-btn" title="Ajouter aux favoris" aria-label="Favoris" class="shrink-0 w-8 h-8 rounded-lg border border-papier-200 dark:border-noir-700 bg-papier-50 dark:bg-noir-800 hover:border-ambre-500 transition flex items-center justify-center text-base">
+            ☆
+          </button>
         </div>
 
-        <header class="space-y-2.5 pb-5 border-b border-papier-200 dark:border-noir-800 text-left">
+        <header class="space-y-2.5 text-left">
           <h3 id="cap-title" class="font-display text-2xl sm:text-4xl font-extrabold text-papier-900 dark:text-white leading-tight"></h3>
           <p id="cap-subtitle" class="text-base sm:text-lg font-serif text-slate-600 dark:text-slate-300 leading-relaxed"></p>
         </header>
@@ -742,19 +739,18 @@
 
       <!-- Vue 2 : Article complet en grand (Option 3 alignée à gauche) -->
       <article id="actu-reader-card" class="hidden rounded-3xl bg-papier-100/85 dark:bg-noir-900/95 border border-papier-200 dark:border-noir-800 p-6 sm:p-9 shadow-xl space-y-6">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-2.5">
-            <span id="actu-category-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-800 dark:text-emerald-400 border border-emerald-500/30"></span>
-            <span id="actu-read-time" class="text-xs font-medium text-slate-500 dark:text-slate-400"></span>
+        <!-- Ligne unique : Thème + X min | Favori, séparée du titre par un trait léger -->
+        <div class="flex items-center justify-between gap-2 flex-nowrap pb-3 border-b border-papier-200/80 dark:border-noir-800">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="actu-category-badge" class="truncate px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-800 dark:text-emerald-400 border border-emerald-500/30"></span>
+            <span id="actu-read-time" class="shrink-0 whitespace-nowrap text-xs font-medium text-slate-500 dark:text-slate-400"></span>
           </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <button type="button" onclick="toggleFavorite('actu', appState.currentActuId)" id="fav-actu-btn" title="Ajouter aux favoris" aria-label="Favoris" class="w-9 h-9 rounded-lg border border-papier-200 dark:border-noir-700 bg-papier-50 dark:bg-noir-800 hover:border-ambre-500 transition flex items-center justify-center text-base">
-              ☆
-            </button>
-          </div>
+          <button type="button" onclick="toggleFavorite('actu', appState.currentActuId)" id="fav-actu-btn" title="Ajouter aux favoris" aria-label="Favoris" class="shrink-0 w-8 h-8 rounded-lg border border-papier-200 dark:border-noir-700 bg-papier-50 dark:bg-noir-800 hover:border-ambre-500 transition flex items-center justify-center text-base">
+            ☆
+          </button>
         </div>
 
-        <header class="space-y-2.5 pb-5 border-b border-papier-200 dark:border-noir-800 text-left">
+        <header class="space-y-2.5 text-left">
           <h3 id="actu-title" class="font-display text-2xl sm:text-4xl font-extrabold text-papier-900 dark:text-white leading-tight"></h3>
           <p id="actu-subtitle" class="text-base sm:text-lg font-serif text-slate-600 dark:text-slate-300 leading-relaxed"></p>
         </header>
@@ -786,17 +782,20 @@
     <!-- ===================================================================== -->
     <!-- ESPACE 4 : ARCHIVES — BILAN ÉPURÉ & ENCARTS DE MOTIVATION CLIQUABLES  -->
     <!-- ===================================================================== -->
+    <!-- ===================================================================== -->
+    <!-- ESPACE 4 : ARCHIVES — BILAN ÉPURÉ & ENCARTS COMPACTS                  -->
+    <!-- ===================================================================== -->
     <section id="space-archives" class="hidden space-y-6">
       <div class="flex items-center justify-between gap-3 pb-3 border-b border-papier-200 dark:border-noir-800">
         <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-papier-900 dark:text-white">Archives</h2>
         <span id="archives-global-pct" class="px-3 py-1 rounded-full text-xs font-bold bg-ambre-500/15 text-amber-800 dark:text-ambre-400">0 % lu</span>
       </div>
 
-      <!-- Résumé global motivant : Lu vs Reste à lire -->
-      <div id="archives-global-summary" class="p-6 rounded-3xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 space-y-4"></div>
+      <!-- Grand encart principal : Avancement (Chiffres mis en avant) -->
+      <div id="archives-global-summary" class="p-6 sm:p-9 rounded-3xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 shadow-lg space-y-6"></div>
 
-      <!-- Les 4 encarts synthétiques cliquables (Livres, Débats, Culture, Actualités) -->
-      <div id="archives-summary-cards" class="space-y-4"></div>
+      <!-- Les 4 encarts synthétiques réduits (grille compacte 2x2 sur grand écran, empilée sur mobile) -->
+      <div id="archives-summary-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3"></div>
 
       <!-- Lectures déjà lues (rangées ici pour garder les autres onglets épurés, dépliables au clic) -->
       <div id="archives-completed-wrapper" class="rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 p-5 space-y-3">
@@ -1447,11 +1446,11 @@
     }
 
     function syncHeaderBackButton() {
-      const titleEl = document.getElementById('header-brand-title');
+      const logoEl = document.getElementById('header-logo-img');
       const backBtn = document.getElementById('header-back-btn');
-      if (!titleEl || !backBtn) return;
+      if (!logoEl || !backBtn) return;
       const detailOpen = isAnyDetailOpen();
-      titleEl.classList.toggle('hidden', detailOpen);
+      logoEl.classList.toggle('hidden', detailOpen);
       backBtn.classList.toggle('hidden', !detailOpen);
     }
 
@@ -1633,7 +1632,6 @@
     }
 
     function renderTodaySpace() {
-      // Récupération stricte des éléments NON LUS uniquement pour chaque section
       const unreadBooks = Object.values(appState.books).filter(b => !appState.completedBooks?.[b.id]);
       const nextBook = unreadBooks.length > 0 ? unreadBooks[unreadBooks.length - 1] : null;
 
@@ -1657,7 +1655,6 @@
       const nextCap = appState.todayUnreadCapsuleId ? appState.capsules[appState.todayUnreadCapsuleId] : null;
       const rub = nextCap ? (RUBRIQUES_META.find(r => r.id === nextCap.rubriqueId) || RUBRIQUES_META[0]) : null;
 
-      // Masquer le bouton "↻ Autre rubrique" s'il y a moins de 2 capsules non lues
       const rerollBtn = document.querySelector('#space-aujourd-hui button[onclick="rerollTodayUnreadCapsule()"]');
       if (rerollBtn) {
         rerollBtn.classList.toggle('hidden', unreadCaps.length <= 1);
@@ -1705,10 +1702,13 @@
         cards.push(`
           <button type="button" onclick="openBookDetail('${nextBook.id}')" class="w-full text-left p-5 sm:p-6 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 hover:border-ambre-500 transition space-y-2 block">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-ambre-400">
-                Livre - ${escapeHtml(nextBook.readTime || '12 min')}${restCount}
-              </span>
-              ${typeof getReadingProgressBadgeHtml === 'function' ? getReadingProgressBadgeHtml('book', nextBook.id) : ''}
+              <span class="truncate text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-ambre-400">
+  ${escapeHtml(formatCategoryLabel(nextBook.category || 'Livre', '📚'))}${restCount}
+</span>
+              <div class="flex items-center gap-2 text-xs shrink-0">
+                ${typeof getReadingProgressBadgeHtml === 'function' ? getReadingProgressBadgeHtml('book', nextBook.id) : ''}
+                <span class="text-slate-500 dark:text-slate-400 whitespace-nowrap">${formatShortMin(nextBook.readTime, 12)}</span>
+              </div>
             </div>
             <h3 class="font-display text-xl font-bold text-papier-900 dark:text-white">${escapeHtml(nextBook.title)}</h3>
             <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">${escapeHtml(nextBook.hook || '')}</p>
@@ -1722,10 +1722,13 @@
         cards.push(`
           <button type="button" onclick="openDebateDetail('${nextDebate.id}')" class="w-full text-left p-5 sm:p-6 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 hover:border-ambre-500 transition space-y-2 block">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400">
-                Débat - ${escapeHtml(nextDebate.readTime || '12 min')}
-              </span>
-              ${typeof getReadingProgressBadgeHtml === 'function' ? getReadingProgressBadgeHtml('debate', nextDebate.id) : ''}
+              <span class="truncate text-[11px] font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400">
+  ${escapeHtml(formatCategoryLabel(nextDebate.category || 'Débat', '⚖️'))}${restCount}
+</span>
+              <div class="flex items-center gap-2 text-xs shrink-0">
+                ${typeof getReadingProgressBadgeHtml === 'function' ? getReadingProgressBadgeHtml('debate', nextDebate.id) : ''}
+                <span class="text-slate-500 dark:text-slate-400 whitespace-nowrap">${formatShortMin(nextDebate.readTime, 6)}</span>
+              </div>
             </div>
             <h3 class="font-display text-xl font-bold text-papier-900 dark:text-white">${escapeHtml(nextDebate.title)}</h3>
             <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">${escapeHtml(nextDebate.context || '')}</p>
@@ -1739,10 +1742,13 @@
         cards.push(`
           <button type="button" onclick="openActuDetail('${nextActu.id}')" class="w-full text-left p-5 sm:p-6 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 hover:border-ambre-500 transition space-y-2 block">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-                Actus - ${escapeHtml(nextActu.dateLabel || '')}${restCount}
-              </span>
-              ${typeof getReadingProgressBadgeHtml === 'function' ? getReadingProgressBadgeHtml('actu', nextActu.id) : ''}
+              <span class="truncate text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+  ${escapeHtml(formatCategoryLabel(nextActu.categoryLabel || 'Actualité', '📰'))}${restCount}
+</span>
+              <div class="flex items-center gap-2 text-xs shrink-0">
+                ${typeof getReadingProgressBadgeHtml === 'function' ? getReadingProgressBadgeHtml('actu', nextActu.id) : ''}
+                <span class="text-slate-500 dark:text-slate-400 whitespace-nowrap">${formatShortMin(nextActu.readTime, 4)}</span>
+              </div>
             </div>
             <h3 class="font-display text-xl font-bold text-papier-900 dark:text-white">${escapeHtml(nextActu.title)}</h3>
             <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">${escapeHtml(nextActu.subtitle || '')}</p>
@@ -1756,10 +1762,13 @@
         cards.push(`
           <button type="button" onclick="openCapsuleFromToday('${nextCap.id}')" class="w-full text-left p-5 sm:p-6 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 hover:border-ambre-500 transition space-y-2 block">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-400">
-                Culture ${restCount}
-              </span>
-              ${typeof getReadingProgressBadgeHtml === 'function' ? getReadingProgressBadgeHtml('capsule', nextCap.id) : ''}
+              <span class="truncate text-[11px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-400">
+  ${rub.icon} ${escapeHtml(rub.shortTitle)}${restCount}
+</span>
+              <div class="flex items-center gap-2 text-xs shrink-0">
+                ${typeof getReadingProgressBadgeHtml === 'function' ? getReadingProgressBadgeHtml('capsule', nextCap.id) : ''}
+                <span class="text-slate-500 dark:text-slate-400 whitespace-nowrap">${formatShortMin(nextCap.readTime, 4)}</span>
+              </div>
             </div>
             <h3 class="font-display text-xl font-bold text-papier-900 dark:text-white">${escapeHtml(nextCap.title)}</h3>
             <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">${escapeHtml(nextCap.subtitle || '')}</p>
@@ -1767,7 +1776,6 @@
         `);
       }
 
-      // Écran calme si absolument tout a été lu (en attendant l'auto-génération ou hors-ligne)
       if (cards.length === 0) {
         cards.push(`
           <div class="p-8 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 text-center space-y-3">
@@ -2201,6 +2209,53 @@
       }
       return openQs.slice(0, 3);
     }
+	
+	function formatCategoryLabel(rawLabel, fallbackIcon = '📌') {
+      const clean = String(rawLabel || '').trim();
+      if (!clean) return fallbackIcon;
+
+      // Si le libellé commence déjà par un emoji (ex: Actus "🔬 Mathématiques & IA"), on le garde tel quel
+      if (/^[\p{Emoji_Presentation}\p{Extended_Pictographic}]/u.test(clean)) {
+        return clean;
+      }
+
+      const norm = clean
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+
+      const rules = [
+        { kw: ['negociation', 'communication', 'persuasion', 'eloquence'], icon: '🤝' },
+        { kw: ['ia ', 'ia,', 'intelligence artificielle', 'robot', 'algorithme'], icon: '🤖' },
+        { kw: ['numerique', 'reseaux', 'ecran', 'smartphone', 'internet', 'cyber'], icon: '📱' },
+        { kw: ['psychologie', 'biais', 'habitude', 'cerveau', 'mental', 'emotion'], icon: '🧠' },
+        { kw: ['ecologie', 'climat', 'energie', 'environnement', 'transports', 'planete'], icon: '🌱' },
+        { kw: ['economie', 'finance', 'business', 'argent', 'fiscalite', 'pouvoir d\'achat'], icon: '💰' },
+        { kw: ['sante', 'sommeil', 'bien-etre', 'medecine', 'addiction', 'corps'], icon: '🩺' },
+        { kw: ['productivite', 'organisation', 'efficacite', 'methode'], icon: '⚡' },
+        { kw: ['geopolitique', 'monde', 'souverainete', 'diplomatie', 'international'], icon: '🌍' },
+        { kw: ['histoire', 'archive', 'guerre', 'antiquite', 'secret'], icon: '🏛️' },
+        { kw: ['science', 'physique', 'espace', 'biologie', 'chimie'], icon: '🔬' },
+        { kw: ['math', 'demographie', 'statistique', 'chiffre', 'donnees'], icon: '📊' },
+        { kw: ['art', 'oeuvre', 'peinture', 'culture', 'cinema', 'litterature'], icon: '🖼️' },
+        { kw: ['mot', 'langue', 'etymologie', 'expression'], icon: '✒️' },
+        { kw: ['paradoxe', 'philosophie', 'ethique', 'justice', 'droit'], icon: '⚖️' },
+        { kw: ['societe', 'education', 'ecole', 'famille', 'social', 'travail'], icon: '👥' }
+      ];
+
+      for (const rule of rules) {
+        if (rule.kw.some(k => norm.includes(k))) {
+          return `${rule.icon} ${clean}`;
+        }
+      }
+
+      return `${fallbackIcon} ${clean}`;
+    }
+	
+	function formatShortMin(readTimeStr, fallback = 4) {
+      const match = String(readTimeStr || '').match(/(\d+)/);
+      return `⏱️ ${match ? match[1] : fallback} min`;
+    }
 
     function renderBookSpace() {
       const listView = document.getElementById('books-list-view');
@@ -2230,10 +2285,10 @@
             cardsList.innerHTML = bookPool.map(b => `
          <div onclick="openBookDetail('${b.id}')" class="cursor-pointer w-full text-left p-5 sm:p-6 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 hover:border-ambre-500 transition space-y-2.5">
            <div class="flex items-center justify-between gap-2 text-xs">
-             <span class="font-bold text-amber-700 dark:text-ambre-400">${escapeHtml(b.category || 'Non-fiction')}</span>
+             <span class="font-bold text-amber-700 dark:text-ambre-400">${escapeHtml(formatCategoryLabel(b.category || 'Non-fiction', '📚'))}</span>
              <div class="flex items-center gap-2">
                ${getReadingProgressBadgeHtml('book', b.id)}
-               <span class="text-slate-500 dark:text-slate-400">${escapeHtml(b.readTime || '12 min de lecture')}</span>
+               <span class="text-slate-500 dark:text-slate-400 whitespace-nowrap">${formatShortMin(b.readTime, 12)}</span>
                <button type="button" onclick="requestDeleteItem(event, 'book', '${b.id}')" title="Supprimer" class="px-2 py-1 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition">🗑️</button>
              </div>
            </div>
@@ -2273,8 +2328,8 @@
       document.getElementById('book-quiz-view').classList.toggle('hidden', !isQuiz);
 
       const catEl = document.getElementById('book-category-badge');
-      if (catEl) catEl.textContent = book.category || 'Livre • Non-fiction';
-      document.getElementById('book-read-time').textContent = `⏱️ ${book.readTime || '12 min de lecture'}`;
+	  if (catEl) catEl.textContent = formatCategoryLabel(book.category || 'Non-fiction', '📚');
+      document.getElementById('book-read-time').textContent = formatShortMin(book.readTime, 12);
 
       document.getElementById('book-title').textContent = book.title;
       document.getElementById('book-author').textContent = book.author || '';
@@ -2597,10 +2652,10 @@ let bookQuizReviews = [];
             cardsList.innerHTML = unreadDebates.map(d => `
          <div onclick="openDebateDetail('${d.id}')" class="cursor-pointer w-full text-left p-5 sm:p-6 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 hover:border-ambre-500 transition space-y-2.5">
            <div class="flex items-center justify-between gap-2 text-xs">
-             <span class="font-bold text-sky-700 dark:text-sky-400">${escapeHtml(d.category || 'Débat de société')}</span>
+             <span class="font-bold text-sky-700 dark:text-sky-400">${escapeHtml(formatCategoryLabel(d.category || 'Débat de société', '⚖️'))}</span>
              <div class="flex items-center gap-2">
                ${getReadingProgressBadgeHtml('debate', d.id)}
-               <span class="text-slate-500 dark:text-slate-400">${escapeHtml(d.readTime || '6 min de lecture')}</span>
+               <span class="text-slate-500 dark:text-slate-400 whitespace-nowrap">${formatShortMin(d.readTime, 6)}</span>
                <button type="button" onclick="requestDeleteItem(event, 'debate', '${d.id}')" title="Supprimer" class="px-2 py-1 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition">🗑️</button>
              </div>
            </div>
@@ -2638,8 +2693,8 @@ let bookQuizReviews = [];
       document.getElementById('debate-read-view').classList.toggle('hidden', isQuiz);
       document.getElementById('debate-quiz-view').classList.toggle('hidden', !isQuiz);
 
-      document.getElementById('debate-category').textContent = debate.category || 'Débat d’actualité';
-      document.getElementById('debate-read-time').textContent = `⏱️ ${debate.readTime || '6 min de lecture'}`;
+      document.getElementById('debate-category').textContent = formatCategoryLabel(debate.category || 'Débat d’actualité', '⚖️');
+      document.getElementById('debate-read-time').textContent = formatShortMin(debate.readTime, 6);
       document.getElementById('debate-title').textContent = debate.title;
       document.getElementById('debate-context').textContent = debate.context || '';
 
@@ -2840,10 +2895,10 @@ let bookQuizReviews = [];
         grid.innerHTML = unreadActus.map(a => `
           <div onclick="openActuDetail('${a.id}')" class="cursor-pointer w-full text-left p-5 sm:p-6 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 hover:border-ambre-500 transition space-y-2.5">
             <div class="flex items-center justify-between gap-2 text-xs">
-              <span class="font-bold text-emerald-700 dark:text-emerald-400">${escapeHtml(a.categoryLabel || 'Actualité')}</span>
+              <span class="font-bold text-emerald-700 dark:text-emerald-400">${escapeHtml(formatCategoryLabel(a.categoryLabel || 'Actualité', '📰'))}</span>
               <div class="flex items-center gap-2">
                 ${getReadingProgressBadgeHtml('actu', a.id)}
-                <span class="text-slate-500 dark:text-slate-400">${escapeHtml(a.readTime || '4 min')}</span>
+                <span class="text-slate-500 dark:text-slate-400 whitespace-nowrap">${formatShortMin(a.readTime, 4)}</span>
                 <button type="button" onclick="requestDeleteItem(event, 'actu', '${a.id}')" title="Supprimer" class="px-2 py-1 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition">🗑️</button>
               </div>
             </div>
@@ -2912,9 +2967,9 @@ let bookQuizReviews = [];
       const activeFilter = appState.cultureFilter || 'all';
       const pillsEl = document.getElementById('rubriques-pills');
       const filterItems = [
-        { id: 'all', label: 'Toutes' },
-        ...RUBRIQUES_META.map(r => ({ id: r.id, label: r.shortTitle }))
-      ];
+  { id: 'all', label: '✨ Toutes' },
+  ...RUBRIQUES_META.map(r => ({ id: r.id, label: `${r.icon} ${r.shortTitle}` }))
+];
 
       pillsEl.innerHTML = filterItems.map(item => {
         const isSelected = item.id === activeFilter;
@@ -2950,10 +3005,10 @@ let bookQuizReviews = [];
      return `
        <div onclick="openCapsuleDetail('${c.id}')" class="cursor-pointer w-full text-left p-5 sm:p-6 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 hover:border-ambre-500 transition space-y-2.5">
          <div class="flex items-center justify-between gap-2 text-xs">
-           <span class="font-bold text-amber-700 dark:text-ambre-400">${escapeHtml(rub.title)}</span>
+           <span class="font-bold text-rose-700 dark:text-rose-400">${rub.icon} ${escapeHtml(rub.shortTitle)}</span>
            <div class="flex items-center gap-2">
              ${getReadingProgressBadgeHtml('capsule', c.id)}
-             <span class="text-slate-500 dark:text-slate-400">${escapeHtml(c.readTime || '4 min')}</span>
+             <span class="text-slate-500 dark:text-slate-400 whitespace-nowrap">${formatShortMin(c.readTime, 4)}</span>
              <button type="button" onclick="requestDeleteItem(event, 'capsule', '${c.id}')" title="Supprimer" class="px-2 py-1 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition">🗑️</button>
            </div>
          </div>
@@ -2973,9 +3028,9 @@ let bookQuizReviews = [];
 
       const isDone = Boolean(appState.completedCapsules[cap.id]);
       const rubMeta = RUBRIQUES_META.find(r => r.id === cap.rubriqueId) || RUBRIQUES_META[0];
-      const capRubBadge = document.getElementById('cap-rubrique-badge');
-      if (capRubBadge) capRubBadge.textContent = rubMeta.title;
-      document.getElementById('cap-read-time').textContent = `⏱️ ${cap.readTime || '4 min de lecture'}`;
+	  const capRubBadge = document.getElementById('cap-rubrique-badge');
+	  if (capRubBadge) capRubBadge.textContent = `${rubMeta.icon} ${rubMeta.shortTitle}`;
+      document.getElementById('cap-read-time').textContent = formatShortMin(cap.readTime, 4);
 
       document.getElementById('cap-title').textContent = cap.title;
       document.getElementById('cap-subtitle').textContent = cap.subtitle;
@@ -3029,12 +3084,10 @@ let bookQuizReviews = [];
       const isDone = Boolean(appState.completedActus?.[actu.id]);
 
       const actuCatEl = document.getElementById('actu-category-badge');
-      if (actuCatEl) {
-        actuCatEl.textContent = (actu.categoryLabel || 'Actualité').replace(/^[^\wÀ-ÿ]+/, '').trim();
-      }
+	  if (actuCatEl) actuCatEl.textContent = formatCategoryLabel(actu.categoryLabel || 'Actualité', '📰');
 
       const readTimeEl = document.getElementById('actu-read-time');
-      if (readTimeEl) readTimeEl.textContent = `⏱️ ${actu.readTime || '4 min de lecture'}`;
+      if (readTimeEl) readTimeEl.textContent = formatShortMin(actu.readTime, 4);
 
       const titleEl = document.getElementById('actu-title');
       if (titleEl) titleEl.textContent = actu.title;
@@ -3214,7 +3267,7 @@ let bookQuizReviews = [];
       if (totalMinutes < 60) return `${totalMinutes} min`;
       const hours = Math.floor(totalMinutes / 60);
       const mins = totalMinutes % 60;
-      return mins > 0 ? `${hours}h ${String(mins).padStart(2, '0')}m` : `${hours}h`;
+      return mins > 0 ? `${hours}h${String(mins).padStart(2, '0')}` : `${hours}h`;
     }
 
     function renderArchivesSpace() {
@@ -3243,10 +3296,7 @@ let bookQuizReviews = [];
       const totalUnread = unreadBooksCount + unreadDebatesCount + unreadCapsCount + unreadActusCount;
       const globalPct = totalItems > 0 ? Math.round((totalRead / totalItems) * 100) : 0;
 
-      const pctBadge = document.getElementById('archives-global-pct');
-      if (pctBadge) pctBadge.textContent = `${globalPct} % accompli`;
-
-	  const totalMinutesRead =
+      const totalMinutesRead =
         readBooks.reduce((acc, b) => acc + parseMinutesFromReadTime(b.readTime, 12), 0) +
         readDebates.reduce((acc, d) => acc + parseMinutesFromReadTime(d.readTime, 6), 0) +
         readCaps.reduce((acc, c) => acc + parseMinutesFromReadTime(c.readTime, 4), 0) +
@@ -3254,126 +3304,105 @@ let bookQuizReviews = [];
 
       const formattedTimeRead = formatTotalReadingTime(totalMinutesRead);
 
+      const pctBadge = document.getElementById('archives-global-pct');
+      if (pctBadge) pctBadge.textContent = `${globalPct} % accompli`;
+
+      // 1. Grand encart principal "Avancement" avec chiffres XXL
       const globalSummaryEl = document.getElementById('archives-global-summary');
       if (globalSummaryEl) {
-        const motivationMsg =
-          totalUnread === 0
-            ? "Bravo, vous êtes à jour sur tous vos dossiers ! Générez un nouveau livre, débat ou épisode quand vous le souhaitez."
-            : totalRead === 0
-            ? "Votre parcours commence ici : chaque lecture ou débat validé fait progresser votre compteur."
-            : `Belle dynamique ! Vous avez déjà terminé ${totalRead} dossier${totalRead > 1 ? 's' : ''}, continuez à votre rythme.`;
-
         globalSummaryEl.innerHTML = `
-          <div class="grid grid-cols-3 gap-3 sm:gap-8 text-center sm:text-left">
-            <div>
-              <div class="text-[11px] sm:text-xs uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Déjà lu</div>
-              <div class="font-display text-2xl sm:text-4xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">${totalRead}</div>
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-papier-200 dark:border-noir-800">
+            <h3 class="font-display text-lg sm:text-xl font-extrabold text-papier-900 dark:text-white">Avancement</h3>
+            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">${totalRead} / ${totalItems} dossiers</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 sm:gap-8 py-2 text-center">
+            <div class="space-y-1.5">
+              <div class="font-display text-4xl sm:text-6xl font-extrabold tracking-tight text-emerald-600 dark:text-emerald-400 leading-none">${totalRead}</div>
+              <div class="text-[11px] sm:text-xs uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400">Déjà lu</div>
             </div>
-            <div class="border-x border-papier-200 dark:border-noir-700 px-2 sm:px-6">
-              <div class="text-[11px] sm:text-xs uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Reste à lire</div>
-              <div class="font-display text-2xl sm:text-4xl font-extrabold text-papier-900 dark:text-white mt-0.5">${totalUnread}</div>
+
+            <div class="border-x border-papier-200 dark:border-noir-700 px-2 space-y-1.5">
+              <div class="font-display text-4xl sm:text-6xl font-extrabold tracking-tight text-papier-900 dark:text-white leading-none">${totalUnread}</div>
+              <div class="text-[11px] sm:text-xs uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400">Reste à lire</div>
             </div>
-            <div>
-              <div class="text-[11px] sm:text-xs uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Temps lu</div>
-              <div class="font-display text-2xl sm:text-4xl font-extrabold text-amber-600 dark:text-ambre-400 mt-0.5">${formattedTimeRead}</div>
+
+            <div class="space-y-1.5">
+              <div class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-amber-600 dark:text-ambre-400 leading-none flex items-center justify-center h-[36px] sm:h-[60px]">${formattedTimeRead}</div>
+              <div class="text-[11px] sm:text-xs uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400">Temps lu</div>
             </div>
           </div>
 
-          <div class="w-full h-2.5 rounded-full bg-papier-200 dark:bg-noir-800 overflow-hidden">
+          <div class="w-full h-3 rounded-full bg-papier-200 dark:bg-noir-800 overflow-hidden">
             <div class="h-full bg-gradient-to-r from-ambre-500 to-emerald-500 rounded-full transition-all duration-500" style="width: ${globalPct}%"></div>
           </div>
-
-          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">${escapeHtml(motivationMsg)}</p>
         `;
       }
 
+      // 2. Encarts par rubrique ultra-compacts (sans phrase sous la jauge)
       const cardsEl = document.getElementById('archives-summary-cards');
       if (cardsEl) {
         const categories = [
           {
             target: 'livre',
             label: 'Livres',
-            tabName: 'Voir Livre →',
             read: readBooksCount,
             unread: unreadBooksCount,
             total: allBooks.length,
             barColor: 'bg-ambre-500',
-            accentText: 'text-amber-700 dark:text-ambre-400',
-            statusText:
-              unreadBooksCount > 0
-                ? `${unreadBooksCount} résumé${unreadBooksCount > 1 ? 's' : ''} de livre vous attend${unreadBooksCount > 1 ? 'ent' : ''}.`
-                : 'Tous vos livres actuels sont lus — prêt pour le prochain !'
+            accentText: 'text-amber-700 dark:text-ambre-400'
           },
           {
             target: 'debats',
             label: 'Débats',
-            tabName: 'Voir Débats →',
             read: readDebatesCount,
             unread: unreadDebatesCount,
             total: allDebates.length,
             barColor: 'bg-sky-500',
-            accentText: 'text-sky-700 dark:text-sky-400',
-            statusText:
-              unreadDebatesCount > 0
-                ? `${unreadDebatesCount} débat${unreadDebatesCount > 1 ? 's' : ''} contradictoire${unreadDebatesCount > 1 ? 's' : ''} à explorer.`
-                : 'Tous vos débats actuels sont validés — générez-en un nouveau !'
+            accentText: 'text-sky-700 dark:text-sky-400'
           },
           {
             target: 'pieces',
             label: 'Culture',
-            tabName: 'Voir Culture →',
             read: readCapsCount,
             unread: unreadCapsCount,
             total: allCaps.length,
             barColor: 'bg-rose-500',
-            accentText: 'text-rose-700 dark:text-rose-400',
-            statusText:
-              unreadCapsCount > 0
-                ? `${unreadCapsCount} pièce${unreadCapsCount > 1 ? 's' : ''} de culture générale restante${unreadCapsCount > 1 ? 's' : ''} à découvrir.`
-                : 'Les 6 rubriques actuelles sont lues — tirez un nouvel épisode !'
+            accentText: 'text-rose-700 dark:text-rose-400'
           },
           {
             target: 'actus',
             label: 'Actualités',
-            tabName: 'Voir Actus →',
             read: readActusCount,
             unread: unreadActusCount,
             total: allActus.length,
             barColor: 'bg-emerald-500',
-            accentText: 'text-emerald-700 dark:text-emerald-400',
-            statusText:
-              unreadActusCount > 0
-                ? `${unreadActusCount} actualité${unreadActusCount > 1 ? 's' : ''} non lue${unreadActusCount > 1 ? 's' : ''} disponible${unreadActusCount > 1 ? 's' : ''}.`
-                : 'Toutes les actualités sont lues — actualisez pour de nouvelles dépêches.'
+            accentText: 'text-emerald-700 dark:text-emerald-400'
           }
         ];
 
         cardsEl.innerHTML = categories.map(cat => {
           const pct = cat.total > 0 ? Math.round((cat.read / cat.total) * 100) : 0;
           return `
-            <button type="button" onclick="goToTabFromArchives('${cat.target}')" class="w-full text-left p-5 sm:p-6 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 hover:border-ambre-500 transition space-y-3 block group">
-              <div class="flex items-center justify-between gap-3">
-                <h3 class="font-display text-xl font-bold text-papier-900 dark:text-white">${cat.label}</h3>
-                <span class="text-xs font-bold ${cat.accentText} group-hover:translate-x-0.5 transition-transform">${cat.tabName}</span>
+            <button type="button" onclick="goToTabFromArchives('${cat.target}')" class="w-full text-left px-4 py-3 rounded-xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 hover:border-ambre-500 transition space-y-2 block group">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-display text-base font-bold text-papier-900 dark:text-white">${cat.label}</h3>
+                <div class="flex items-center gap-3 text-xs">
+                  <span class="font-semibold text-emerald-700 dark:text-emerald-400">Lus : ${cat.read}</span>
+                  <span class="font-semibold text-papier-800 dark:text-slate-200">À lire : ${cat.unread}</span>
+                  <span class="font-bold ${cat.accentText} group-hover:translate-x-0.5 transition-transform">→</span>
+                </div>
               </div>
 
-              <div class="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs sm:text-sm">
-                <span class="font-semibold text-emerald-700 dark:text-emerald-400">✓ Lus : ${cat.read}</span>
-                <span class="font-semibold text-papier-800 dark:text-slate-200">À lire : ${cat.unread}</span>
-              </div>
-			  
-			  
-
-              <div class="w-full h-2 rounded-full bg-papier-200 dark:bg-noir-800 overflow-hidden">
+              <div class="w-full h-1.5 rounded-full bg-papier-200 dark:bg-noir-800 overflow-hidden">
                 <div class="h-full ${cat.barColor} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
               </div>
-
-              <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(cat.statusText)}</p>
             </button>
           `;
         }).join('');
       }
 
+      // 3. Liste repliable "Déjà lu"
       const completedCountEl = document.getElementById('archives-completed-count-label');
       const completedListEl = document.getElementById('archives-completed-list');
       if (completedCountEl && completedListEl) {
@@ -3433,9 +3462,9 @@ let bookQuizReviews = [];
                   <button type="button" onclick="unmarkCompletedItem('${bucket.type}', '${it.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-papier-200 dark:bg-noir-800 hover:text-amber-600 transition shrink-0" title="Remettre en à lire">
                     À lire
                   </button>
-				  <button type="button" onclick="requestDeleteItem(event, '${bucket.type}', '${it.id}')" class="px-2 py-1 rounded-lg text-xs text-slate-400 hover:text-rose-500 transition shrink-0" title="Supprimer">
-               🗑️
-             </button>
+                  <button type="button" onclick="requestDeleteItem(event, '${bucket.type}', '${it.id}')" class="px-2 py-1 rounded-lg text-xs text-slate-400 hover:text-rose-500 transition shrink-0" title="Supprimer">
+                    🗑️
+                  </button>
                 </div>
               `).join('')}</div>`;
 
@@ -3451,6 +3480,7 @@ let bookQuizReviews = [];
         }).join('');
       }
 
+      // 4. Favoris épinglés
       const favWrapper = document.getElementById('favorites-wrapper');
       const favContainer = document.getElementById('favorites-list');
       if (favWrapper && favContainer) {
@@ -3493,7 +3523,7 @@ let bookQuizReviews = [];
         }
       }
     }
-
+	
     // =========================================================
     // 10. INTÉGRATION API GEMINI (LIVRES, DÉBATS, CAPSULES, ACTUS & CORRECTION)
     // =========================================================
@@ -4292,31 +4322,8 @@ Réponds UNIQUEMENT en JSON valide avec exactement ${openQs.length} éléments d
     };
 
     // Injecte les boutons A- / A+ uniquement dans l'en-tête des 4 pages de lecture
-    function injectReaderFontControls() {
-      ['fav-book-btn', 'fav-debate-btn', 'fav-capsule-btn', 'fav-actu-btn'].forEach(favId => {
-        const favBtn = document.getElementById(favId);
-        if (!favBtn || favBtn.parentElement.querySelector('.reader-font-pill')) return;
-
-        const pill = document.createElement('div');
-        pill.className = 'reader-font-pill inline-flex items-center rounded-lg bg-papier-100 dark:bg-noir-800 border border-papier-200 dark:border-noir-700 p-0.5 shrink-0';
-        pill.innerHTML = `
-          <button type="button" onclick="changeFontSize(-1)" title="Réduire la taille du texte" class="px-2 py-1 rounded-md text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-papier-200 dark:hover:bg-noir-700 transition">A-</button>
-          <span class="w-px h-3.5 bg-papier-200 dark:bg-noir-700"></span>
-          <button type="button" onclick="changeFontSize(1)" title="Agrandir la taille du texte" class="px-2 py-1 rounded-md text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-papier-200 dark:hover:bg-noir-700 transition">A+</button>
-        `;
-
-        if (favId === 'fav-book-btn' || favId === 'fav-debate-btn') {
-          const wrapper = document.createElement('div');
-          wrapper.className = 'flex items-center gap-2 shrink-0';
-          favBtn.parentNode.insertBefore(wrapper, favBtn);
-          wrapper.appendChild(pill);
-          wrapper.appendChild(favBtn);
-        } else {
-          favBtn.parentElement.classList.add('flex-wrap');
-          favBtn.parentNode.insertBefore(pill, favBtn);
-        }
-      });
-    }
+    // Boutons A- / A+ désactivés pour garder l'en-tête sur une seule ligne épurée
+    function injectReaderFontControls() {}
 
     // Remplace automatiquement les émojis utilitaires (🗑️, 📅, ⏱️, 🔗) par des icônes SVG
     function upgradeDynamicIcons() {
