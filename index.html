@@ -311,33 +311,26 @@
     <div id="reading-progress-bar" class="h-full bg-gradient-to-r from-scelle-600 via-ambre-500 to-amber-300 w-0 transition-all duration-150"></div>
   </div>
 
- <!-- En-tête : Logo/Retour à gauche | CultuBook centré | Série & Réglages à droite -->
+ <!-- En-tête : Logo/Retour + Jauge IA à gauche | CultuBook centré | Série & Réglages à droite -->
   <header class="sticky top-0 z-40 backdrop-blur-md bg-papier-50/95 border-b border-papier-200">
     <div class="relative w-full px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
 
-      <!-- Gauche : Logo CultuBook (ou Flèche retour pendant la lecture) -->
-      <div class="flex items-center z-10">
+      <!-- Gauche : Logo CultuBook (ou Flèche retour) + Jauge de chargement IA juste à droite -->
+      <div class="flex items-center gap-2 z-10">
         <img id="header-logo-img" onclick="switchSpace('aujourd-hui')" src="./icon-512.png" alt="Logo CultuBook" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl object-cover shadow-sm border border-papier-200 shrink-0 cursor-pointer active:scale-95 transition" />
         <button type="button" id="header-back-btn" onclick="triggerActiveBackNavigation()" aria-label="Retour" title="Retour" class="hidden w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-papier-100 hover:bg-papier-200 border border-papier-200 text-papier-900 transition active:scale-95 shrink-0 flex items-center justify-center">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
           </svg>
         </button>
-      </div>
 
-      <!-- Centre : Titre CultuBook toujours visible et centré -->
-      <h1 id="header-brand-title" onclick="switchSpace('aujourd-hui')" style="font-family: 'Cormorant Garamond', Georgia, serif;" class="absolute left-1/2 -translate-x-1/2 cursor-pointer font-bold text-2xl sm:text-3xl tracking-wide text-papier-900 select-none">
-        Cultu<span class="text-ambre-600 italic font-semibold">Book</span>
-      </h1>
-
-      <!-- Droite : Jauge IA + Série + Réglages -->
-      <div class="flex items-center gap-1.5 sm:gap-2 z-10">
+        <!-- Barre de chargement IA compacte, entre le logo et le titre centré -->
         <div id="loading-overlay" class="hidden flex items-center gap-1.5 px-2 py-1.5 rounded-xl bg-ambre-500/15 border border-ambre-500/40 shrink-0">
           <svg class="w-3.5 h-3.5 text-ambre-500 animate-spin shrink-0" fill="none" viewBox="0 0 24 24">
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3.5"></circle>
             <path class="opacity-85" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
           </svg>
-          <div class="w-10 sm:w-20 space-y-1">
+          <div class="w-8 sm:w-20 space-y-1">
             <div id="loading-title" class="hidden sm:block text-[10px] font-bold text-amber-800 truncate leading-none">IA...</div>
             <div class="w-full bg-papier-200 h-1 rounded-full overflow-hidden">
               <div id="loading-bar" class="bg-gradient-to-r from-scelle-600 via-ambre-500 to-amber-300 h-full w-1/3 transition-all duration-500"></div>
@@ -345,7 +338,15 @@
           </div>
           <span id="loading-step" class="hidden"></span>
         </div>
+      </div>
 
+      <!-- Centre : Titre CultuBook toujours visible et centré -->
+      <h1 id="header-brand-title" onclick="switchSpace('aujourd-hui')" class="absolute left-1/2 -translate-x-1/2 cursor-pointer font-bold text-2xl sm:text-3xl tracking-wide text-papier-900 select-none">
+        Cultu<span class="text-ambre-600 italic font-semibold">Book</span>
+      </h1>
+
+      <!-- Droite : Série + Réglages -->
+      <div class="flex items-center gap-1.5 sm:gap-2 z-10">
         <!-- Série de jours -->
         <div id="streak-badge" title="Jours de lecture consécutifs" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-papier-100 border border-papier-200 text-xs font-bold text-papier-900">
           <svg class="w-3.5 h-3.5 text-ambre-500 shrink-0" fill="currentColor" viewBox="0 0 24 24">
