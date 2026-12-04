@@ -1,4 +1,4 @@
-const CACHE_NAME = 'Filecture_v1';
+const CACHE_NAME = 'CultuBook_v1';
 const ASSETS = [
   './',
   './index.html',
