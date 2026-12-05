@@ -3648,6 +3648,31 @@ let bookQuizReviews = [];
       return useGoogleSearch ? { parsed, sources } : parsed;
     }
 
+    // Recherche Google -> texte libre + sources (le JSON strict est fait dans un 2e appel sans recherche)
+    async function callGeminiSearchText(promptText) {
+      const activeKey = getPersonalApiKey() || apiKey;
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(activeKey)}`;
+      const response = await fetchWithExponentialBackoff(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: promptText }] }],
+          tools: [{ google_search: {} }]
+        })
+      });
+      const data = await response.json();
+      const candidate = data?.candidates?.[0];
+      const text = (candidate?.content?.parts || []).map(p => p.text || '').join('\n').trim();
+      const meta = candidate?.groundingMetadata;
+      const chunks = Array.isArray(meta?.groundingChunks) ? meta.groundingChunks : [];
+      const seen = new Set();
+      const sources = chunks
+        .map(c => ({ uri: c.web?.uri, title: c.web?.title }))
+        .filter(x => x.uri && x.title && !seen.has(x.uri) && seen.add(x.uri))
+        .slice(0, 5);
+      return { text, sources };
+    }
+
     async function handleGenerateDebateClick() {
       const theme = document.getElementById('debate-theme-select').value;
       const customDebate = document.getElementById('custom-debate-input').value.trim();
@@ -3830,44 +3855,45 @@ Réponds UNIQUEMENT en JSON valide :
             Math.min(progressStart, 85)
           );
 
-          const prompt = `Nous sommes le ${todayFr}. Tu es un grand journaliste d'investigation scientifique et géopolitique au style précis, factuel et captivant comme un polar documentaire.
-Utilise Google Search pour trouver une véritable actualité majeure et vérifiée du jour ou des derniers jours (avancée scientifique, IA, mathématiques, espace ou événement mondial marquant).
-Varie les domaines et évite absolument de répéter ces dossiers déjà présents : [${existingTitles}].
+          // ÉTAPE 1 : recherche Google (faits + sources réelles), texte libre
+          const searchPrompt = `Nous sommes le ${todayFr}. Utilise Google Search pour trouver une véritable actualité majeure du jour ou des derniers jours (avancée scientifique, IA, mathématiques, espace ou événement mondial marquant). Évite ces sujets déjà traités : [${existingTitles}].
+Rédige en français un dossier de 550 à 750 mots, strictement factuel : chaque date, nom, institution, pays et chiffre doit provenir des sources trouvées, rien de mémoire, aucun fait inventé. Sources fiables uniquement (agences de presse, grands médias, sites officiels, revues scientifiques).
+Format : première ligne « CATEGORIE : sciences » ou « CATEGORIE : monde », deuxième ligne « DATE : date précise de l'événement », puis le dossier.
+Si tu ne trouves aucune actualité confirmée par une source fiable, réponds uniquement : AUCUNE`;
 
-CONSIGNES IMPÉRATIVES :
-1. 100 % FACTUEL ET SOURCÉ : chaque date, nom, institution, pays et chiffre doit provenir d'une source trouvée via Google Search. N'invente aucun fait, ne complète rien de mémoire. Si une information n'est pas confirmée par les sources, ne l'écris pas.
-1bis. SOURCES FIABLES UNIQUEMENT : agences de presse (AFP, Reuters, AP), grands médias nationaux, sites officiels (institutions, universités, ONU, NASA...), revues scientifiques. Pas de blogs, réseaux sociaux ni sites anonymes.
-1ter. Si tu ne trouves aucune actualité confirmée par au moins une source fiable, réponds uniquement {\"erreur\":\"aucune\"}.
-2. AUCUN EFFET MONDAIN : Interdiction d'écrire « racontez cela à vos amis », « brillez en dîner » ou d'interpeller artificiellement le lecteur. On veut uniquement l'histoire, le contexte, le mécanisme expliqué simplement et les enjeux réels.
-3. Longueur du récit ("contentHtml") : environ 550 à 750 mots (4 à 5 minutes de lecture), structuré en 4 paragraphes HTML (<p class="dropcap"> pour le premier paragraphe, puis <p>, avec <strong> et <em>).
+          const searchRes = await callGeminiSearchText(searchPrompt);
+          const sources = searchRes.sources || [];
 
-Réponds UNIQUEMENT avec un objet JSON valide respectant strictement ce schéma (sans texte autour) :
+          if (!searchRes.text || /^\s*AUCUNE\b/i.test(searchRes.text) || sources.length === 0) {
+            console.warn(`Actualité non confirmée ou sans source (${i}/${totalToGen})`);
+            continue;
+          }
+
+          // ÉTAPE 2 : mise en forme JSON, sans recherche, sans ajouter de faits
+          const formatPrompt = `Voici un dossier d'actualité issu de sources vérifiées :
+"""
+${searchRes.text}
+"""
+Transforme-le en JSON SANS ajouter, modifier ni inventer aucun fait : utilise uniquement les informations du dossier ci-dessus. Style précis et factuel, aucun effet mondain. "contentHtml" : 4 paragraphes HTML (<p class=\"dropcap\"> pour le premier, puis <p>, avec <strong> et <em>).
+Réponds UNIQUEMENT avec un objet JSON valide respectant ce schéma :
 {
-  "group": "sciences",
+  "group": "sciences ou monde",
   "categoryLabel": "🔬 Sciences & IA ou 🌍 Monde (avec emoji)",
   "dateLabel": "Date précise de l'événement",
   "readTime": "4 min de lecture",
-  "title": "Titre factuel et percutant de l'actualité",
-  "subtitle": "Résumé clair de l'actualité en 2 phrases pour l'aperçu",
+  "title": "Titre factuel et percutant",
+  "subtitle": "Résumé clair en 2 phrases",
   "keyFacts": [
     "<strong>Le fait :</strong> ...",
     "<strong>Le décryptage :</strong> ...",
     "<strong>L'enjeu :</strong> ..."
   ],
-  "contentHtml": "<p class=\\"dropcap\\">...</p><p>...</p><p>...</p><p>...</p>"
+  "contentHtml": "<p class=\"dropcap\">...</p><p>...</p><p>...</p><p>...</p>"
 }`;
 
-          // Recherche Google obligatoire : aucun repli sans sources (sinon l'IA invente)
-          const searchRes = await callGeminiJSON(prompt, true);
-          const parsed = searchRes.parsed;
-          const sources = searchRes.sources || [];
-
-          if (!parsed || parsed.erreur || !parsed.title || !parsed.contentHtml) {
-            console.warn(`Aucune actualité confirmée (${i}/${totalToGen})`);
-            continue;
-          }
-          if (sources.length === 0) {
-            console.warn(`Actualité rejetée : aucune source vérifiable (${i}/${totalToGen})`);
+          const parsed = await callGeminiJSON(formatPrompt, false);
+          if (!parsed || !parsed.title || !parsed.contentHtml) {
+            console.warn(`Mise en forme invalide (${i}/${totalToGen})`);
             continue;
           }
 
@@ -3913,7 +3939,7 @@ Réponds UNIQUEMENT avec un objet JSON valide respectant strictement ce schéma 
         if (addedCount > 0) {
           showToast(`${addedCount} actualité${addedCount > 1 ? 's' : ''} ajoutée${addedCount > 1 ? 's' : ''} avant interruption.`, 'info');
         } else {
-          showToast("Nouveau dossier indisponible pour l'instant.", 'info');
+          showToast("Actualité indisponible : " + String(err?.message || err).slice(0, 140), 'info');
         }
       } finally {
         setLoading(false);
