@@ -3636,16 +3636,14 @@ let bookQuizReviews = [];
       const parsed = extractFirstJsonObject(rawText);
 
       let sources = [];
-      const attributions = candidate?.groundingMetadata?.groundingAttributions;
-      if (Array.isArray(attributions)) {
-        sources = attributions
-          .map(attr => ({
-            uri: attr.web?.uri,
-            title: attr.web?.title
-          }))
-          .filter(s => s.uri && s.title)
-          .slice(0, 5);
-      }
+      const meta = candidate?.groundingMetadata;
+      const chunks = Array.isArray(meta?.groundingChunks) ? meta.groundingChunks : [];
+      const attributions = Array.isArray(meta?.groundingAttributions) ? meta.groundingAttributions : [];
+      const seen = new Set();
+      sources = [...chunks, ...attributions]
+        .map(c => ({ uri: c.web?.uri, title: c.web?.title }))
+        .filter(x => x.uri && x.title && !seen.has(x.uri) && seen.add(x.uri))
+        .slice(0, 5);
 
       return useGoogleSearch ? { parsed, sources } : parsed;
     }
@@ -3837,7 +3835,9 @@ Utilise Google Search pour trouver une véritable actualité majeure et vérifi�
 Varie les domaines et évite absolument de répéter ces dossiers déjà présents : [${existingTitles}].
 
 CONSIGNES IMPÉRATIVES :
-1. 100 % FACTUEL : Dates exactes, noms des chercheurs, institutions, pays, chiffres vérifiés. N'invente aucun fait.
+1. 100 % FACTUEL ET SOURCÉ : chaque date, nom, institution, pays et chiffre doit provenir d'une source trouvée via Google Search. N'invente aucun fait, ne complète rien de mémoire. Si une information n'est pas confirmée par les sources, ne l'écris pas.
+1bis. SOURCES FIABLES UNIQUEMENT : agences de presse (AFP, Reuters, AP), grands médias nationaux, sites officiels (institutions, universités, ONU, NASA...), revues scientifiques. Pas de blogs, réseaux sociaux ni sites anonymes.
+1ter. Si tu ne trouves aucune actualité confirmée par au moins une source fiable, réponds uniquement {\"erreur\":\"aucune\"}.
 2. AUCUN EFFET MONDAIN : Interdiction d'écrire « racontez cela à vos amis », « brillez en dîner » ou d'interpeller artificiellement le lecteur. On veut uniquement l'histoire, le contexte, le mécanisme expliqué simplement et les enjeux réels.
 3. Longueur du récit ("contentHtml") : environ 550 à 750 mots (4 à 5 minutes de lecture), structuré en 4 paragraphes HTML (<p class="dropcap"> pour le premier paragraphe, puis <p>, avec <strong> et <em>).
 
@@ -3857,16 +3857,18 @@ Réponds UNIQUEMENT avec un objet JSON valide respectant strictement ce schéma 
   "contentHtml": "<p class=\\"dropcap\\">...</p><p>...</p><p>...</p><p>...</p>"
 }`;
 
-          let parsed = null;
-          let sources = [];
-          try {
-            const searchRes = await callGeminiJSON(prompt, true);
-            parsed = searchRes.parsed;
-            sources = searchRes.sources || [];
-          } catch (searchErr) {
-            console.warn(`Recherche Google Search échouée (${i}/${totalToGen}), bascule en JSON strict :`, searchErr);
-            parsed = await callGeminiJSON(prompt, false);
-            sources = [];
+          // Recherche Google obligatoire : aucun repli sans sources (sinon l'IA invente)
+          const searchRes = await callGeminiJSON(prompt, true);
+          const parsed = searchRes.parsed;
+          const sources = searchRes.sources || [];
+
+          if (!parsed || parsed.erreur || !parsed.title || !parsed.contentHtml) {
+            console.warn(`Aucune actualité confirmée (${i}/${totalToGen})`);
+            continue;
+          }
+          if (sources.length === 0) {
+            console.warn(`Actualité rejetée : aucune source vérifiable (${i}/${totalToGen})`);
+            continue;
           }
 
           setLoading(
@@ -3885,11 +3887,11 @@ Réponds UNIQUEMENT avec un objet JSON valide respectant strictement ce schéma 
             categoryLabel: parsed.categoryLabel || (groupVal === 'monde' ? '🌍 Monde' : '🔬 Sciences & IA'),
             dateLabel: parsed.dateLabel || todayFr,
             readTime: parsed.readTime || '4 min de lecture',
-            title: parsed.title || 'Nouvelle dépêche vérifiée',
+            title: parsed.title,
             subtitle: parsed.subtitle || '',
             keyFacts: Array.isArray(parsed.keyFacts) ? parsed.keyFacts.slice(0, 4) : [],
             contentHtml: parsed.contentHtml || '<p>Dossier généré.</p>',
-            sources: sources || []
+            sources: sources
           };
 
           appState.actus[newId] = newActu;
@@ -3899,7 +3901,9 @@ Réponds UNIQUEMENT avec un objet JSON valide respectant strictement ce schéma 
           refreshUIAfterBackgroundGen('actus');
         }
 
-        if (addedCount > 1) {
+        if (addedCount === 0) {
+          showToast("Aucune actualité vérifiable trouvée pour l'instant. Réessayez plus tard.", 'info');
+        } else if (addedCount > 1) {
           showToast(`${addedCount} nouvelles actualités ajoutées !`, 'success');
         } else if (addedCount === 1) {
           showToast(`Nouvelle actualité ajoutée : « ${lastTitle} »`, 'success');
