@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#fdfbf7" />
+  <title>Politique de confidentialité — CultuBook</title>
+  <link rel="icon" type="image/png" href="./icon-512.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;500;600;700&family=Lora:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #fdfbf7;
+      --card: #f7f2e8;
+      --border: #ebe2d0;
+      --text: #1b1713;
+      --muted: #57534e;
+      --accent: #d97706;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.25rem;
+      background: rgba(253, 251, 247, 0.95);
+      position: sticky;
+      top: 0;
+    }
+    .header-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .brand {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .brand span { color: var(--accent); font-style: italic; }
+    .back-link {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--accent);
+      text-decoration: none;
+      padding: 0.45rem 0.85rem;
+      border-radius: 0.75rem;
+      border: 1px solid var(--border);
+      background: var(--card);
+    }
+    .back-link:hover { border-color: var(--accent); }
+    main {
+      max-width: 760px;
+      margin: 2rem auto 4rem;
+      padding: 0 1.25rem;
+    }
+    article {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 1.5rem;
+      padding: 2rem 1.75rem;
+    }
+    h1 {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 1.85rem;
+      margin: 0 0 0.4rem;
+      line-height: 1.25;
+    }
+    .updated {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 1.75rem;
+    }
+    h2 {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 1.2rem;
+      margin: 1.75rem 0 0.6rem;
+      color: #92400e;
+    }
+    p, li {
+      font-size: 0.95rem;
+      color: #2b251e;
+    }
+    ul {
+      padding-left: 1.25rem;
+      margin: 0.5rem 0 1rem;
+    }
+    li { margin-bottom: 0.4rem; }
+    a { color: var(--accent); }
+    footer {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <a class="brand" href="./index.html">Cultu<span>Book</span></a>
+      <a class="back-link" href="./index.html">← Retour à l'application</a>
+    </div>
+  </header>
+
+  <main>
+    <article>
+      <h1>Politique de confidentialité</h1>
+      <div class="updated">Dernière mise à jour : 7 décembre 2026</div>
+
+      <p>
+        La présente politique de confidentialité explique comment l'application <strong>CultuBook</strong> traite vos informations. CultuBook est conçue pour respecter votre vie privée : aucune création de compte n'est requise et aucune donnée personnelle n'est collectée, stockée ou revendue par l'éditeur de l'application.
+      </p>
+
+      <h2>1. Données stockées localement sur votre appareil</h2>
+      <p>
+        Toutes vos préférences et votre progression sont enregistrées exclusivement en local sur votre appareil (via le stockage <code>localStorage</code> de votre navigateur ou de l'application) :
+      </p>
+      <ul>
+        <li>Votre progression de lecture, vos favoris et vos dossiers classés dans les Archives ;</li>
+        <li>Vos brouillons de réponses aux quiz et votre calendrier de révisions espacées ;</li>
+        <li>Vos réglages (préférence de réapprovisionnement automatique, volume de la musique d'ambiance) ;</li>
+        <li>Votre clé API Gemini personnelle, si vous choisissez d'en enregistrer une dans les réglages.</li>
+      </ul>
+      <p>
+        L'éditeur de CultuBook n'a aucun accès à ces données.
+      </p>
+
+      <h2>2. Services tiers utilisés</h2>
+      <p>
+        Pour fournir certaines fonctionnalités en ligne, CultuBook peut envoyer des requêtes réseau directement depuis votre appareil vers les services suivants :
+      </p>
+      <ul>
+        <li><strong>Google Gemini API (generativelanguage.googleapis.com) :</strong> utilisée lorsque vous générez de nouveaux résumés, débats, dossiers ou que vous validez un quiz. Les textes de vos requêtes sont traités selon la <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">politique de confidentialité de Google</a>.</li>
+        <li><strong>Flux d'actualités publics (Franceinfo, Le Monde) :</strong> récupérés via des passerelles publiques (<code>api.rss2json.com</code> et <code>api.allorigins.win</code>) afin d'afficher de véritables actualités récentes et les liens vers leurs sources officielles.</li>
+        <li><strong>Polices et styles (Google Fonts, Tailwind CDN) :</strong> utilisés uniquement pour le chargement visuel de l'interface.</li>
+      </ul>
+
+      <h2>3. Publicité, suivi et cookies</h2>
+      <p>
+        CultuBook n'affiche aucune publicité, n'utilise aucun traceur publicitaire et ne partage aucune donnée avec des courtiers en données.
+      </p>
+
+      <h2>4. Suppression de vos données</h2>
+      <p>
+        Comme toutes vos données résident uniquement sur votre appareil, vous pouvez les supprimer intégralement à tout moment en effaçant les données de l'application dans les paramètres de votre téléphone ou de votre navigateur, ou simplement en désinstallant CultuBook.
+      </p>
+
+      <h2>5. Contact</h2>
+      <p>
+        Pour toute question relative à cette politique de confidentialité ou à l'application CultuBook, vous pouvez contacter l'éditeur à l'adresse suivante :
+        <a href="mailto:lucas.aulnoit@gmail.com">lucas.aulnoit@gmail.com</a>.
+      </p>
+    </article>
+
+    <footer>CultuBook — Application de lecture et de culture générale</footer>
+  </main>
+</body>
+</html>
