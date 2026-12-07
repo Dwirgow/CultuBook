@@ -851,15 +851,22 @@
           <button onclick="clearApiKey()" class="text-rose-500 hover:underline">Effacer la clé</button>
         </div>
       </div>
-	  <!-- Option Musique d'ambiance chaleureuse -->
-      <div class="p-4 rounded-2xl bg-papier-100 border border-papier-200 flex items-center justify-between gap-3">
-        <div>
-          <div class="text-xs font-bold text-papier-900">🎵 Musique d'ambiance douce</div>
-          <p class="text-[11px] text-slate-500 mt-0.5">
-            Diffuse une légère nappe musicale chaleureuse en fond pendant vos lectures.
-          </p>
+	  <!-- Option Musique d'ambiance chaleureuse + Volume -->
+      <div class="p-4 rounded-2xl bg-papier-100 border border-papier-200 space-y-3">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold text-papier-900">🎵 Musique d'ambiance douce</div>
+            <p class="text-[11px] text-slate-500 mt-0.5">
+              Diffuse une légère musique chaleureuse en fond pendant vos lectures.
+            </p>
+          </div>
+          <input id="ambient-music-checkbox" type="checkbox" onchange="toggleAmbientMusic(this.checked)" class="w-5 h-5 accent-amber-500 rounded cursor-pointer shrink-0" />
         </div>
-        <input id="ambient-music-checkbox" type="checkbox" onchange="toggleAmbientMusic(this.checked)" class="w-5 h-5 accent-amber-500 rounded cursor-pointer shrink-0" />
+        <div class="flex items-center gap-3 pt-2 border-t border-papier-200/80">
+          <span class="text-[11px] font-semibold text-slate-600 shrink-0">Volume</span>
+          <input id="ambient-music-volume" type="range" min="0" max="100" value="22" oninput="setAmbientMusicVolume(this.value)" class="flex-1 h-1.5 accent-amber-500 cursor-pointer" />
+          <span id="ambient-music-volume-label" class="text-[11px] font-bold text-amber-800 w-9 text-right shrink-0">22 %</span>
+        </div>
       </div>
 	  <!-- Option Pilote Automatique (Auto-génération à 0 non lu) -->
       <div class="p-4 rounded-2xl bg-papier-100 dark:bg-noir-950 border border-papier-200 dark:border-noir-800 flex items-center justify-between gap-3">
@@ -5332,154 +5339,120 @@ Réponds UNIQUEMENT en JSON valide avec exactement ${openQs.length} éléments d
       };
     })();
 	
-// =========================================================
-    // AMBIANCE MUSICALE CHALEUREUSE (SYNTHÈSE WEBAUDIO AUDIBLE)
+	// =========================================================
+    // AMBIANCE MUSICALE CHALEUREUSE (MP3 EN BOUCLE + VOLUME)
     // =========================================================
     (function() {
-      const MUSIC_PREF_KEY = 'cultubook_ambient_music_on';
-      let audioCtx = null;
-      let masterGain = null;
-      let loopTimer = null;
+      const VOLUME_STORAGE_KEY = 'cultubook_ambient_volume';
+      let targetVolume = 0.22; // 22 % par défaut
+
+      try {
+        const saved = parseFloat(localStorage.getItem(VOLUME_STORAGE_KEY));
+        if (!isNaN(saved) && saved >= 0 && saved <= 1) targetVolume = saved;
+      } catch {}
+
+      const audio = new Audio('./ambiance.mp3');
+      audio.loop = true;
+      audio.preload = 'auto';
+      audio.volume = 0;
+
       let isPlaying = false;
-      let chordIndex = 0;
+      let fadeTimer = null;
 
-      // Progression d'accords chaleureuse (Fa maj7 -> Ré min7 -> Si bémol maj7 -> Do 6)
-      const CHORDS = [
-        [261.63, 329.63, 349.23, 440.00], // Fmaj7
-        [220.00, 261.63, 293.66, 349.23], // Dm7
-        [233.08, 293.66, 349.23, 440.00], // Bbmaj7
-        [261.63, 329.63, 392.00, 440.00]  // C6
-      ];
-
-      function updateMusicButtonUI() {
+      function syncMusicUI() {
         const chk = document.getElementById('ambient-music-checkbox');
+        const slider = document.getElementById('ambient-music-volume');
+        const label = document.getElementById('ambient-music-volume-label');
+        const pct = Math.round(targetVolume * 100);
         if (chk) chk.checked = isPlaying;
+        if (slider) slider.value = pct;
+        if (label) label.textContent = `${pct} %`;
       }
 
-      function playWarmChord(freqs) {
-        if (!audioCtx || !masterGain || !isPlaying) return;
-        const now = audioCtx.currentTime;
-        const duration = 5.0;
+      function fadeVolume(toVolume, durationMs = 600, onDone = null) {
+        clearInterval(fadeTimer);
+        const startVol = audio.volume;
+        const steps = 15;
+        const stepTime = Math.max(20, Math.round(durationMs / steps));
+        let currentStep = 0;
 
-        // Filtre doux mais assez ouvert pour être entendu sur téléphone et PC
-        const filter = audioCtx.createBiquadFilter();
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(1200, now);
-        filter.frequency.exponentialRampToValueAtTime(650, now + duration);
-        filter.connect(masterGain);
-
-        freqs.forEach((freq, i) => {
-          const osc = audioCtx.createOscillator();
-          const noteGain = audioCtx.createGain();
-
-          osc.type = i === 0 ? 'sine' : 'triangle';
-          osc.frequency.setValueAtTime(freq, now);
-          osc.detune.setValueAtTime((i - 1.5) * 3, now);
-
-          // Attaque douce mais rapide pour entendre le son dès l'activation
-          noteGain.gain.setValueAtTime(0.001, now);
-          noteGain.gain.linearRampToValueAtTime(i === 0 ? 0.25 : 0.16, now + 0.6);
-          noteGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-
-          osc.connect(noteGain);
-          noteGain.connect(filter);
-
-          osc.start(now);
-          osc.stop(now + duration + 0.1);
-        });
+        fadeTimer = setInterval(() => {
+          currentStep++;
+          const ratio = currentStep / steps;
+          audio.volume = Math.max(0, Math.min(1, startVol + (toVolume - startVol) * ratio));
+          if (currentStep >= steps) {
+            clearInterval(fadeTimer);
+            audio.volume = toVolume;
+            if (onDone) onDone();
+          }
+        }, stepTime);
       }
 
       async function startAmbientMusic() {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContextClass) {
-          showToast("Votre navigateur ne supporte pas l'audio intégré.", 'error');
-          return;
+        try {
+          audio.volume = 0;
+          await audio.play();
+          isPlaying = true;
+          syncMusicUI();
+          fadeVolume(targetVolume, 800);
+          showToast('Ambiance musicale activée.', 'success');
+        } catch (err) {
+          console.warn('Erreur lecture ambiance.mp3 :', err);
+          isPlaying = false;
+          syncMusicUI();
+          showToast('Fichier « ambiance.mp3 » introuvable dans le dossier de l’application.', 'error');
         }
-
-        if (!audioCtx) {
-          audioCtx = new AudioContextClass();
-          masterGain = audioCtx.createGain();
-          masterGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
-          masterGain.connect(audioCtx.destination);
-        }
-
-        if (audioCtx.state === 'suspended') {
-          await audioCtx.resume();
-        }
-
-        isPlaying = true;
-        try { localStorage.setItem(MUSIC_PREF_KEY, '1'); } catch {}
-        updateMusicButtonUI();
-
-        const now = audioCtx.currentTime;
-        masterGain.gain.cancelScheduledValues(now);
-        masterGain.gain.setValueAtTime(0.001, now);
-        // Volume global doux mais nettement audible (22 %)
-        masterGain.gain.linearRampToValueAtTime(0.22, now + 0.5);
-
-        playWarmChord(CHORDS[chordIndex % CHORDS.length]);
-        chordIndex++;
-
-        clearInterval(loopTimer);
-        loopTimer = setInterval(() => {
-          if (!isPlaying) return;
-          playWarmChord(CHORDS[chordIndex % CHORDS.length]);
-          chordIndex++;
-        }, 4200);
       }
 
       function stopAmbientMusic() {
         isPlaying = false;
-        try { localStorage.setItem(MUSIC_PREF_KEY, '0'); } catch {}
-        updateMusicButtonUI();
-        clearInterval(loopTimer);
-
-        if (audioCtx && masterGain) {
-          const now = audioCtx.currentTime;
-          masterGain.gain.cancelScheduledValues(now);
-          masterGain.gain.setValueAtTime(Math.max(masterGain.gain.value, 0.001), now);
-          masterGain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-        }
+        syncMusicUI();
+        fadeVolume(0, 400, () => {
+          audio.pause();
+        });
+        showToast('Musique d’ambiance coupée.');
       }
 
       window.toggleAmbientMusic = function(forceState) {
         const shouldPlay = typeof forceState === 'boolean' ? forceState : !isPlaying;
         if (shouldPlay && !isPlaying) {
           startAmbientMusic();
-          showToast('Ambiance musicale douce activée.', 'success');
         } else if (!shouldPlay && isPlaying) {
           stopAmbientMusic();
-          showToast('Musique d’ambiance coupée.');
         }
       };
 
-      // Synchronise la case à cocher à chaque ouverture des Réglages
+      window.setAmbientMusicVolume = function(percent) {
+        const pct = Math.max(0, Math.min(100, Number(percent) || 0));
+        targetVolume = pct / 100;
+        try { localStorage.setItem(VOLUME_STORAGE_KEY, String(targetVolume)); } catch {}
+
+        const label = document.getElementById('ambient-music-volume-label');
+        if (label) label.textContent = `${pct} %`;
+
+        if (isPlaying) {
+          clearInterval(fadeTimer);
+          audio.volume = targetVolume;
+        }
+      };
+
+      // Synchronise la case et le curseur à l'ouverture des Réglages
       const _origOpenSettings = openSettingsModal;
       openSettingsModal = function() {
         _origOpenSettings.apply(this, arguments);
-        updateMusicButtonUI();
+        syncMusicUI();
       };
 
-      // Coupe automatiquement si l'application passe en arrière-plan
+      // Pause auto en arrière-plan, reprise au retour
       document.addEventListener('visibilitychange', () => {
         if (document.hidden && isPlaying) {
-          clearInterval(loopTimer);
-          if (audioCtx && masterGain) masterGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+          audio.pause();
         } else if (!document.hidden && isPlaying) {
-          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-          if (audioCtx && masterGain) masterGain.gain.setValueAtTime(0.22, audioCtx.currentTime);
-          playWarmChord(CHORDS[chordIndex % CHORDS.length]);
-          chordIndex++;
-          clearInterval(loopTimer);
-          loopTimer = setInterval(() => {
-            if (!isPlaying) return;
-            playWarmChord(CHORDS[chordIndex % CHORDS.length]);
-            chordIndex++;
-          }, 4200);
+          audio.play().catch(() => {});
         }
       });
 
-      window.addEventListener('DOMContentLoaded', updateMusicButtonUI);
+      window.addEventListener('DOMContentLoaded', syncMusicUI);
     })();
 	
   </script>
