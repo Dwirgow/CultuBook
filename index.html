@@ -5332,8 +5332,8 @@ Réponds UNIQUEMENT en JSON valide avec exactement ${openQs.length} éléments d
       };
     })();
 	
-	// =========================================================
-    // AMBIANCE MUSICALE CHALEUREUSE (SYNTHÈSE WEBAUDIO DOUCE)
+// =========================================================
+    // AMBIANCE MUSICALE CHALEUREUSE (SYNTHÈSE WEBAUDIO AUDIBLE)
     // =========================================================
     (function() {
       const MUSIC_PREF_KEY = 'cultubook_ambient_music_on';
@@ -5343,12 +5343,12 @@ Réponds UNIQUEMENT en JSON valide avec exactement ${openQs.length} éléments d
       let isPlaying = false;
       let chordIndex = 0;
 
-      // Progression d'accords chaleureuse et apaisante (Fa majeur 7 -> Ré mineur 7 -> Si bémol majeur 7 -> Do 6)
+      // Progression d'accords chaleureuse (Fa maj7 -> Ré min7 -> Si bémol maj7 -> Do 6)
       const CHORDS = [
-        [174.61, 220.00, 261.63, 329.63], // Fmaj7
-        [146.83, 220.00, 261.63, 329.63], // Dm7
+        [261.63, 329.63, 349.23, 440.00], // Fmaj7
+        [220.00, 261.63, 293.66, 349.23], // Dm7
         [233.08, 293.66, 349.23, 440.00], // Bbmaj7
-        [130.81, 196.00, 220.00, 329.63]  // C6
+        [261.63, 329.63, 392.00, 440.00]  // C6
       ];
 
       function updateMusicButtonUI() {
@@ -5359,13 +5359,13 @@ Réponds UNIQUEMENT en JSON valide avec exactement ${openQs.length} éléments d
       function playWarmChord(freqs) {
         if (!audioCtx || !masterGain || !isPlaying) return;
         const now = audioCtx.currentTime;
-        const duration = 5.2;
+        const duration = 5.0;
 
-        // Filtre passe-bas chaleureux pour éviter tout son agressif ou métallique
+        // Filtre doux mais assez ouvert pour être entendu sur téléphone et PC
         const filter = audioCtx.createBiquadFilter();
         filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(680, now);
-        filter.frequency.exponentialRampToValueAtTime(420, now + duration);
+        filter.frequency.setValueAtTime(1200, now);
+        filter.frequency.exponentialRampToValueAtTime(650, now + duration);
         filter.connect(masterGain);
 
         freqs.forEach((freq, i) => {
@@ -5374,13 +5374,12 @@ Réponds UNIQUEMENT en JSON valide avec exactement ${openQs.length} éléments d
 
           osc.type = i === 0 ? 'sine' : 'triangle';
           osc.frequency.setValueAtTime(freq, now);
-          // Légère dérive organique très subtile
-          osc.detune.setValueAtTime((i - 1.5) * 4, now);
+          osc.detune.setValueAtTime((i - 1.5) * 3, now);
 
-          // Attaque lente et fondu doux
-          noteGain.gain.setValueAtTime(0.0001, now);
-          noteGain.gain.linearRampToValueAtTime(i === 0 ? 0.14 : 0.075, now + 1.3);
-          noteGain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          // Attaque douce mais rapide pour entendre le son dès l'activation
+          noteGain.gain.setValueAtTime(0.001, now);
+          noteGain.gain.linearRampToValueAtTime(i === 0 ? 0.25 : 0.16, now + 0.6);
+          noteGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
           osc.connect(noteGain);
           noteGain.connect(filter);
@@ -5390,7 +5389,7 @@ Réponds UNIQUEMENT en JSON valide avec exactement ${openQs.length} éléments d
         });
       }
 
-      function startAmbientMusic() {
+      async function startAmbientMusic() {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         if (!AudioContextClass) {
           showToast("Votre navigateur ne supporte pas l'audio intégré.", 'error');
@@ -5400,13 +5399,12 @@ Réponds UNIQUEMENT en JSON valide avec exactement ${openQs.length} éléments d
         if (!audioCtx) {
           audioCtx = new AudioContextClass();
           masterGain = audioCtx.createGain();
-          // Volume global très léger par défaut (4.5 %)
-          masterGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+          masterGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
           masterGain.connect(audioCtx.destination);
         }
 
         if (audioCtx.state === 'suspended') {
-          audioCtx.resume();
+          await audioCtx.resume();
         }
 
         isPlaying = true;
@@ -5415,8 +5413,9 @@ Réponds UNIQUEMENT en JSON valide avec exactement ${openQs.length} éléments d
 
         const now = audioCtx.currentTime;
         masterGain.gain.cancelScheduledValues(now);
-        masterGain.gain.setValueAtTime(Math.max(masterGain.gain.value, 0.0001), now);
-        masterGain.gain.linearRampToValueAtTime(0.045, now + 0.8);
+        masterGain.gain.setValueAtTime(0.001, now);
+        // Volume global doux mais nettement audible (22 %)
+        masterGain.gain.linearRampToValueAtTime(0.22, now + 0.5);
 
         playWarmChord(CHORDS[chordIndex % CHORDS.length]);
         chordIndex++;
@@ -5426,7 +5425,7 @@ Réponds UNIQUEMENT en JSON valide avec exactement ${openQs.length} éléments d
           if (!isPlaying) return;
           playWarmChord(CHORDS[chordIndex % CHORDS.length]);
           chordIndex++;
-        }, 4400);
+        }, 4200);
       }
 
       function stopAmbientMusic() {
@@ -5438,8 +5437,8 @@ Réponds UNIQUEMENT en JSON valide avec exactement ${openQs.length} éléments d
         if (audioCtx && masterGain) {
           const now = audioCtx.currentTime;
           masterGain.gain.cancelScheduledValues(now);
-          masterGain.gain.setValueAtTime(Math.max(masterGain.gain.value, 0.0001), now);
-          masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.4);
+          masterGain.gain.setValueAtTime(Math.max(masterGain.gain.value, 0.001), now);
+          masterGain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
         }
       }
 
@@ -5454,16 +5453,21 @@ Réponds UNIQUEMENT en JSON valide avec exactement ${openQs.length} éléments d
         }
       };
 
-      // Coupe automatiquement si l'onglet/application passe en arrière-plan
+      // Synchronise la case à cocher à chaque ouverture des Réglages
+      const _origOpenSettings = openSettingsModal;
+      openSettingsModal = function() {
+        _origOpenSettings.apply(this, arguments);
+        updateMusicButtonUI();
+      };
+
+      // Coupe automatiquement si l'application passe en arrière-plan
       document.addEventListener('visibilitychange', () => {
         if (document.hidden && isPlaying) {
           clearInterval(loopTimer);
-          if (audioCtx && masterGain) masterGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+          if (audioCtx && masterGain) masterGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
         } else if (!document.hidden && isPlaying) {
           if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-          if (audioCtx && masterGain) {
-            masterGain.gain.setValueAtTime(0.045, audioCtx.currentTime);
-          }
+          if (audioCtx && masterGain) masterGain.gain.setValueAtTime(0.22, audioCtx.currentTime);
           playWarmChord(CHORDS[chordIndex % CHORDS.length]);
           chordIndex++;
           clearInterval(loopTimer);
@@ -5471,13 +5475,11 @@ Réponds UNIQUEMENT en JSON valide avec exactement ${openQs.length} éléments d
             if (!isPlaying) return;
             playWarmChord(CHORDS[chordIndex % CHORDS.length]);
             chordIndex++;
-          }, 4400);
+          }, 4200);
         }
       });
 
-      window.addEventListener('DOMContentLoaded', () => {
-        updateMusicButtonUI();
-      });
+      window.addEventListener('DOMContentLoaded', updateMusicButtonUI);
     })();
 	
   </script>
