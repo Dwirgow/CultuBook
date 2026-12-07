@@ -5347,11 +5347,14 @@ Réponds UNIQUEMENT en JSON valide avec exactement ${openQs.length} éléments d
     // =========================================================
     (function() {
       const VOLUME_STORAGE_KEY = 'cultubook_ambient_volume';
+      const ENABLED_STORAGE_KEY = 'cultubook_ambient_enabled';
       let targetVolume = 0.22; // 22 % par défaut
+      let wantMusic = true;    // Activée par défaut
 
       try {
-        const saved = parseFloat(localStorage.getItem(VOLUME_STORAGE_KEY));
-        if (!isNaN(saved) && saved >= 0 && saved <= 1) targetVolume = saved;
+        const savedVol = parseFloat(localStorage.getItem(VOLUME_STORAGE_KEY));
+        if (!isNaN(savedVol) && savedVol >= 0 && savedVol <= 1) targetVolume = savedVol;
+        if (localStorage.getItem(ENABLED_STORAGE_KEY) === 'false') wantMusic = false;
       } catch {}
 
       const audio = new Audio('./ambiance.mp3');
@@ -5367,7 +5370,7 @@ Réponds UNIQUEMENT en JSON valide avec exactement ${openQs.length} éléments d
         const slider = document.getElementById('ambient-music-volume');
         const label = document.getElementById('ambient-music-volume-label');
         const pct = Math.round(targetVolume * 100);
-        if (chk) chk.checked = isPlaying;
+        if (chk) chk.checked = wantMusic;
         if (slider) slider.value = pct;
         if (label) label.textContent = `${pct} %`;
       }
@@ -5391,24 +5394,41 @@ Réponds UNIQUEMENT en JSON valide avec exactement ${openQs.length} éléments d
         }, stepTime);
       }
 
-      async function startAmbientMusic() {
+      async function startAmbientMusic(silent = false) {
+        wantMusic = true;
+        try { localStorage.setItem(ENABLED_STORAGE_KEY, 'true'); } catch {}
+
         try {
           audio.volume = 0;
           await audio.play();
           isPlaying = true;
           syncMusicUI();
           fadeVolume(targetVolume, 800);
-          showToast('Ambiance musicale activée.', 'success');
+          if (!silent) showToast('Ambiance musicale activée.', 'success');
         } catch (err) {
-          console.warn('Erreur lecture ambiance.mp3 :', err);
-          isPlaying = false;
-          syncMusicUI();
-          showToast('Fichier « ambiance.mp3 » introuvable dans le dossier de l’application.', 'error');
+          if (silent) {
+            // Autoplay bloqué par le navigateur : démarre dès le 1er clic ou toucher
+            const unlock = () => {
+              if (wantMusic && !isPlaying) startAmbientMusic(true);
+              document.removeEventListener('pointerdown', unlock);
+              document.removeEventListener('keydown', unlock);
+            };
+            document.addEventListener('pointerdown', unlock, { once: true });
+            document.addEventListener('keydown', unlock, { once: true });
+          } else {
+            console.warn('Erreur lecture ambiance.mp3 :', err);
+            isPlaying = false;
+            wantMusic = false;
+            syncMusicUI();
+            showToast('Fichier « ambiance.mp3 » introuvable dans le dossier de l’application.', 'error');
+          }
         }
       }
 
       function stopAmbientMusic() {
+        wantMusic = false;
         isPlaying = false;
+        try { localStorage.setItem(ENABLED_STORAGE_KEY, 'false'); } catch {}
         syncMusicUI();
         fadeVolume(0, 400, () => {
           audio.pause();
@@ -5417,10 +5437,10 @@ Réponds UNIQUEMENT en JSON valide avec exactement ${openQs.length} éléments d
       }
 
       window.toggleAmbientMusic = function(forceState) {
-        const shouldPlay = typeof forceState === 'boolean' ? forceState : !isPlaying;
+        const shouldPlay = typeof forceState === 'boolean' ? forceState : !wantMusic;
         if (shouldPlay && !isPlaying) {
-          startAmbientMusic();
-        } else if (!shouldPlay && isPlaying) {
+          startAmbientMusic(false);
+        } else if (!shouldPlay) {
           stopAmbientMusic();
         }
       };
@@ -5455,7 +5475,11 @@ Réponds UNIQUEMENT en JSON valide avec exactement ${openQs.length} éléments d
         }
       });
 
-      window.addEventListener('DOMContentLoaded', syncMusicUI);
+      // Lancement automatique au chargement
+      window.addEventListener('DOMContentLoaded', () => {
+        syncMusicUI();
+        if (wantMusic) startAmbientMusic(true);
+      });
     })();
 	
   </script>
