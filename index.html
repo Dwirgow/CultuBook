@@ -746,6 +746,7 @@
         <div class="flex items-center justify-between gap-2 flex-nowrap pb-3 border-b border-papier-200/80">
           <span id="actu-category-badge" class="min-w-0 truncate px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-800 border border-emerald-500/30"></span>
           <div class="flex items-center gap-2 shrink-0">
+			<span id="actu-date-label" class="hidden whitespace-nowrap text-xs font-medium text-slate-500"></span>
             <span id="actu-read-time" class="whitespace-nowrap text-xs font-medium text-slate-500"></span>
             <button type="button" onclick="toggleFavorite('actu', appState.currentActuId)" id="fav-actu-btn" title="Ajouter aux favoris" aria-label="Favoris" class="w-8 h-8 rounded-lg border border-papier-200 bg-papier-50 hover:border-ambre-500 transition flex items-center justify-center text-base">
               ☆
@@ -1748,9 +1749,9 @@
               <span class="truncate text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
   ${escapeHtml(formatCategoryLabel(nextActu.categoryLabel || 'Actualité', '📰'))}${restCount}
 </span>
-              <div class="flex items-center gap-2 text-xs shrink-0">
-                ${typeof getReadingProgressBadgeHtml === 'function' ? getReadingProgressBadgeHtml('actu', nextActu.id) : ''}
-                <span class="text-slate-500 dark:text-slate-400 whitespace-nowrap">${formatShortMin(nextActu.readTime, 4)}</span>
+              <div class="flex items-center gap-2.5 text-xs shrink-0">
+                ${nextActu.dateLabel ? `<span class="text-slate-500 whitespace-nowrap">📅 ${escapeHtml(nextActu.dateLabel)}</span>` : ''}
+                <span class="text-slate-500 whitespace-nowrap">${formatShortMin(nextActu.readTime, 4)}</span>
               </div>
             </div>
             <h3 class="font-display text-xl font-bold text-papier-900 dark:text-white">${escapeHtml(nextActu.title)}</h3>
@@ -2903,9 +2904,9 @@ let bookQuizReviews = [];
           <div onclick="openActuDetail('${a.id}')" class="cursor-pointer w-full text-left p-5 sm:p-6 rounded-2xl bg-papier-100 dark:bg-noir-900 border border-papier-200 dark:border-noir-800 hover:border-ambre-500 transition space-y-2.5">
             <div class="flex items-center justify-between gap-2 text-xs">
               <span class="font-bold text-emerald-700 dark:text-emerald-400">${escapeHtml(formatCategoryLabel(a.categoryLabel || 'Actualité', '📰'))}</span>
-              <div class="flex items-center gap-2">
-                ${getReadingProgressBadgeHtml('actu', a.id)}
-                <span class="text-slate-500 dark:text-slate-400 whitespace-nowrap">${formatShortMin(a.readTime, 4)}</span>
+              <div class="flex items-center gap-2.5">
+                ${a.dateLabel ? `<span class="text-slate-500 whitespace-nowrap">📅 ${escapeHtml(a.dateLabel)}</span>` : ''}
+                <span class="text-slate-500 whitespace-nowrap">${formatShortMin(a.readTime, 4)}</span>
                 <button type="button" onclick="requestDeleteItem(event, 'actu', '${a.id}')" title="Supprimer" class="px-2 py-1 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition">🗑️</button>
               </div>
             </div>
@@ -3092,6 +3093,18 @@ let bookQuizReviews = [];
 
       const actuCatEl = document.getElementById('actu-category-badge');
 	  if (actuCatEl) actuCatEl.textContent = formatCategoryLabel(actu.categoryLabel || 'Actualité', '📰');
+
+	  const dateEl = document.getElementById('actu-date-label');
+      if (dateEl) {
+        dateEl.removeAttribute('data-svg');
+        if (actu.dateLabel) {
+          dateEl.textContent = `📅 ${actu.dateLabel}`;
+          dateEl.classList.remove('hidden');
+        } else {
+          dateEl.textContent = '';
+          dateEl.classList.add('hidden');
+        }
+      }
 
       const readTimeEl = document.getElementById('actu-read-time');
       if (readTimeEl) readTimeEl.textContent = formatShortMin(actu.readTime, 4);
@@ -3828,6 +3841,31 @@ Réponds UNIQUEMENT en JSON valide :
       return (tmp.textContent || tmp.innerText || '').replace(/\s+/g, ' ').trim();
     }
 
+	function parseSitePublicationDate(rawPubDate, articleUrl = '') {
+      let d = null;
+      if (rawPubDate) {
+        const str = String(rawPubDate).trim();
+        // Format RSS2JSON "YYYY-MM-DD HH:MM:SS" (UTC) -> format ISO strict compatible iOS/Safari
+        if (/^\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}(:\d{2})?$/.test(str)) {
+          d = new Date(str.replace(/\s+/, 'T') + 'Z');
+        } else {
+          d = new Date(str);
+        }
+      }
+
+      // Secours : lecture de la date officielle dans l'URL de l'article (ex: lemonde.fr/.../2026/12/07/...)
+      if ((!d || isNaN(d.getTime())) && articleUrl) {
+        const m = String(articleUrl).match(/\/(20\d{2})\/(0[1-9]|1[0-2])\/(0[1-9]|[12]\d|3[01])\//);
+        if (m) {
+          d = new Date(`${m[1]}-${m[2]}-${m[3]}T12:00:00`);
+        }
+      }
+
+      // Si aucune date officielle n'est fournie par le site, on n'affiche rien (jamais la date de création dans l'appli)
+      if (!d || isNaN(d.getTime())) return '';
+      return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
     async function fetchSingleVerifiedFeed(feed) {
       // 1. API publique RSS2JSON (CORS natif, sans clé)
       try {
@@ -3949,9 +3987,7 @@ async function generateLiveActu(forcedCount = null) {
         );
 
         const articlesBlock = realArticles.map((art, idx) => {
-          const d = art.pubDate
-            ? new Date(art.pubDate).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
-            : new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+          const d = parseSitePublicationDate(art.pubDate, art.link) || 'Date non précisée';
           return `DÉPÊCHE #${idx + 1} :
 - Média : ${art.media} (${d})
 - Rubrique : ${art.categoryLabel}
@@ -3998,10 +4034,7 @@ Réponds UNIQUEMENT avec un objet JSON valide contenant exactement ${realArticle
           const parsed = dossiers[idx];
           if (!parsed || !parsed.contentHtml) return;
 
-          const pubDateFormatted = art.pubDate
-            ? new Date(art.pubDate).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
-            : new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
-
+          const pubDateFormatted = parseSitePublicationDate(art.pubDate, art.link);
           const newId = `actu-${Date.now()}-${idx + 1}`;
           appState.actus[newId] = {
             id: newId,
