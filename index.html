@@ -851,7 +851,16 @@
           <button onclick="clearApiKey()" class="text-rose-500 hover:underline">Effacer la clé</button>
         </div>
       </div>
-	  
+	  <!-- Option Musique d'ambiance chaleureuse -->
+      <div class="p-4 rounded-2xl bg-papier-100 border border-papier-200 flex items-center justify-between gap-3">
+        <div>
+          <div class="text-xs font-bold text-papier-900">🎵 Musique d'ambiance douce</div>
+          <p class="text-[11px] text-slate-500 mt-0.5">
+            Diffuse une légère nappe musicale chaleureuse en fond pendant vos lectures.
+          </p>
+        </div>
+        <input id="ambient-music-checkbox" type="checkbox" onchange="toggleAmbientMusic(this.checked)" class="w-5 h-5 accent-amber-500 rounded cursor-pointer shrink-0" />
+      </div>
 	  <!-- Option Pilote Automatique (Auto-génération à 0 non lu) -->
       <div class="p-4 rounded-2xl bg-papier-100 dark:bg-noir-950 border border-papier-200 dark:border-noir-800 flex items-center justify-between gap-3">
         <div>
@@ -5321,6 +5330,154 @@ Réponds UNIQUEMENT en JSON valide avec exactement ${openQs.length} éléments d
         const html = _origFeedbackBox(rev, sampleAnswer);
         return html.replace('leading-relaxed mt-0.5">', 'leading-relaxed mt-0.5 whitespace-pre-line">');
       };
+    })();
+	
+	// =========================================================
+    // AMBIANCE MUSICALE CHALEUREUSE (SYNTHÈSE WEBAUDIO DOUCE)
+    // =========================================================
+    (function() {
+      const MUSIC_PREF_KEY = 'cultubook_ambient_music_on';
+      let audioCtx = null;
+      let masterGain = null;
+      let loopTimer = null;
+      let isPlaying = false;
+      let chordIndex = 0;
+
+      // Progression d'accords chaleureuse et apaisante (Fa majeur 7 -> Ré mineur 7 -> Si bémol majeur 7 -> Do 6)
+      const CHORDS = [
+        [174.61, 220.00, 261.63, 329.63], // Fmaj7
+        [146.83, 220.00, 261.63, 329.63], // Dm7
+        [233.08, 293.66, 349.23, 440.00], // Bbmaj7
+        [130.81, 196.00, 220.00, 329.63]  // C6
+      ];
+
+      function updateMusicButtonUI() {
+        const chk = document.getElementById('ambient-music-checkbox');
+        if (chk) chk.checked = isPlaying;
+      }
+
+      function playWarmChord(freqs) {
+        if (!audioCtx || !masterGain || !isPlaying) return;
+        const now = audioCtx.currentTime;
+        const duration = 5.2;
+
+        // Filtre passe-bas chaleureux pour éviter tout son agressif ou métallique
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(680, now);
+        filter.frequency.exponentialRampToValueAtTime(420, now + duration);
+        filter.connect(masterGain);
+
+        freqs.forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const noteGain = audioCtx.createGain();
+
+          osc.type = i === 0 ? 'sine' : 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+          // Légère dérive organique très subtile
+          osc.detune.setValueAtTime((i - 1.5) * 4, now);
+
+          // Attaque lente et fondu doux
+          noteGain.gain.setValueAtTime(0.0001, now);
+          noteGain.gain.linearRampToValueAtTime(i === 0 ? 0.14 : 0.075, now + 1.3);
+          noteGain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+          osc.connect(noteGain);
+          noteGain.connect(filter);
+
+          osc.start(now);
+          osc.stop(now + duration + 0.1);
+        });
+      }
+
+      function startAmbientMusic() {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) {
+          showToast("Votre navigateur ne supporte pas l'audio intégré.", 'error');
+          return;
+        }
+
+        if (!audioCtx) {
+          audioCtx = new AudioContextClass();
+          masterGain = audioCtx.createGain();
+          // Volume global très léger par défaut (4.5 %)
+          masterGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+          masterGain.connect(audioCtx.destination);
+        }
+
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+
+        isPlaying = true;
+        try { localStorage.setItem(MUSIC_PREF_KEY, '1'); } catch {}
+        updateMusicButtonUI();
+
+        const now = audioCtx.currentTime;
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.setValueAtTime(Math.max(masterGain.gain.value, 0.0001), now);
+        masterGain.gain.linearRampToValueAtTime(0.045, now + 0.8);
+
+        playWarmChord(CHORDS[chordIndex % CHORDS.length]);
+        chordIndex++;
+
+        clearInterval(loopTimer);
+        loopTimer = setInterval(() => {
+          if (!isPlaying) return;
+          playWarmChord(CHORDS[chordIndex % CHORDS.length]);
+          chordIndex++;
+        }, 4400);
+      }
+
+      function stopAmbientMusic() {
+        isPlaying = false;
+        try { localStorage.setItem(MUSIC_PREF_KEY, '0'); } catch {}
+        updateMusicButtonUI();
+        clearInterval(loopTimer);
+
+        if (audioCtx && masterGain) {
+          const now = audioCtx.currentTime;
+          masterGain.gain.cancelScheduledValues(now);
+          masterGain.gain.setValueAtTime(Math.max(masterGain.gain.value, 0.0001), now);
+          masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.4);
+        }
+      }
+
+      window.toggleAmbientMusic = function(forceState) {
+        const shouldPlay = typeof forceState === 'boolean' ? forceState : !isPlaying;
+        if (shouldPlay && !isPlaying) {
+          startAmbientMusic();
+          showToast('Ambiance musicale douce activée.', 'success');
+        } else if (!shouldPlay && isPlaying) {
+          stopAmbientMusic();
+          showToast('Musique d’ambiance coupée.');
+        }
+      };
+
+      // Coupe automatiquement si l'onglet/application passe en arrière-plan
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && isPlaying) {
+          clearInterval(loopTimer);
+          if (audioCtx && masterGain) masterGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+        } else if (!document.hidden && isPlaying) {
+          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+          if (audioCtx && masterGain) {
+            masterGain.gain.setValueAtTime(0.045, audioCtx.currentTime);
+          }
+          playWarmChord(CHORDS[chordIndex % CHORDS.length]);
+          chordIndex++;
+          clearInterval(loopTimer);
+          loopTimer = setInterval(() => {
+            if (!isPlaying) return;
+            playWarmChord(CHORDS[chordIndex % CHORDS.length]);
+            chordIndex++;
+          }, 4400);
+        }
+      });
+
+      window.addEventListener('DOMContentLoaded', () => {
+        updateMusicButtonUI();
+      });
     })();
 	
   </script>
