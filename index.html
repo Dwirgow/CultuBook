@@ -3618,7 +3618,6 @@ let bookQuizReviews = [];
         payload.tools = [{ google_search: {} }];
       } else {
         payload.generationConfig = {
-          temperature: 0.75,
           responseMimeType: 'application/json'
         };
       }
@@ -3636,41 +3635,18 @@ let bookQuizReviews = [];
       const parsed = extractFirstJsonObject(rawText);
 
       let sources = [];
-      const meta = candidate?.groundingMetadata;
-      const chunks = Array.isArray(meta?.groundingChunks) ? meta.groundingChunks : [];
-      const attributions = Array.isArray(meta?.groundingAttributions) ? meta.groundingAttributions : [];
-      const seen = new Set();
-      sources = [...chunks, ...attributions]
-        .map(c => ({ uri: c.web?.uri, title: c.web?.title }))
-        .filter(x => x.uri && x.title && !seen.has(x.uri) && seen.add(x.uri))
-        .slice(0, 5);
+      const attributions = candidate?.groundingMetadata?.groundingAttributions;
+      if (Array.isArray(attributions)) {
+        sources = attributions
+          .map(attr => ({
+            uri: attr.web?.uri,
+            title: attr.web?.title
+          }))
+          .filter(s => s.uri && s.title)
+          .slice(0, 5);
+      }
 
       return useGoogleSearch ? { parsed, sources } : parsed;
-    }
-
-    // Recherche Google -> texte libre + sources (le JSON strict est fait dans un 2e appel sans recherche)
-    async function callGeminiSearchText(promptText) {
-      const activeKey = getPersonalApiKey() || apiKey;
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(activeKey)}`;
-      const response = await fetchWithExponentialBackoff(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: promptText }] }],
-          tools: [{ google_search: {} }]
-        })
-      });
-      const data = await response.json();
-      const candidate = data?.candidates?.[0];
-      const text = (candidate?.content?.parts || []).map(p => p.text || '').join('\n').trim();
-      const meta = candidate?.groundingMetadata;
-      const chunks = Array.isArray(meta?.groundingChunks) ? meta.groundingChunks : [];
-      const seen = new Set();
-      const sources = chunks
-        .map(c => ({ uri: c.web?.uri, title: c.web?.title }))
-        .filter(x => x.uri && x.title && !seen.has(x.uri) && seen.add(x.uri))
-        .slice(0, 5);
-      return { text, sources };
     }
 
     async function handleGenerateDebateClick() {
@@ -3834,118 +3810,227 @@ Réponds UNIQUEMENT en JSON valide :
       return Array.isArray(res) ? res : res?.reviews || null;
     }
 	
-    async function generateLiveActu(forcedCount = null) {
+ // =========================================================
+    // ACTUALITÉS 100 % RÉELLES VIA FLUX OFFICIELS (FRANCEINFO & LE MONDE)
+    // =========================================================
+    const VERIFIED_NEWS_FEEDS = [
+      { url: 'https://www.francetvinfo.fr/sciences.rss', group: 'sciences', category: '🔬 Sciences', media: 'Franceinfo' },
+      { url: 'https://www.francetvinfo.fr/internet.rss', group: 'sciences', category: '💻 Tech & Numérique', media: 'Franceinfo' },
+      { url: 'https://www.francetvinfo.fr/monde.rss', group: 'monde', category: '🌍 Monde', media: 'Franceinfo' },
+      { url: 'https://www.lemonde.fr/sciences/rss_full.xml', group: 'sciences', category: '🔬 Sciences', media: 'Le Monde' },
+      { url: 'https://www.lemonde.fr/international/rss_full.xml', group: 'monde', category: '🌍 International', media: 'Le Monde' },
+      { url: 'https://www.francetvinfo.fr/titres.rss', group: 'monde', category: '📰 À la Une', media: 'Franceinfo' }
+    ];
+
+    function stripHtmlToText(html) {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = String(html || '');
+      return (tmp.textContent || tmp.innerText || '').replace(/\s+/g, ' ').trim();
+    }
+
+    async function fetchSingleVerifiedFeed(feed) {
+      // 1. API publique RSS2JSON (CORS natif, sans clé)
+      try {
+        const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feed.url)}`;
+        const res = await fetch(apiUrl);
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.status === 'ok' && Array.isArray(data.items) && data.items.length > 0) {
+            return data.items.map(it => ({
+              title: stripHtmlToText(it.title),
+              summary: stripHtmlToText(it.description || it.content || ''),
+              link: (it.link || '').trim(),
+              pubDate: it.pubDate || '',
+              group: feed.group,
+              categoryLabel: feed.category,
+              media: feed.media
+            }));
+          }
+        }
+      } catch (e) {
+        console.warn('Repli XML pour', feed.url);
+      }
+
+      // 2. Plan B public : lecture directe du XML officiel via AllOrigins
+      try {
+        const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(feed.url)}`;
+        const res = await fetch(proxyUrl);
+        if (res.ok) {
+          const xmlText = await res.text();
+          const doc = new DOMParser().parseFromString(xmlText, 'text/xml');
+          return Array.from(doc.querySelectorAll('item')).slice(0, 12).map(node => ({
+            title: stripHtmlToText(node.querySelector('title')?.textContent || ''),
+            summary: stripHtmlToText(node.querySelector('description')?.textContent || ''),
+            link: (node.querySelector('link')?.textContent || '').trim(),
+            pubDate: node.querySelector('pubDate')?.textContent || '',
+            group: feed.group,
+            categoryLabel: feed.category,
+            media: feed.media
+          }));
+        }
+      } catch (e) {
+        console.warn('Flux indisponible :', feed.url);
+      }
+      return [];
+    }
+
+    async function pickRealUnreadArticles(countNeeded) {
+      const existingUrls = new Set();
+      const existingTitlesNorm = new Set();
+
+      Object.values(appState.actus || {}).forEach(a => {
+        if (a.title) existingTitlesNorm.add(a.title.toLowerCase().slice(0, 45));
+        (a.sources || []).forEach(s => { if (s.uri) existingUrls.add(s.uri); });
+      });
+
+      const shuffledFeeds = [...VERIFIED_NEWS_FEEDS].sort(() => Math.random() - 0.5);
+      const results = await Promise.all(shuffledFeeds.slice(0, 4).map(fetchSingleVerifiedFeed));
+      const allItems = results.flat().filter(it =>
+        it.title.length > 15 &&
+        it.summary.length > 40 &&
+        it.link.startsWith('http') &&
+        !existingUrls.has(it.link) &&
+        !existingTitlesNorm.has(it.title.toLowerCase().slice(0, 45))
+      );
+
+      // Mélange équilibré Sciences / Monde sans doublon de sujet
+      const picked = [];
+      const seenKeys = new Set();
+      for (const item of allItems) {
+        const key = item.title.toLowerCase().slice(0, 40);
+        if (seenKeys.has(key)) continue;
+        // Alterne autant que possible entre Sciences et Monde
+        if (picked.length > 0 && picked.length < countNeeded) {
+          const lastGroup = picked[picked.length - 1].group;
+          const hasOtherGroupLeft = allItems.some(x => x.group !== lastGroup && !seenKeys.has(x.title.toLowerCase().slice(0, 40)));
+          if (item.group === lastGroup && hasOtherGroupLeft) continue;
+        }
+        seenKeys.add(key);
+        picked.push(item);
+        if (picked.length >= countNeeded) break;
+      }
+
+      // Complète si l'alternance stricte n'a pas suffi
+      for (const item of allItems) {
+        if (picked.length >= countNeeded) break;
+        const key = item.title.toLowerCase().slice(0, 40);
+        if (!seenKeys.has(key)) {
+          seenKeys.add(key);
+          picked.push(item);
+        }
+      }
+
+      return picked;
+    }
+
+async function generateLiveActu(forcedCount = null) {
       const unreadCount = Object.values(appState.actus).filter(a => !appState.completedActus?.[a.id]).length;
       const totalToGen = forcedCount !== null ? forcedCount : (unreadCount === 0 ? 3 : 1);
-      const todayFr = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
-
-      let addedCount = 0;
-      let lastTitle = '';
 
       try {
-        for (let i = 1; i <= totalToGen; i++) {
-          const existingTitles = Object.values(appState.actus).map(a => a.title).join(' | ');
-          const progressStart = Math.round(((i - 1) / totalToGen) * 100) + 15;
-          const progressEnd = Math.round((i / totalToGen) * 100) - 5;
+        setLoading(true, 'Flux presse...', 'Récupération des dépêches réelles (Franceinfo / Le Monde)...', 20);
+        const realArticles = await pickRealUnreadArticles(totalToGen);
 
-          setLoading(
-            true,
-            totalToGen > 1 ? `Actualités (${i}/${totalToGen})...` : 'Recherche des actualités du jour...',
-            `Vérification des sources (${i}/${totalToGen}) et rédaction du dossier factuel...`,
-            Math.min(progressStart, 85)
-          );
+        if (realArticles.length === 0) {
+          showToast("Impossible de joindre les flux Franceinfo / Le Monde.", 'error');
+          return;
+        }
 
-          // ÉTAPE 1 : recherche Google (faits + sources réelles), texte libre
-          const searchPrompt = `Nous sommes le ${todayFr}. Utilise Google Search pour trouver une véritable actualité majeure du jour ou des derniers jours (avancée scientifique, IA, mathématiques, espace ou événement mondial marquant). Évite ces sujets déjà traités : [${existingTitles}].
-Rédige en français un dossier de 550 à 750 mots, strictement factuel : chaque date, nom, institution, pays et chiffre doit provenir des sources trouvées, rien de mémoire, aucun fait inventé. Sources fiables uniquement (agences de presse, grands médias, sites officiels, revues scientifiques).
-Format : première ligne « CATEGORIE : sciences » ou « CATEGORIE : monde », deuxième ligne « DATE : date précise de l'événement », puis le dossier.
-Si tu ne trouves aucune actualité confirmée par une source fiable, réponds uniquement : AUCUNE`;
+        if (!getPersonalApiKey() && !apiKey) {
+          showToast("Ajoutez votre clé API Gemini dans les Réglages (⚙️) pour rédiger les résumés complets.", 'error');
+          return;
+        }
 
-          const searchRes = await callGeminiSearchText(searchPrompt);
-          const sources = searchRes.sources || [];
+        setLoading(
+          true,
+          `Rédaction (${realArticles.length})...`,
+          'Rédaction du décryptage complet des actualités vérifiées...',
+          55
+        );
 
-          if (!searchRes.text || /^\s*AUCUNE\b/i.test(searchRes.text) || sources.length === 0) {
-            console.warn(`Actualité non confirmée ou sans source (${i}/${totalToGen})`);
-            continue;
-          }
+        const articlesBlock = realArticles.map((art, idx) => {
+          const d = art.pubDate
+            ? new Date(art.pubDate).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
+            : new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+          return `DÉPÊCHE #${idx + 1} :
+- Média : ${art.media} (${d})
+- Rubrique : ${art.categoryLabel}
+- Titre officiel : "${art.title}"
+- Chapô officiel : "${art.summary}"`;
+        }).join('\n\n');
 
-          // ÉTAPE 2 : mise en forme JSON, sans recherche, sans ajouter de faits
-          const formatPrompt = `Voici un dossier d'actualité issu de sources vérifiées :
-"""
-${searchRes.text}
-"""
-Transforme-le en JSON SANS ajouter, modifier ni inventer aucun fait : utilise uniquement les informations du dossier ci-dessus. Style précis et factuel, aucun effet mondain. "contentHtml" : 4 paragraphes HTML (<p class=\"dropcap\"> pour le premier, puis <p>, avec <strong> et <em>).
-Réponds UNIQUEMENT avec un objet JSON valide respectant ce schéma :
+        const prompt = `Tu es un grand journaliste pédagogue et rigoureux. Voici ${realArticles.length} VRAIE(S) DÉPÊCHE(S) DE PRESSE publiée(s) aujourd'hui :
+
+${articlesBlock}
+
+Pour CHACUNE de ces ${realArticles.length} dépêches, rédige un véritable article de décryptage complet, fluide et captivant (environ 450 à 600 mots par article, soit 3 à 4 minutes de lecture) en respectant ces règles strictes :
+1. ZÉRO INVENTION FACTUELLE : N'invente aucun chiffre, aucune citation ni aucun événement récent qui ne figure pas dans la dépêche.
+2. NE RÉPÈTE JAMAIS MOT POUR MOT LE CHAPÔ : Reformule l'annonce de presse clairement dans le 1er paragraphe (en citant ${realArticles.map(a => a.media).join(' / ')}), puis développe dans les 2 ou 3 paragraphes suivants tout le CONTEXTE historique, géopolitique, juridique ou scientifique vérifié qui permet de comprendre en profondeur le sujet et ses enjeux.
+3. Structure "contentHtml" avec 3 ou 4 vrais paragraphes riches (<p class="dropcap"> pour le 1er paragraphe, puis <p>, avec <strong> et <em>).
+4. Rédige un "subtitle" synthétique (différent mot à mot du premier paragraphe) et 3 "keyFacts" distincts (Le fait / Le contexte / L'enjeu).
+
+Réponds UNIQUEMENT avec un objet JSON valide contenant exactement ${realArticles.length} élément(s) dans "dossiers", dans le même ordre :
 {
-  "group": "sciences ou monde",
-  "categoryLabel": "🔬 Sciences & IA ou 🌍 Monde (avec emoji)",
-  "dateLabel": "Date précise de l'événement",
-  "readTime": "4 min de lecture",
-  "title": "Titre factuel et percutant",
-  "subtitle": "Résumé clair en 2 phrases",
-  "keyFacts": [
-    "<strong>Le fait :</strong> ...",
-    "<strong>Le décryptage :</strong> ...",
-    "<strong>L'enjeu :</strong> ..."
-  ],
-  "contentHtml": "<p class=\"dropcap\">...</p><p>...</p><p>...</p><p>...</p>"
+  "dossiers": [
+    {
+      "readTime": "4 min de lecture",
+      "title": "Titre fidèle et percutant",
+      "subtitle": "Sous-titre synthétique en 1 ou 2 phrases",
+      "keyFacts": [
+        "<strong>Le fait :</strong> ...",
+        "<strong>Le contexte :</strong> ...",
+        "<strong>L'enjeu :</strong> ..."
+      ],
+      "contentHtml": "<p class=\\"dropcap\\">...</p><p>...</p><p>...</p><p>...</p>"
+    }
+  ]
 }`;
 
-          const parsed = await callGeminiJSON(formatPrompt, false);
-          if (!parsed || !parsed.title || !parsed.contentHtml) {
-            console.warn(`Mise en forme invalide (${i}/${totalToGen})`);
-            continue;
-          }
+        const aiResult = await callGeminiJSON(prompt, false);
+        const dossiers = Array.isArray(aiResult?.dossiers) ? aiResult.dossiers : [];
 
-          setLoading(
-            true,
-            totalToGen > 1 ? `Actualités (${i}/${totalToGen})...` : 'Mise sous presse...',
-            'Ajout des sources vérifiées...',
-            Math.min(progressEnd, 95)
-          );
+        if (dossiers.length === 0) {
+          throw new Error("Réponse JSON vide de Gemini");
+        }
 
-          const newId = 'actu-' + Date.now() + '-' + i;
-          const groupVal = parsed.group === 'monde' ? 'monde' : 'sciences';
+        let addedCount = 0;
+        realArticles.forEach((art, idx) => {
+          const parsed = dossiers[idx];
+          if (!parsed || !parsed.contentHtml) return;
 
-          const newActu = {
+          const pubDateFormatted = art.pubDate
+            ? new Date(art.pubDate).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
+            : new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+
+          const newId = `actu-${Date.now()}-${idx + 1}`;
+          appState.actus[newId] = {
             id: newId,
-            group: groupVal,
-            categoryLabel: parsed.categoryLabel || (groupVal === 'monde' ? '🌍 Monde' : '🔬 Sciences & IA'),
-            dateLabel: parsed.dateLabel || todayFr,
+            group: art.group,
+            categoryLabel: `${art.categoryLabel} • ${art.media}`,
+            dateLabel: pubDateFormatted,
             readTime: parsed.readTime || '4 min de lecture',
-            title: parsed.title,
-            subtitle: parsed.subtitle || '',
-            keyFacts: Array.isArray(parsed.keyFacts) ? parsed.keyFacts.slice(0, 4) : [],
-            contentHtml: parsed.contentHtml || '<p>Dossier généré.</p>',
-            sources: sources
+            title: parsed.title || art.title,
+            subtitle: parsed.subtitle || art.summary,
+            keyFacts: Array.isArray(parsed.keyFacts) ? parsed.keyFacts.slice(0, 3) : [],
+            contentHtml: parsed.contentHtml,
+            sources: [
+              { title: `${art.media} — Lire l'article original complet`, uri: art.link }
+            ]
           };
-
-          appState.actus[newId] = newActu;
           addedCount++;
-          lastTitle = newActu.title;
-          saveState();
-          refreshUIAfterBackgroundGen('actus');
-        }
+        });
 
-        if (addedCount === 0) {
-          showToast("Aucune actualité vérifiable trouvée pour l'instant. Réessayez plus tard.", 'info');
-        } else if (addedCount > 1) {
-          showToast(`${addedCount} nouvelles actualités ajoutées !`, 'success');
-        } else if (addedCount === 1) {
-          showToast(`Nouvelle actualité ajoutée : « ${lastTitle} »`, 'success');
-        }
+        saveState();
+        refreshUIAfterBackgroundGen('actus');
+        showToast(`${addedCount} actualité${addedCount > 1 ? 's' : ''} réelle${addedCount > 1 ? 's' : ''} décryptée${addedCount > 1 ? 's' : ''} !`, 'success');
       } catch (err) {
-        console.warn('Génération IA interrompue :', err);
-        if (addedCount > 0) {
-          showToast(`${addedCount} actualité${addedCount > 1 ? 's' : ''} ajoutée${addedCount > 1 ? 's' : ''} avant interruption.`, 'info');
-        } else {
-          showToast("Actualité indisponible : " + String(err?.message || err).slice(0, 140), 'info');
-        }
+        console.error('Erreur synthèse IA des actualités :', err);
+        showToast(`Erreur IA : ${err.message || 'Vérifiez votre clé API Gemini dans ⚙️'}`, 'error');
       } finally {
         setLoading(false);
       }
     }
-
+	
     async function handleGenerateBookClick() {
       const theme = document.getElementById('book-theme-select').value;
       const customBook = document.getElementById('custom-book-input').value.trim();
@@ -4637,6 +4722,571 @@ Réponds UNIQUEMENT en JSON valide avec exactement ${openQs.length} éléments d
       // Pas de badge "Reprendre (X%)"
       getReadingProgressBadgeHtml = function() {
         return '';
+      };
+    })();
+	
+// =========================================================
+    // CORRECTIF QUIZ : CLAVIER MOBILE + BROUILLONS + SOLUTION MASQUÉE + CLASSEMENT LIBRE (LIVRES & DÉBATS)
+    // =========================================================
+    (function() {
+      // 1. Persistance automatique des brouillons de réponses
+      function getQuizDraft(type, itemId, qIdx) {
+        return appState.quizDrafts?.[`${type}:${itemId}`]?.[qIdx] ?? '';
+      }
+
+      window.saveQuizDraftLive = function(type, itemId, qIdx, val) {
+        if (!appState.quizDrafts) appState.quizDrafts = {};
+        const key = `${type}:${itemId}`;
+        if (!appState.quizDrafts[key]) appState.quizDrafts[key] = {};
+        appState.quizDrafts[key][qIdx] = val;
+        saveState();
+      };
+
+      function clearQuizDraft(type, itemId) {
+        if (appState.quizDrafts) {
+          delete appState.quizDrafts[`${type}:${itemId}`];
+          saveState();
+        }
+      }
+
+      function isQuizInputFocused() {
+        const el = document.activeElement;
+        return el && el.tagName === 'TEXTAREA' && (el.id.startsWith('open-q-input-') || el.id.startsWith('debate-open-input-'));
+      }
+
+      // 2. Solution masquée derrière un bouton "Voir la solution" si la réponse est fausse
+      renderQuizFeedbackBox = function(rev, sampleAnswer) {
+        if (!rev) return '';
+        if (rev.isCorrect) {
+          return `
+            <div class="p-4 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-xs sm:text-sm space-y-1">
+              <div class="font-bold text-emerald-700">✓ ${escapeHtml(rev.verdict || 'Bonne réponse')}</div>
+              <p class="text-papier-800 leading-relaxed">${escapeHtml(rev.feedback || '')}</p>
+            </div>
+          `;
+        }
+        return `
+          <div class="p-4 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs sm:text-sm space-y-2.5">
+            <div class="font-bold text-rose-700">✗ ${escapeHtml(rev.verdict || 'Réponse incorrecte ou incomplète')}</div>
+            <p class="text-papier-800 leading-relaxed">${escapeHtml(rev.feedback || '')}</p>
+            <div class="pt-2 border-t border-rose-500/25">
+              <button
+                type="button"
+                onclick="this.nextElementSibling.classList.remove('hidden'); this.classList.add('hidden');"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-papier-50 hover:bg-white text-amber-900 border border-ambre-500/40 shadow-sm transition"
+              >
+                👁️ Voir la solution
+              </button>
+              <div class="hidden space-y-1">
+                <span class="font-bold text-amber-800">Solution :</span>
+                <p class="text-papier-800 leading-relaxed mt-0.5">${escapeHtml(sampleAnswer || '')}</p>
+              </div>
+            </div>
+          </div>
+        `;
+      };
+
+      // 3A. Classement manuel d'un livre
+      window.toggleBookReadStatus = function(forceArchive = false) {
+        const book = appState.books[appState.currentBookId];
+        if (!book) return;
+
+        if (!forceArchive && appState.completedBooks?.[book.id]) {
+          delete appState.completedBooks[book.id];
+          saveState();
+          updateGlobalBadges();
+          ensureBookArchiveButtons();
+          showToast('Livre remis en « À lire ».');
+        } else {
+          appState.completedBooks[book.id] = {
+            id: book.id,
+            title: book.title,
+            date: new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
+          };
+          delete appState.readingPositions?.[`book:${book.id}`];
+          saveState();
+          updateGlobalBadges();
+          showToast('Livre classé dans vos Archives !', 'success');
+          closeBookDetail();
+          setTimeout(() => {
+            try {
+              const scrolls = JSON.parse(localStorage.getItem('cultubook_book_scrolls') || '{}');
+              delete scrolls[book.id];
+              localStorage.setItem('cultubook_book_scrolls', JSON.stringify(scrolls));
+            } catch {}
+          }, 60);
+        }
+      };
+
+      // 3B. Classement manuel d'un débat
+      window.toggleDebateReadStatus = function(forceArchive = false) {
+        const debate = appState.debates[appState.currentDebateId];
+        if (!debate) return;
+
+        if (!appState.completedDebates) appState.completedDebates = {};
+        if (!forceArchive && appState.completedDebates[debate.id]) {
+          delete appState.completedDebates[debate.id];
+          saveState();
+          updateGlobalBadges();
+          ensureDebateArchiveButtons();
+          showToast('Débat remis en « À lire ».');
+        } else {
+          appState.completedDebates[debate.id] = {
+            id: debate.id,
+            title: debate.title,
+            date: new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
+          };
+          delete appState.readingPositions?.[`debate:${debate.id}`];
+          saveState();
+          updateGlobalBadges();
+          showToast('Débat classé dans vos Archives !', 'success');
+          closeDebateDetail();
+        }
+      };
+
+      // Injecte les boutons "Classer ce livre" dans Lecture & Quiz
+      function ensureBookArchiveButtons() {
+        const book = appState.books[appState.currentBookId];
+        const isDone = Boolean(book && appState.completedBooks?.[book.id]);
+
+        const goQuizBtn = document.querySelector('#book-read-view button[onclick="switchBookSubView(\'quiz\')"]');
+        if (goQuizBtn && goQuizBtn.parentElement) {
+          goQuizBtn.parentElement.className = 'pt-4 flex flex-wrap items-center justify-between gap-3';
+          let readArchiveBtn = document.getElementById('mark-book-read-btn');
+          if (!readArchiveBtn) {
+            readArchiveBtn = document.createElement('button');
+            readArchiveBtn.type = 'button';
+            readArchiveBtn.id = 'mark-book-read-btn';
+            readArchiveBtn.setAttribute('onclick', 'toggleBookReadStatus()');
+            goQuizBtn.parentElement.insertBefore(readArchiveBtn, goQuizBtn);
+          }
+          if (isDone) {
+            readArchiveBtn.textContent = '✓ Livre classé (Marquer comme non lu)';
+            readArchiveBtn.className = 'px-4 py-3 rounded-2xl font-bold text-xs sm:text-sm bg-emerald-500/20 text-emerald-800 border border-emerald-500/40 transition';
+          } else {
+            readArchiveBtn.textContent = '✓ Classer ce livre';
+            readArchiveBtn.className = 'px-4 py-3 rounded-2xl font-bold text-xs sm:text-sm bg-papier-50 hover:border-ambre-500 text-papier-900 border border-papier-200 transition';
+          }
+        }
+
+        const backReadBtn = document.querySelector('#book-quiz-view button[onclick="switchBookSubView(\'read\')"]');
+        if (backReadBtn && backReadBtn.parentElement) {
+          let quizArchiveBtn = document.getElementById('mark-book-quiz-archive-btn');
+          if (!quizArchiveBtn) {
+            quizArchiveBtn = document.createElement('button');
+            quizArchiveBtn.type = 'button';
+            quizArchiveBtn.id = 'mark-book-quiz-archive-btn';
+            quizArchiveBtn.setAttribute('onclick', 'toggleBookReadStatus()');
+            backReadBtn.parentElement.appendChild(quizArchiveBtn);
+          }
+          if (isDone) {
+            quizArchiveBtn.textContent = '✓ Livre classé (Marquer non lu)';
+            quizArchiveBtn.className = 'px-4 py-3 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500/20 text-emerald-800 border border-emerald-500/40 transition';
+          } else {
+            quizArchiveBtn.textContent = '✓ Classer ce livre';
+            quizArchiveBtn.className = 'px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold bg-papier-50 hover:border-ambre-500 text-papier-900 border border-papier-200 transition';
+          }
+        }
+      }
+
+      // Injecte les boutons "Classer ce débat" dans Arguments & Quiz
+      function ensureDebateArchiveButtons() {
+        const debate = appState.debates[appState.currentDebateId];
+        const isDone = Boolean(debate && appState.completedDebates?.[debate.id]);
+
+        const goQuizBtn = document.querySelector('#debate-read-view button[onclick="switchDebateSubView(\'quiz\')"]');
+        if (goQuizBtn && goQuizBtn.parentElement) {
+          goQuizBtn.parentElement.className = 'pt-5 border-t border-papier-200 flex flex-wrap items-center justify-between gap-3';
+          let readArchiveBtn = document.getElementById('mark-debate-read-btn');
+          if (!readArchiveBtn) {
+            readArchiveBtn = document.createElement('button');
+            readArchiveBtn.type = 'button';
+            readArchiveBtn.id = 'mark-debate-read-btn';
+            readArchiveBtn.setAttribute('onclick', 'toggleDebateReadStatus()');
+            goQuizBtn.parentElement.insertBefore(readArchiveBtn, goQuizBtn);
+          }
+          if (isDone) {
+            readArchiveBtn.textContent = '✓ Débat classé (Marquer comme non lu)';
+            readArchiveBtn.className = 'px-4 py-3 rounded-2xl font-bold text-xs sm:text-sm bg-emerald-500/20 text-emerald-800 border border-emerald-500/40 transition';
+          } else {
+            readArchiveBtn.textContent = '✓ Classer ce débat';
+            readArchiveBtn.className = 'px-4 py-3 rounded-2xl font-bold text-xs sm:text-sm bg-papier-50 hover:border-ambre-500 text-papier-900 border border-papier-200 transition';
+          }
+        }
+
+        const backReadBtn = document.querySelector('#debate-quiz-view button[onclick="switchDebateSubView(\'read\')"]');
+        if (backReadBtn && backReadBtn.parentElement) {
+          let quizArchiveBtn = document.getElementById('mark-debate-quiz-archive-btn');
+          if (!quizArchiveBtn) {
+            quizArchiveBtn = document.createElement('button');
+            quizArchiveBtn.type = 'button';
+            quizArchiveBtn.id = 'mark-debate-quiz-archive-btn';
+            quizArchiveBtn.setAttribute('onclick', 'toggleDebateReadStatus()');
+            backReadBtn.parentElement.appendChild(quizArchiveBtn);
+          }
+          if (isDone) {
+            quizArchiveBtn.textContent = '✓ Débat classé (Marquer non lu)';
+            quizArchiveBtn.className = 'px-4 py-3 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500/20 text-emerald-800 border border-emerald-500/40 transition';
+          } else {
+            quizArchiveBtn.textContent = '✓ Classer ce débat';
+            quizArchiveBtn.className = 'px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold bg-papier-50 hover:border-ambre-500 text-papier-900 border border-papier-200 transition';
+          }
+        }
+      }
+
+      const _origRenderBookSpace = renderBookSpace;
+      renderBookSpace = function() {
+        _origRenderBookSpace.apply(this, arguments);
+        ensureBookArchiveButtons();
+      };
+
+      const _origRenderDebatesSpace = renderDebatesSpace;
+      renderDebatesSpace = function() {
+        _origRenderDebatesSpace.apply(this, arguments);
+        ensureDebateArchiveButtons();
+      };
+
+      window.addEventListener('DOMContentLoaded', () => {
+        ensureBookArchiveButtons();
+        ensureDebateArchiveButtons();
+      });
+
+      // 4. Bannière de statut Validé / Non validé (avec bouton direct pour classer le livre ou le débat quand même)
+      function buildClearQuizBanner(type, correctCount, totalCount) {
+        const labelObj = type === 'book' ? 'Livre' : 'Débat';
+        const remaining = totalCount - correctCount;
+
+        if (correctCount === totalCount) {
+          return {
+            cls: 'p-5 rounded-2xl bg-emerald-500/15 border-2 border-emerald-500/60 text-sm space-y-1.5',
+            html: `
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-600 text-white uppercase tracking-wider">
+                  ✓ ${labelObj} validé & archivé
+                </span>
+                <span class="font-bold text-emerald-800">${correctCount} / ${totalCount} réponses justes</span>
+              </div>
+              <p class="text-papier-900 pt-1">
+                Bravo ! Toutes vos réponses sont validées. Ce ${labelObj.toLowerCase()} a bien été classé dans vos <strong>Archives</strong>.
+              </p>
+            `
+          };
+        }
+
+        const forceAction = type === 'book' ? 'toggleBookReadStatus(true)' : 'toggleDebateReadStatus(true)';
+        const forceArchiveBtnHtml = `
+          <div class="pt-2">
+            <button type="button" onclick="${forceAction}" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-papier-50 hover:bg-white text-papier-900 border border-amber-600/40 shadow-sm transition">
+              ✓ Classer ce ${labelObj.toLowerCase()} quand même
+            </button>
+          </div>
+        `;
+
+        return {
+          cls: 'p-5 rounded-2xl bg-amber-500/15 border-2 border-amber-500/60 text-sm space-y-1.5',
+          html: `
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-600 text-white uppercase tracking-wider">
+                🔒 ${labelObj} non validé (${correctCount} / ${totalCount})
+              </span>
+              <span class="font-bold text-amber-900">Il manque ${remaining} bonne${remaining > 1 ? 's' : ''} réponse${remaining > 1 ? 's' : ''}</span>
+            </div>
+            <p class="text-papier-900 pt-1">
+              Ce ${labelObj.toLowerCase()} <strong>n'est pas encore classé dans vos Archives</strong>. Corrigez ${remaining > 1 ? 'les questions signalées en rouge' : 'la question signalée en rouge'} ci-dessous puis cliquez sur <strong>Revalider</strong>.
+            </p>
+            ${forceArchiveBtnHtml}
+          `
+        };
+      }
+
+      // 5. Affichage des questions du Livre
+      renderBookQuiz = function(book, forceRender = false) {
+        if (!forceRender && isQuizInputFocused()) return;
+        const openQs = getBookOpenQuestions(book);
+        const openContainer = document.getElementById('book-open-container');
+        if (!openContainer) return;
+
+        openContainer.innerHTML = openQs.map((oq, idx) => {
+          const savedVal = getQuizDraft('book', book.id, idx);
+          const rev = bookQuizDone ? bookQuizReviews[idx] : null;
+          const borderCls = !rev
+            ? 'border-papier-200'
+            : rev.isCorrect
+            ? 'border-emerald-500/60 bg-emerald-500/5'
+            : 'border-rose-500/60 bg-rose-500/5';
+          const statusPill = !rev
+            ? ''
+            : rev.isCorrect
+            ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-500/20 text-emerald-800">✓ Validée</span>`
+            : `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-500/20 text-rose-800">À corriger</span>`;
+
+          return `
+            <div class="p-5 rounded-2xl bg-papier-50 border-2 ${borderCls} space-y-3 transition-colors">
+              <div class="flex items-start justify-between gap-2">
+                <label for="open-q-input-${idx}" class="block font-bold text-sm sm:text-base text-papier-900 leading-relaxed">
+                  Question ${idx + 1} : ${escapeHtml(oq.question)}
+                </label>
+                ${statusPill}
+              </div>
+              <textarea
+                id="open-q-input-${idx}"
+                rows="3"
+                oninput="saveQuizDraftLive('book', '${book.id}', ${idx}, this.value)"
+                placeholder="Écrivez votre réponse avec vos propres mots..."
+                class="w-full p-3.5 rounded-xl bg-white border border-papier-200 text-base sm:text-sm leading-relaxed focus:outline-none focus:border-ambre-500"
+              >${escapeHtml(savedVal)}</textarea>
+              <div id="open-q-feedback-${idx}">${rev ? renderQuizFeedbackBox(rev, oq.sampleAnswer) : ''}</div>
+            </div>
+          `;
+        }).join('');
+      };
+
+      // 6. Affichage des questions du Débat
+      renderDebateQuiz = function(debate, forceRender = false) {
+        if (!forceRender && isQuizInputFocused()) return;
+        const openQs = debate.quiz?.openQuestions || [];
+        const container = document.getElementById('debate-open-container');
+        if (!container) return;
+
+        container.innerHTML = openQs.map((oq, idx) => {
+          const savedVal = getQuizDraft('debate', debate.id, idx);
+          const rev = debateQuizDone ? debateQuizReviews[idx] : null;
+          const borderCls = !rev
+            ? 'border-papier-200'
+            : rev.isCorrect
+            ? 'border-emerald-500/60 bg-emerald-500/5'
+            : 'border-rose-500/60 bg-rose-500/5';
+          const statusPill = !rev
+            ? ''
+            : rev.isCorrect
+            ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-500/20 text-emerald-800">✓ Validée</span>`
+            : `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-500/20 text-rose-800">À corriger</span>`;
+
+          return `
+            <div class="p-5 rounded-2xl bg-papier-50 border-2 ${borderCls} space-y-3 transition-colors">
+              <div class="flex items-start justify-between gap-2">
+                <label for="debate-open-input-${idx}" class="block font-bold text-sm sm:text-base text-papier-900 leading-relaxed">
+                  Question ${idx + 1} : ${escapeHtml(oq.question)}
+                </label>
+                ${statusPill}
+              </div>
+              <textarea
+                id="debate-open-input-${idx}"
+                rows="4"
+                oninput="saveQuizDraftLive('debate', '${debate.id}', ${idx}, this.value)"
+                placeholder="Formulez votre réponse avec vos propres mots..."
+                class="w-full p-3.5 rounded-xl bg-white border border-papier-200 text-base sm:text-sm leading-relaxed focus:outline-none focus:border-ambre-500"
+              >${escapeHtml(savedVal)}</textarea>
+              <div id="debate-open-feedback-${idx}">${rev ? renderQuizFeedbackBox(rev, oq.sampleAnswer) : ''}</div>
+            </div>
+          `;
+        }).join('');
+      };
+
+      // 7. Validation du quiz Livre
+      submitBookQuiz = async function() {
+        if (document.activeElement) document.activeElement.blur();
+        const book = appState.books[appState.currentBookId] || INITIAL_BOOK_1;
+        const openQs = getBookOpenQuestions(book);
+        const openAnswers = openQs.map((_, idx) => {
+          const val = (document.getElementById(`open-q-input-${idx}`)?.value || '').trim();
+          saveQuizDraftLive('book', book.id, idx, val);
+          return val;
+        });
+
+        if (openAnswers.some(a => a.length < 3)) {
+          showToast(`Répondez aux ${openQs.length} questions avant de valider.`, 'error');
+          return;
+        }
+
+        const submitBtn = document.getElementById('submit-book-quiz-btn');
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Vérification de vos réponses...';
+        }
+
+        let reviews = null;
+        if (getPersonalApiKey() || apiKey) {
+          try {
+            reviews = await evaluateOpenAnswersGemini(book.title, openQs, openAnswers);
+          } catch {
+            reviews = null;
+          }
+        }
+        if (!Array.isArray(reviews) || reviews.length < openQs.length) {
+          reviews = openQs.map((oq, idx) => evaluateAnswerLocally(openAnswers[idx], oq.sampleAnswer));
+        }
+
+        bookQuizReviews = reviews;
+        bookQuizDone = true;
+        renderBookQuiz(book, true);
+
+        const correctCount = reviews.filter(r => r?.isCorrect).length;
+        const banner = document.getElementById('book-quiz-result-banner');
+        if (banner) {
+          const bData = buildClearQuizBanner('book', correctCount, openQs.length);
+          banner.className = bData.cls;
+          banner.innerHTML = bData.html;
+          banner.classList.remove('hidden');
+          banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        if (correctCount === openQs.length) {
+          appState.completedBooks[book.id] = {
+            id: book.id,
+            title: book.title,
+            score: correctCount,
+            total: openQs.length,
+            date: new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
+          };
+          scheduleSpacedReview('book', book.id);
+          saveState();
+          updateGlobalBadges();
+          ensureBookArchiveButtons();
+          showToast('Livre validé (3/3) et classé dans vos Archives !', 'success');
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = '✓ Livre validé et archivé';
+          }
+        } else {
+          const remaining = openQs.length - correctCount;
+          showToast(`Livre non validé (${correctCount}/${openQs.length}) — corrigez ${remaining > 1 ? 'les réponses signalées' : 'la réponse signalée'}.`, 'error');
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = `Corriger et revalider (${correctCount}/${openQs.length})`;
+          }
+        }
+      };
+
+      // 8. Validation du quiz Débat
+      submitDebateQuiz = async function() {
+        if (document.activeElement) document.activeElement.blur();
+        const debate = appState.debates[appState.currentDebateId] || INITIAL_DEBATE_1;
+        const openQs = debate.quiz?.openQuestions || [];
+        const openAnswers = openQs.map((_, idx) => {
+          const val = (document.getElementById(`debate-open-input-${idx}`)?.value || '').trim();
+          saveQuizDraftLive('debate', debate.id, idx, val);
+          return val;
+        });
+
+        if (openAnswers.some(a => a.length < 5)) {
+          showToast('Répondez aux 2 questions avant de valider.', 'error');
+          return;
+        }
+
+        const submitBtn = document.getElementById('submit-debate-quiz-btn');
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Vérification de vos réponses...';
+        }
+
+        let reviews = null;
+        if (getPersonalApiKey() || apiKey) {
+          try {
+            reviews = await evaluateDebateAnswersGemini(debate, openQs, openAnswers);
+          } catch {
+            reviews = null;
+          }
+        }
+        if (!Array.isArray(reviews) || reviews.length < openQs.length) {
+          reviews = openQs.map((oq, idx) => evaluateAnswerLocally(openAnswers[idx], oq.sampleAnswer));
+        }
+
+        debateQuizReviews = reviews;
+        debateQuizDone = true;
+        renderDebateQuiz(debate, true);
+
+        const correctCount = reviews.filter(r => r?.isCorrect).length;
+        const banner = document.getElementById('debate-quiz-result-banner');
+        if (banner) {
+          const bData = buildClearQuizBanner('debate', correctCount, openQs.length);
+          banner.className = bData.cls;
+          banner.innerHTML = bData.html;
+          banner.classList.remove('hidden');
+          banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        if (correctCount === openQs.length) {
+          appState.completedDebates[debate.id] = {
+            id: debate.id,
+            title: debate.title,
+            date: new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
+          };
+          scheduleSpacedReview('debate', debate.id);
+          saveState();
+          updateGlobalBadges();
+          ensureDebateArchiveButtons();
+          showToast('Débat validé (2/2) et classé dans vos Archives !', 'success');
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = '✓ Débat validé et archivé';
+          }
+        } else {
+          showToast(`Débat non validé (${correctCount}/${openQs.length}) — corrigez la réponse signalée.`, 'error');
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = `Corriger et revalider (${correctCount}/${openQs.length})`;
+          }
+        }
+      };
+
+      // 9. Réinitialisation propre
+      resetBookQuiz = function() {
+        bookQuizDone = false;
+        bookQuizReviews = [];
+        const book = appState.books[appState.currentBookId] || INITIAL_BOOK_1;
+        clearQuizDraft('book', book.id);
+        document.getElementById('book-quiz-result-banner')?.classList.add('hidden');
+        const submitBtn = document.getElementById('submit-book-quiz-btn');
+        if (submitBtn) submitBtn.textContent = 'Valider mes réponses';
+        renderBookQuiz(book, true);
+      };
+
+      resetDebateQuiz = function() {
+        debateQuizDone = false;
+        debateQuizReviews = [];
+        const debate = appState.debates[appState.currentDebateId] || INITIAL_DEBATE_1;
+        clearQuizDraft('debate', debate.id);
+        document.getElementById('debate-quiz-result-banner')?.classList.add('hidden');
+        const submitBtn = document.getElementById('submit-debate-quiz-btn');
+        if (submitBtn) submitBtn.textContent = 'Valider et vérifier ma compréhension';
+        renderDebateQuiz(debate, true);
+      };
+    })();
+	
+	// =========================================================
+    // DÉBATS : 2 ARGUMENTS DEMANDÉS AU QUIZ, RÉSUMÉ COURT DES 3 DANS LA SOLUTION MASQUÉE
+    // =========================================================
+    (function() {
+      function injectShortThreeArgsIntoSolution(debate) {
+        if (!debate || !Array.isArray(debate.pros) || !Array.isArray(debate.cons)) return;
+        if (!debate.quiz || !Array.isArray(debate.quiz.openQuestions)) return;
+
+        const hasThreePoints = (txt) => /1\)/.test(txt || '') && /2\)/.test(txt || '') && /3\)/.test(txt || '');
+        const formatShortThree = (arr) =>
+          arr.slice(0, 3).map((item, idx) => `${idx + 1}) ${item.title}`).join('\n');
+
+        const q0 = debate.quiz.openQuestions[0];
+        if (q0 && !hasThreePoints(q0.sampleAnswer)) {
+          q0.sampleAnswer = formatShortThree(debate.pros);
+        }
+
+        const q1 = debate.quiz.openQuestions[1];
+        if (q1 && !hasThreePoints(q1.sampleAnswer)) {
+          q1.sampleAnswer = formatShortThree(debate.cons);
+        }
+      }
+
+      const _origRenderDebateQuiz = renderDebateQuiz;
+      renderDebateQuiz = function(debate, forceRender = false) {
+        injectShortThreeArgsIntoSolution(debate);
+        return _origRenderDebateQuiz(debate, forceRender);
+      };
+
+      const _origFeedbackBox = renderQuizFeedbackBox;
+      renderQuizFeedbackBox = function(rev, sampleAnswer) {
+        const html = _origFeedbackBox(rev, sampleAnswer);
+        return html.replace('leading-relaxed mt-0.5">', 'leading-relaxed mt-0.5 whitespace-pre-line">');
       };
     })();
 	
