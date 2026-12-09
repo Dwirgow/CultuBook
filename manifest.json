@@ -3,7 +3,7 @@
   "name": "CultuBook — Résumés de livres, Débats, Culture & Actualités",
   "short_name": "CultuBook",
   "description": "Résumés de livres, débats sourcés, culture générale et actualités vérifiées.",
-  "start_url": "./",
+  "start_url": "https://dwirgow.github.io/",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
