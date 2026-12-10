@@ -3306,6 +3306,20 @@ let bookQuizReviews = [];
       const mins = totalMinutes % 60;
       return mins > 0 ? `${hours}h${String(mins).padStart(2, '0')}` : `${hours}h`;
     }
+	
+	function formatSecondsMinSec(totalSeconds) {
+      const sec = Math.max(0, Math.floor(Number(totalSeconds) || 0));
+      if (sec < 60) return `${sec} s`;
+
+      const hours = Math.floor(sec / 3600);
+      const mins = Math.floor((sec % 3600) / 60);
+      const remSec = sec % 60;
+
+      if (hours > 0) {
+        return `${hours}h ${String(mins).padStart(2, '0')} min ${remSec} s`;
+      }
+      return `${mins} min ${remSec} s`;
+    }
 
     function renderArchivesSpace() {
       const allBooks = Object.values(appState.books);
@@ -3333,13 +3347,9 @@ let bookQuizReviews = [];
       const totalUnread = unreadBooksCount + unreadDebatesCount + unreadCapsCount + unreadActusCount;
       const globalPct = totalItems > 0 ? Math.round((totalRead / totalItems) * 100) : 0;
 
-      const totalMinutesRead =
-        readBooks.reduce((acc, b) => acc + parseMinutesFromReadTime(b.readTime, 12), 0) +
-        readDebates.reduce((acc, d) => acc + parseMinutesFromReadTime(d.readTime, 6), 0) +
-        readCaps.reduce((acc, c) => acc + parseMinutesFromReadTime(c.readTime, 4), 0) +
-        readActus.reduce((acc, a) => acc + parseMinutesFromReadTime(a.readTime, 4), 0);
-
-      const formattedTimeRead = formatTotalReadingTime(totalMinutesRead);
+      const trackedSeconds = Math.max(0, Math.floor(appState.totalReadingSeconds || 0));
+      const totalMinutesRead = Math.floor(trackedSeconds / 60);
+      const formattedTimeRead = formatSecondsMinSec(trackedSeconds);
 
       const pctBadge = document.getElementById('archives-global-pct');
       if (pctBadge) pctBadge.textContent = `${globalPct} % accompli`;
@@ -6055,6 +6065,114 @@ Réponds UNIQUEMENT en JSON valide avec exactement ${openQs.length} éléments d
         injectCompactActionRow();
         checkIncomingSharedLink();
       });
+    })();
+	
+	// =========================================================
+    // CHRONOMÈTRE DE LECTURE RÉEL (UNIQUEMENT EN VUE DE LECTURE ACTIVE)
+    // =========================================================
+    (function() {
+      const READ_VIEW_CONFIG = [
+        { viewId: 'book-read-view', space: 'livre' },
+        { viewId: 'debate-read-view', space: 'debats' },
+        { viewId: 'piece-reader-card', space: 'pieces' },
+        { viewId: 'actu-reader-card', space: 'actus' }
+      ];
+
+      let lastTick = null;
+      let flushTimer = null;
+
+      function ensureReadingCounter() {
+        if (typeof appState === 'object' && appState !== null) {
+          if (typeof appState.totalReadingSeconds !== 'number' || isNaN(appState.totalReadingSeconds)) {
+            appState.totalReadingSeconds = 0;
+          }
+        }
+      }
+
+      function isElementActuallyVisible(el) {
+        let cur = el;
+        while (cur && cur !== document.body && cur !== document.documentElement) {
+          if (cur.classList && cur.classList.contains('hidden')) return false;
+          const style = window.getComputedStyle(cur);
+          if (style.display === 'none' || style.visibility === 'hidden') return false;
+          cur = cur.parentElement;
+        }
+        return true;
+      }
+
+      function isAnyReadViewVisible() {
+        if (document.hidden) return false;
+        const activeSpace = appState?.activeSpace;
+        return READ_VIEW_CONFIG.some(({ viewId, space }) => {
+          if (activeSpace && activeSpace !== space) return false;
+          const el = document.getElementById(viewId);
+          return el ? isElementActuallyVisible(el) : false;
+        });
+      }
+
+      function refreshTimeDisplays() {
+        ensureReadingCounter();
+        const totalSec = Math.max(0, Math.floor(appState?.totalReadingSeconds || 0));
+        const minutes = Math.floor(totalSec / 60);
+
+        document.querySelectorAll('[data-reading-time-minutes]').forEach(el => {
+          el.textContent = String(minutes);
+        });
+        document.querySelectorAll('[data-reading-time-seconds]').forEach(el => {
+          el.textContent = String(totalSec);
+        });
+
+        if (appState?.activeSpace === 'archives' && typeof renderArchivesSpace === 'function') {
+          renderArchivesSpace();
+        }
+      }
+
+      function flushReadingTime() {
+        ensureReadingCounter();
+        const now = Date.now();
+        if (lastTick !== null && isAnyReadViewVisible()) {
+          const elapsedSec = Math.floor((now - lastTick) / 1000);
+          if (elapsedSec > 0) {
+            const safeSec = Math.min(elapsedSec, 60);
+            appState.totalReadingSeconds = (appState.totalReadingSeconds || 0) + safeSec;
+            lastTick += safeSec * 1000;
+            if (typeof saveState === 'function') {
+              saveState();
+            }
+            refreshTimeDisplays();
+          }
+        } else {
+          lastTick = now;
+        }
+      }
+
+      function startTrackingLoop() {
+        ensureReadingCounter();
+        if (flushTimer) clearInterval(flushTimer);
+        lastTick = isAnyReadViewVisible() ? Date.now() : null;
+        flushTimer = setInterval(flushReadingTime, 2000);
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        setTimeout(() => {
+          refreshTimeDisplays();
+          startTrackingLoop();
+        }, 50);
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        flushReadingTime();
+        lastTick = !document.hidden && isAnyReadViewVisible() ? Date.now() : null;
+      });
+
+      window.addEventListener('pagehide', () => {
+        flushReadingTime();
+      });
+
+      document.addEventListener('click', () => {
+        flushReadingTime();
+        lastTick = isAnyReadViewVisible() ? Date.now() : null;
+      }, true);
     })();
 	
   </script>
