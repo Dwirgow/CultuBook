@@ -5482,124 +5482,275 @@ Réponds UNIQUEMENT en JSON valide avec exactement ${openQs.length} éléments d
       });
     })();
 	
-	// =========================================================
-    // PARTAGE NATIF EN BAS DE PAGE + CACHE CLOUDFLARE KV
+// =========================================================
+    // BOUTONS AJUSTÉS AU TEXTE (CLASSER À GAUCHE • QUIZ AU CENTRE • PARTAGER À DROITE) + CACHE KV
     // =========================================================
     (function() {
       const SHARE_ICON_SVG = `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z"/></svg>`;
 
-      // 1. Place le bouton "Partager ce..." en bas à côté de chaque bouton "Classer ce..."
-      function injectBottomShareButtons() {
-        // A) Livres & Débats : regroupe [Classer] + [Partager] ensemble à gauche, et garde [Passer au Quiz →] à droite
-        const pairedFooters = [
+      const BASE_SECONDARY_CLS = 'w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-papier-50 hover:border-ambre-500 text-papier-900 border border-papier-200 transition whitespace-nowrap active:scale-95';
+      const BASE_PRIMARY_CLS = 'w-auto inline-flex items-center justify-center px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-ambre-500 hover:bg-ambre-400 text-noir-950 shadow-md transition whitespace-nowrap active:scale-95';
+      const BASE_DONE_CLS = 'w-auto inline-flex items-center justify-center px-3.5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-emerald-500/20 text-emerald-800 border border-emerald-500/40 transition whitespace-nowrap active:scale-95';
+
+      function styleArchiveBtn(btn, isDone, isPrimaryWhenUnread = false, alignCls = '') {
+        if (!btn) return;
+        btn.textContent = isDone ? '✓ Classé' : '✓ Classer';
+        const base = isDone ? BASE_DONE_CLS : (isPrimaryWhenUnread ? BASE_PRIMARY_CLS : BASE_SECONDARY_CLS);
+        btn.className = alignCls ? `${base} ${alignCls}` : base;
+      }
+
+      function styleCompactSubmitBtn(submitBtn) {
+        if (!submitBtn) return;
+        submitBtn.className = `${BASE_PRIMARY_CLS} justify-self-end`;
+        const txt = (submitBtn.textContent || '').trim();
+        if (txt.startsWith('Vérification')) {
+          submitBtn.textContent = 'Vérification...';
+        } else if (txt.includes('validé et archivé')) {
+          submitBtn.textContent = '✓ Validé';
+        } else if (txt.startsWith('Corriger et revalider')) {
+          const m = txt.match(/\(\d+\/\d+\)/);
+          submitBtn.textContent = m ? `Revalider ${m[0]}` : 'Revalider';
+        } else {
+          submitBtn.textContent = 'Valider';
+        }
+      }
+
+      // 1. Aligne toutes les barres d'actions du bas (Lecture + Quiz)
+      function injectCompactActionRow() {
+        // A) Lecture Livres & Débats : Classer (gauche) | Quiz → (centre) | Partager (droite)
+        const readThreeConfigs = [
           {
-            archiveBtnId: 'mark-book-read-btn',
-            shareBtnId: 'share-book-bottom-btn',
-            wrapperId: 'book-bottom-left-actions',
+            archiveId: 'mark-book-read-btn',
+            shareId: 'share-book-bottom-btn',
+            quizSelector: '#book-read-view button[onclick="switchBookSubView(\'quiz\')"]',
             type: 'book',
-            label: 'Partager ce livre',
-            btnCls: 'inline-flex items-center gap-2 px-4 py-3 rounded-2xl font-bold text-xs sm:text-sm bg-papier-50 hover:border-ambre-500 text-papier-900 border border-papier-200 transition active:scale-95'
+            isDone: Boolean(appState.books[appState.currentBookId] && appState.completedBooks?.[appState.currentBookId]),
+            rowCls: 'pt-4 grid grid-cols-3 items-center gap-2'
           },
           {
-            archiveBtnId: 'mark-debate-read-btn',
-            shareBtnId: 'share-debate-bottom-btn',
-            wrapperId: 'debate-bottom-left-actions',
+            archiveId: 'mark-debate-read-btn',
+            shareId: 'share-debate-bottom-btn',
+            quizSelector: '#debate-read-view button[onclick="switchDebateSubView(\'quiz\')"]',
             type: 'debate',
-            label: 'Partager ce débat',
-            btnCls: 'inline-flex items-center gap-2 px-4 py-3 rounded-2xl font-bold text-xs sm:text-sm bg-papier-50 hover:border-ambre-500 text-papier-900 border border-papier-200 transition active:scale-95'
+            isDone: Boolean(appState.debates[appState.currentDebateId] && appState.completedDebates?.[appState.currentDebateId]),
+            rowCls: 'pt-5 border-t border-papier-200 grid grid-cols-3 items-center gap-2'
           }
         ];
 
-        pairedFooters.forEach(({ archiveBtnId, shareBtnId, wrapperId, type, label, btnCls }) => {
-          const archiveBtn = document.getElementById(archiveBtnId);
-          if (!archiveBtn || document.getElementById(shareBtnId)) return;
+        readThreeConfigs.forEach(({ archiveId, shareId, quizSelector, type, isDone, rowCls }) => {
+          const archiveBtn = document.getElementById(archiveId);
+          const quizBtn = document.querySelector(quizSelector);
+          if (!archiveBtn || !quizBtn) return;
 
-          let group = document.getElementById(wrapperId);
-          if (!group) {
-            group = document.createElement('div');
-            group.id = wrapperId;
-            group.className = 'flex flex-wrap items-center gap-2.5';
-            archiveBtn.parentElement.insertBefore(group, archiveBtn);
-            group.appendChild(archiveBtn);
+          const row = quizBtn.parentElement;
+          row.className = rowCls;
+
+          // 1. Gauche : Classer
+          if (archiveBtn.parentElement !== row || row.firstElementChild !== archiveBtn) {
+            row.insertBefore(archiveBtn, row.firstChild);
           }
+          styleArchiveBtn(archiveBtn, isDone, false, 'justify-self-start');
 
-          const shareBtn = document.createElement('button');
-          shareBtn.type = 'button';
-          shareBtn.id = shareBtnId;
-          shareBtn.className = btnCls;
-          shareBtn.innerHTML = `${SHARE_ICON_SVG}<span>${label}</span>`;
-          shareBtn.onclick = () => shareCurrentItem(type);
-          group.appendChild(shareBtn);
+          // 2. Centre : Quiz →
+          if (quizBtn.parentElement !== row || archiveBtn.nextElementSibling !== quizBtn) {
+            row.insertBefore(quizBtn, archiveBtn.nextSibling);
+          }
+          quizBtn.textContent = 'Quiz →';
+          quizBtn.className = `${BASE_PRIMARY_CLS} justify-self-center`;
+
+          // 3. Droite : Partager
+          let shareBtn = document.getElementById(shareId);
+          if (!shareBtn) {
+            shareBtn = document.createElement('button');
+            shareBtn.type = 'button';
+            shareBtn.id = shareId;
+            shareBtn.innerHTML = `${SHARE_ICON_SVG}<span>Partager</span>`;
+            shareBtn.onclick = () => shareCurrentItem(type);
+          }
+          shareBtn.className = `${BASE_SECONDARY_CLS} justify-self-end`;
+          if (shareBtn.parentElement !== row || row.lastElementChild !== shareBtn) {
+            row.appendChild(shareBtn);
+          }
         });
 
-        // B) Culture & Actualités : place [Partager] juste à côté de [Classer] en bas de l'article
-        const singleFooters = [
+        // B) Cultures & Actualités : Classer (gauche) | Partager (droite)
+        const readTwoConfigs = [
           {
-            archiveBtnId: 'mark-cap-read-btn',
-            shareBtnId: 'share-capsule-bottom-btn',
+            archiveId: 'mark-cap-read-btn',
+            shareId: 'share-capsule-bottom-btn',
             type: 'capsule',
-            label: 'Partager cette pièce',
-            btnCls: 'inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-papier-50 hover:border-ambre-500 text-papier-900 border border-papier-200 transition active:scale-95'
+            isDone: Boolean(appState.capsules[appState.currentCapsuleId] && appState.completedCapsules?.[appState.currentCapsuleId])
           },
           {
-            archiveBtnId: 'mark-actu-read-btn',
-            shareBtnId: 'share-actu-bottom-btn',
+            archiveId: 'mark-actu-read-btn',
+            shareId: 'share-actu-bottom-btn',
             type: 'actu',
-            label: 'Partager cette actu',
-            btnCls: 'inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-papier-50 hover:border-ambre-500 text-papier-900 border border-papier-200 transition active:scale-95'
+            isDone: Boolean(appState.actus[appState.currentActuId] && appState.completedActus?.[appState.currentActuId])
           }
         ];
 
-        singleFooters.forEach(({ archiveBtnId, shareBtnId, type, label, btnCls }) => {
-          const archiveBtn = document.getElementById(archiveBtnId);
-          if (!archiveBtn || !archiveBtn.parentElement || document.getElementById(shareBtnId)) return;
+        readTwoConfigs.forEach(({ archiveId, shareId, type, isDone }) => {
+          const archiveBtn = document.getElementById(archiveId);
+          if (!archiveBtn || !archiveBtn.parentElement) return;
 
-          const container = archiveBtn.parentElement;
-          container.classList.add('flex-wrap', 'items-center', 'gap-2.5');
+          const row = archiveBtn.parentElement;
+          row.className = 'pt-6 border-t border-papier-200 flex items-center justify-between gap-2';
 
-          const shareBtn = document.createElement('button');
-          shareBtn.type = 'button';
-          shareBtn.id = shareBtnId;
-          shareBtn.className = btnCls;
-          shareBtn.innerHTML = `${SHARE_ICON_SVG}<span>${label}</span>`;
-          shareBtn.onclick = () => shareCurrentItem(type);
+          // Gauche : Classer
+          styleArchiveBtn(archiveBtn, isDone, true);
 
-          container.insertBefore(shareBtn, archiveBtn);
+          // Droite : Partager
+          let shareBtn = document.getElementById(shareId);
+          if (!shareBtn) {
+            shareBtn = document.createElement('button');
+            shareBtn.type = 'button';
+            shareBtn.id = shareId;
+            shareBtn.innerHTML = `${SHARE_ICON_SVG}<span>Partager</span>`;
+            shareBtn.onclick = () => shareCurrentItem(type);
+          }
+          shareBtn.className = BASE_SECONDARY_CLS;
+          if (shareBtn.parentElement !== row || archiveBtn.nextElementSibling !== shareBtn) {
+            row.appendChild(shareBtn);
+          }
+        });
+
+        // C) Pages Quiz Livres & Débats : Classer (gauche) | ← Résumé / ← Arguments (centre) | Valider (droite)
+        const quizThreeConfigs = [
+          {
+            archiveId: 'mark-book-quiz-archive-btn',
+            backSelector: '#book-quiz-view button[onclick="switchBookSubView(\'read\')"]',
+            submitId: 'submit-book-quiz-btn',
+            backLabel: '← Résumé',
+            isDone: Boolean(appState.books[appState.currentBookId] && appState.completedBooks?.[appState.currentBookId])
+          },
+          {
+            archiveId: 'mark-debate-quiz-archive-btn',
+            backSelector: '#debate-quiz-view button[onclick="switchDebateSubView(\'read\')"]',
+            submitId: 'submit-debate-quiz-btn',
+            backLabel: '← Arguments',
+            isDone: Boolean(appState.debates[appState.currentDebateId] && appState.completedDebates?.[appState.currentDebateId])
+          }
+        ];
+
+        quizThreeConfigs.forEach(({ archiveId, backSelector, submitId, backLabel, isDone }) => {
+          const archiveBtn = document.getElementById(archiveId);
+          const backBtn = document.querySelector(backSelector);
+          const submitBtn = document.getElementById(submitId);
+          if (!archiveBtn || !backBtn || !submitBtn) return;
+
+          const row = submitBtn.parentElement;
+          const oldWrapper = backBtn.parentElement !== row ? backBtn.parentElement : null;
+
+          row.className = 'pt-4 grid grid-cols-3 items-center gap-2';
+
+          // 1. Gauche : Classer
+          if (archiveBtn.parentElement !== row || row.firstElementChild !== archiveBtn) {
+            row.insertBefore(archiveBtn, row.firstChild);
+          }
+          styleArchiveBtn(archiveBtn, isDone, false, 'justify-self-start');
+
+          // 2. Centre : Retour au texte
+          if (backBtn.parentElement !== row || backBtn.nextElementSibling !== submitBtn) {
+            row.insertBefore(backBtn, submitBtn);
+          }
+          backBtn.textContent = backLabel;
+          backBtn.className = `${BASE_SECONDARY_CLS} justify-self-center`;
+
+          if (oldWrapper && oldWrapper !== row && oldWrapper.children.length === 0) {
+            oldWrapper.remove();
+          }
+
+          // 3. Droite : Valider
+          styleCompactSubmitBtn(submitBtn);
         });
       }
 
-      // S'assure que les boutons sont bien présents à chaque affichage d'espace
+      // Réapplique l'alignement à chaque rendu, validation ou réinitialisation de quiz
       const _origRenderBook = renderBookSpace;
       renderBookSpace = function() {
         _origRenderBook.apply(this, arguments);
-        injectBottomShareButtons();
+        injectCompactActionRow();
       };
 
       const _origRenderDebates = renderDebatesSpace;
       renderDebatesSpace = function() {
         _origRenderDebates.apply(this, arguments);
-        injectBottomShareButtons();
+        injectCompactActionRow();
       };
 
       const _origRenderPieces = renderPiecesSpace;
       renderPiecesSpace = function() {
         _origRenderPieces.apply(this, arguments);
-        injectBottomShareButtons();
+        injectCompactActionRow();
       };
 
       const _origRenderActus = renderActusSpace;
       renderActusSpace = function() {
         _origRenderActus.apply(this, arguments);
-        injectBottomShareButtons();
+        injectCompactActionRow();
       };
+
+      if (typeof window.toggleBookReadStatus === 'function') {
+        const _origToggleBook = window.toggleBookReadStatus;
+        window.toggleBookReadStatus = function() {
+          const res = _origToggleBook.apply(this, arguments);
+          injectCompactActionRow();
+          return res;
+        };
+      }
+
+      if (typeof window.toggleDebateReadStatus === 'function') {
+        const _origToggleDebate = window.toggleDebateReadStatus;
+        window.toggleDebateReadStatus = function() {
+          const res = _origToggleDebate.apply(this, arguments);
+          injectCompactActionRow();
+          return res;
+        };
+      }
+
+      if (typeof submitBookQuiz === 'function') {
+        const _origSubmitBookQuiz = submitBookQuiz;
+        submitBookQuiz = async function() {
+          const p = _origSubmitBookQuiz.apply(this, arguments);
+          styleCompactSubmitBtn(document.getElementById('submit-book-quiz-btn'));
+          await p;
+          injectCompactActionRow();
+        };
+      }
+
+      if (typeof submitDebateQuiz === 'function') {
+        const _origSubmitDebateQuiz = submitDebateQuiz;
+        submitDebateQuiz = async function() {
+          const p = _origSubmitDebateQuiz.apply(this, arguments);
+          styleCompactSubmitBtn(document.getElementById('submit-debate-quiz-btn'));
+          await p;
+          injectCompactActionRow();
+        };
+      }
+
+      if (typeof resetBookQuiz === 'function') {
+        const _origResetBookQuiz = resetBookQuiz;
+        resetBookQuiz = function() {
+          _origResetBookQuiz.apply(this, arguments);
+          injectCompactActionRow();
+        };
+      }
+
+      if (typeof resetDebateQuiz === 'function') {
+        const _origResetDebateQuiz = resetDebateQuiz;
+        resetDebateQuiz = function() {
+          _origResetDebateQuiz.apply(this, arguments);
+          injectCompactActionRow();
+        };
+      }
 
       // 2. Sauvegarde sur Cloudflare KV et ouvre le menu de partage natif du téléphone
       window.shareCurrentItem = async function(type) {
         const map = {
-          book: { store: appState.books, id: appState.currentBookId, label: 'ce résumé de livre', btnId: 'share-book-bottom-btn', defaultTxt: 'Partager ce livre' },
-          debate: { store: appState.debates, id: appState.currentDebateId, label: 'ce débat sourcé', btnId: 'share-debate-bottom-btn', defaultTxt: 'Partager ce débat' },
-          capsule: { store: appState.capsules, id: appState.currentCapsuleId, label: 'cette pièce culture', btnId: 'share-capsule-bottom-btn', defaultTxt: 'Partager cette pièce' },
-          actu: { store: appState.actus, id: appState.currentActuId, label: 'cette actualité décryptée', btnId: 'share-actu-bottom-btn', defaultTxt: 'Partager cette actualité' }
+          book: { store: appState.books, id: appState.currentBookId, label: 'ce résumé de livre', btnId: 'share-book-bottom-btn' },
+          debate: { store: appState.debates, id: appState.currentDebateId, label: 'ce débat sourcé', btnId: 'share-debate-bottom-btn' },
+          capsule: { store: appState.capsules, id: appState.currentCapsuleId, label: 'cette pièce culture', btnId: 'share-capsule-bottom-btn' },
+          actu: { store: appState.actus, id: appState.currentActuId, label: 'cette actualité décryptée', btnId: 'share-actu-bottom-btn' }
         };
 
         const entry = map[type];
@@ -5609,7 +5760,7 @@ Réponds UNIQUEMENT en JSON valide avec exactement ${openQs.length} éléments d
         const btn = document.getElementById(entry.btnId);
         if (btn) {
           btn.disabled = true;
-          btn.querySelector('span').textContent = 'Préparation du lien...';
+          btn.querySelector('span').textContent = 'Lien...';
         }
 
         let shareUrl = 'https://dwirgow.github.io/CultuBook/';
@@ -5630,7 +5781,7 @@ Réponds UNIQUEMENT en JSON valide avec exactement ${openQs.length} éléments d
         } finally {
           if (btn) {
             btn.disabled = false;
-            btn.querySelector('span').textContent = entry.defaultTxt;
+            btn.querySelector('span').textContent = 'Partager';
           }
         }
 
@@ -5762,7 +5913,7 @@ Réponds UNIQUEMENT en JSON valide avec exactement ${openQs.length} éléments d
       }
 
       window.addEventListener('DOMContentLoaded', () => {
-        injectBottomShareButtons();
+        injectCompactActionRow();
         checkIncomingSharedLink();
       });
     })();
