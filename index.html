@@ -479,7 +479,7 @@
 
           <div class="pt-4 flex justify-end">
             <button type="button" onclick="switchBookSubView('quiz')" class="px-6 py-3 rounded-2xl font-bold text-sm bg-ambre-500 hover:bg-ambre-400 text-noir-950 shadow-lg transition">
-              Passer au Quiz de compréhension (3 questions ouvertes) →
+              Passer au Quiz →
             </button>
           </div>
         </article>
@@ -638,7 +638,7 @@
 		  
           <div class="pt-5 border-t border-papier-200 dark:border-noir-800 flex justify-end">
             <button type="button" onclick="switchDebateSubView('quiz')" class="px-6 py-3 rounded-2xl font-bold text-sm bg-ambre-500 hover:bg-ambre-400 text-noir-950 shadow-lg transition">
-              Passer au Quiz de compréhension (2 questions ouvertes) →
+              Passer au Quiz →
             </button>
           </div>
         </article>
@@ -5479,6 +5479,291 @@ Réponds UNIQUEMENT en JSON valide avec exactement ${openQs.length} éléments d
       window.addEventListener('DOMContentLoaded', () => {
         syncMusicUI();
         if (wantMusic) startAmbientMusic(true);
+      });
+    })();
+	
+	// =========================================================
+    // PARTAGE NATIF EN BAS DE PAGE + CACHE CLOUDFLARE KV
+    // =========================================================
+    (function() {
+      const SHARE_ICON_SVG = `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z"/></svg>`;
+
+      // 1. Place le bouton "Partager ce..." en bas à côté de chaque bouton "Classer ce..."
+      function injectBottomShareButtons() {
+        // A) Livres & Débats : regroupe [Classer] + [Partager] ensemble à gauche, et garde [Passer au Quiz →] à droite
+        const pairedFooters = [
+          {
+            archiveBtnId: 'mark-book-read-btn',
+            shareBtnId: 'share-book-bottom-btn',
+            wrapperId: 'book-bottom-left-actions',
+            type: 'book',
+            label: 'Partager ce livre',
+            btnCls: 'inline-flex items-center gap-2 px-4 py-3 rounded-2xl font-bold text-xs sm:text-sm bg-papier-50 hover:border-ambre-500 text-papier-900 border border-papier-200 transition active:scale-95'
+          },
+          {
+            archiveBtnId: 'mark-debate-read-btn',
+            shareBtnId: 'share-debate-bottom-btn',
+            wrapperId: 'debate-bottom-left-actions',
+            type: 'debate',
+            label: 'Partager ce débat',
+            btnCls: 'inline-flex items-center gap-2 px-4 py-3 rounded-2xl font-bold text-xs sm:text-sm bg-papier-50 hover:border-ambre-500 text-papier-900 border border-papier-200 transition active:scale-95'
+          }
+        ];
+
+        pairedFooters.forEach(({ archiveBtnId, shareBtnId, wrapperId, type, label, btnCls }) => {
+          const archiveBtn = document.getElementById(archiveBtnId);
+          if (!archiveBtn || document.getElementById(shareBtnId)) return;
+
+          let group = document.getElementById(wrapperId);
+          if (!group) {
+            group = document.createElement('div');
+            group.id = wrapperId;
+            group.className = 'flex flex-wrap items-center gap-2.5';
+            archiveBtn.parentElement.insertBefore(group, archiveBtn);
+            group.appendChild(archiveBtn);
+          }
+
+          const shareBtn = document.createElement('button');
+          shareBtn.type = 'button';
+          shareBtn.id = shareBtnId;
+          shareBtn.className = btnCls;
+          shareBtn.innerHTML = `${SHARE_ICON_SVG}<span>${label}</span>`;
+          shareBtn.onclick = () => shareCurrentItem(type);
+          group.appendChild(shareBtn);
+        });
+
+        // B) Culture & Actualités : place [Partager] juste à côté de [Classer] en bas de l'article
+        const singleFooters = [
+          {
+            archiveBtnId: 'mark-cap-read-btn',
+            shareBtnId: 'share-capsule-bottom-btn',
+            type: 'capsule',
+            label: 'Partager cette pièce',
+            btnCls: 'inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-papier-50 hover:border-ambre-500 text-papier-900 border border-papier-200 transition active:scale-95'
+          },
+          {
+            archiveBtnId: 'mark-actu-read-btn',
+            shareBtnId: 'share-actu-bottom-btn',
+            type: 'actu',
+            label: 'Partager cette actu',
+            btnCls: 'inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-papier-50 hover:border-ambre-500 text-papier-900 border border-papier-200 transition active:scale-95'
+          }
+        ];
+
+        singleFooters.forEach(({ archiveBtnId, shareBtnId, type, label, btnCls }) => {
+          const archiveBtn = document.getElementById(archiveBtnId);
+          if (!archiveBtn || !archiveBtn.parentElement || document.getElementById(shareBtnId)) return;
+
+          const container = archiveBtn.parentElement;
+          container.classList.add('flex-wrap', 'items-center', 'gap-2.5');
+
+          const shareBtn = document.createElement('button');
+          shareBtn.type = 'button';
+          shareBtn.id = shareBtnId;
+          shareBtn.className = btnCls;
+          shareBtn.innerHTML = `${SHARE_ICON_SVG}<span>${label}</span>`;
+          shareBtn.onclick = () => shareCurrentItem(type);
+
+          container.insertBefore(shareBtn, archiveBtn);
+        });
+      }
+
+      // S'assure que les boutons sont bien présents à chaque affichage d'espace
+      const _origRenderBook = renderBookSpace;
+      renderBookSpace = function() {
+        _origRenderBook.apply(this, arguments);
+        injectBottomShareButtons();
+      };
+
+      const _origRenderDebates = renderDebatesSpace;
+      renderDebatesSpace = function() {
+        _origRenderDebates.apply(this, arguments);
+        injectBottomShareButtons();
+      };
+
+      const _origRenderPieces = renderPiecesSpace;
+      renderPiecesSpace = function() {
+        _origRenderPieces.apply(this, arguments);
+        injectBottomShareButtons();
+      };
+
+      const _origRenderActus = renderActusSpace;
+      renderActusSpace = function() {
+        _origRenderActus.apply(this, arguments);
+        injectBottomShareButtons();
+      };
+
+      // 2. Sauvegarde sur Cloudflare KV et ouvre le menu de partage natif du téléphone
+      window.shareCurrentItem = async function(type) {
+        const map = {
+          book: { store: appState.books, id: appState.currentBookId, label: 'ce résumé de livre', btnId: 'share-book-bottom-btn', defaultTxt: 'Partager ce livre' },
+          debate: { store: appState.debates, id: appState.currentDebateId, label: 'ce débat sourcé', btnId: 'share-debate-bottom-btn', defaultTxt: 'Partager ce débat' },
+          capsule: { store: appState.capsules, id: appState.currentCapsuleId, label: 'cette pièce culture', btnId: 'share-capsule-bottom-btn', defaultTxt: 'Partager cette pièce' },
+          actu: { store: appState.actus, id: appState.currentActuId, label: 'cette actualité décryptée', btnId: 'share-actu-bottom-btn', defaultTxt: 'Partager cette actualité' }
+        };
+
+        const entry = map[type];
+        const item = entry?.store?.[entry.id];
+        if (!item) return;
+
+        const btn = document.getElementById(entry.btnId);
+        if (btn) {
+          btn.disabled = true;
+          btn.querySelector('span').textContent = 'Préparation du lien...';
+        }
+
+        let shareUrl = 'https://dwirgow.github.io/CultuBook/';
+        try {
+          const res = await fetch(`${GEMINI_PROXY_URL}?action=save-share`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ type, item })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data?.shareId) {
+              shareUrl = `https://dwirgow.github.io/CultuBook/?share=${encodeURIComponent(data.shareId)}`;
+            }
+          }
+        } catch (e) {
+          console.warn('Sauvegarde KV partage ignorée (mode hors-ligne) :', e);
+        } finally {
+          if (btn) {
+            btn.disabled = false;
+            btn.querySelector('span').textContent = entry.defaultTxt;
+          }
+        }
+
+        const teaser = item.hook || item.subtitle || item.context || '';
+        const shareText = `📖 Découvre ${entry.label} sur CultuBook : « ${item.title} »\n${teaser ? `\n${teaser}\n` : ''}`;
+
+        if (navigator.share) {
+          try {
+            await navigator.share({
+              title: `${item.title} — CultuBook`,
+              text: shareText,
+              url: shareUrl
+            });
+            return;
+          } catch (err) {
+            if (err?.name === 'AbortError') return;
+          }
+        }
+
+        try {
+          await navigator.clipboard.writeText(`${shareText}\n${shareUrl}`);
+          showToast('Lien de partage copié dans le presse-papiers !', 'success');
+        } catch {
+          showToast(`Lien : ${shareUrl}`, 'info');
+        }
+      };
+
+      // 3. Intercepte la demande d'un titre de livre précis pour réutiliser le résumé commun s'il existe
+      const _origHandleGenerateBookClick = handleGenerateBookClick;
+      handleGenerateBookClick = async function() {
+        const customInput = document.getElementById('custom-book-input');
+        const requestedTitle = (customInput?.value || '').trim();
+
+        if (requestedTitle.length >= 3 && navigator.onLine) {
+          const normReq = requestedTitle.toLowerCase();
+          const localMatch = Object.values(appState.books).find(
+            b => (b.title || '').toLowerCase() === normReq
+          );
+          if (localMatch) {
+            document.getElementById('book-gen-panel')?.classList.add('hidden');
+            customInput.value = '';
+            openBookDetail(localMatch.id);
+            showToast(`« ${localMatch.title} » est déjà dans votre bibliothèque !`, 'info');
+            return;
+          }
+
+          try {
+            setLoading(true, `Recherche de « ${requestedTitle} »...`, 'Vérification dans la bibliothèque partagée CultuBook...', 30);
+            const res = await fetch(`${GEMINI_PROXY_URL}?book=${encodeURIComponent(requestedTitle)}`);
+            if (res.ok) {
+              const data = await res.json();
+              if (data?.hit && data?.item?.title && data?.item?.contentHtml) {
+                const sharedBook = data.item;
+                appState.books[sharedBook.id] = sharedBook;
+                customInput.value = '';
+                document.getElementById('book-gen-panel')?.classList.add('hidden');
+                saveState();
+                setLoading(false);
+                refreshUIAfterBackgroundGen('livre');
+                showToast(`Livre chargé instantanément : « ${sharedBook.title} » !`, 'success');
+                return;
+              }
+            }
+          } catch (e) {
+            console.warn('Lecture cache KV livre ignorée :', e);
+          } finally {
+            setLoading(false);
+          }
+        }
+
+        const beforeIds = new Set(Object.keys(appState.books));
+        await _origHandleGenerateBookClick.apply(this, arguments);
+
+        const createdId = Object.keys(appState.books).find(id => !beforeIds.has(id));
+        if (createdId && appState.books[createdId]) {
+          fetch(`${GEMINI_PROXY_URL}?action=cache-book`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              item: appState.books[createdId],
+              requestedQuery: requestedTitle
+            })
+          }).catch(() => {});
+        }
+      };
+
+      // 4. Ouvre automatiquement un article partagé si l'URL contient ?share=...
+      async function checkIncomingSharedLink() {
+        const params = new URLSearchParams(window.location.search);
+        const shareId = params.get('share');
+        if (!shareId) return;
+
+        window.history.replaceState({}, document.title, window.location.pathname);
+
+        try {
+          setLoading(true, 'Ouverture du partage...', 'Récupération du dossier partagé...', 50);
+          const res = await fetch(`${GEMINI_PROXY_URL}?share=${encodeURIComponent(shareId)}`);
+          if (!res.ok) throw new Error('Partage introuvable');
+          const { type, item } = await res.json();
+          if (!type || !item?.id) throw new Error('Données invalides');
+
+          if (Array.isArray(appState.deletedIds)) {
+            appState.deletedIds = appState.deletedIds.filter(id => id !== item.id);
+          }
+
+          if (type === 'book') {
+            appState.books[item.id] = item;
+            saveState();
+            openBookDetail(item.id);
+          } else if (type === 'debate') {
+            appState.debates[item.id] = item;
+            saveState();
+            openDebateDetail(item.id);
+          } else if (type === 'capsule') {
+            appState.capsules[item.id] = item;
+            saveState();
+            openCapsuleDetail(item.id);
+          } else if (type === 'actu') {
+            appState.actus[item.id] = item;
+            saveState();
+            openActuDetail(item.id);
+          }
+          showToast(`Dossier partagé ouvert : « ${item.title} »`, 'success');
+        } catch (err) {
+          showToast('Ce lien de partage est introuvable ou expiré.', 'error');
+        } finally {
+          setLoading(false);
+        }
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        injectBottomShareButtons();
+        checkIncomingSharedLink();
       });
     })();
 	
