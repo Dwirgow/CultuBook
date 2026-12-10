@@ -5483,7 +5483,7 @@ Réponds UNIQUEMENT en JSON valide avec exactement ${openQs.length} éléments d
     })();
 	
 // =========================================================
-    // BOUTONS AJUSTÉS AU TEXTE (CLASSER À GAUCHE • QUIZ AU CENTRE • PARTAGER À DROITE) + CACHE KV
+    // BOUTONS (CLASSER • QUIZ • PARTAGER) + BASE COMMUNE CLOUDFLARE (LIVRES, DÉBATS & CULTURES)
     // =========================================================
     (function() {
       const SHARE_ICON_SVG = `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z"/></svg>`;
@@ -5517,7 +5517,6 @@ Réponds UNIQUEMENT en JSON valide avec exactement ${openQs.length} éléments d
 
       // 1. Aligne toutes les barres d'actions du bas (Lecture + Quiz)
       function injectCompactActionRow() {
-        // A) Lecture Livres & Débats : Classer (gauche) | Quiz → (centre) | Partager (droite)
         const readThreeConfigs = [
           {
             archiveId: 'mark-book-read-btn',
@@ -5545,20 +5544,17 @@ Réponds UNIQUEMENT en JSON valide avec exactement ${openQs.length} éléments d
           const row = quizBtn.parentElement;
           row.className = rowCls;
 
-          // 1. Gauche : Classer
           if (archiveBtn.parentElement !== row || row.firstElementChild !== archiveBtn) {
             row.insertBefore(archiveBtn, row.firstChild);
           }
           styleArchiveBtn(archiveBtn, isDone, false, 'justify-self-start');
 
-          // 2. Centre : Quiz →
           if (quizBtn.parentElement !== row || archiveBtn.nextElementSibling !== quizBtn) {
             row.insertBefore(quizBtn, archiveBtn.nextSibling);
           }
           quizBtn.textContent = 'Quiz →';
           quizBtn.className = `${BASE_PRIMARY_CLS} justify-self-center`;
 
-          // 3. Droite : Partager
           let shareBtn = document.getElementById(shareId);
           if (!shareBtn) {
             shareBtn = document.createElement('button');
@@ -5573,7 +5569,6 @@ Réponds UNIQUEMENT en JSON valide avec exactement ${openQs.length} éléments d
           }
         });
 
-        // B) Cultures & Actualités : Classer (gauche) | Partager (droite)
         const readTwoConfigs = [
           {
             archiveId: 'mark-cap-read-btn',
@@ -5596,10 +5591,8 @@ Réponds UNIQUEMENT en JSON valide avec exactement ${openQs.length} éléments d
           const row = archiveBtn.parentElement;
           row.className = 'pt-6 border-t border-papier-200 flex items-center justify-between gap-2';
 
-          // Gauche : Classer
           styleArchiveBtn(archiveBtn, isDone, true);
 
-          // Droite : Partager
           let shareBtn = document.getElementById(shareId);
           if (!shareBtn) {
             shareBtn = document.createElement('button');
@@ -5614,7 +5607,6 @@ Réponds UNIQUEMENT en JSON valide avec exactement ${openQs.length} éléments d
           }
         });
 
-        // C) Pages Quiz Livres & Débats : Classer (gauche) | ← Résumé / ← Arguments (centre) | Valider (droite)
         const quizThreeConfigs = [
           {
             archiveId: 'mark-book-quiz-archive-btn',
@@ -5643,13 +5635,11 @@ Réponds UNIQUEMENT en JSON valide avec exactement ${openQs.length} éléments d
 
           row.className = 'pt-4 grid grid-cols-3 items-center gap-2';
 
-          // 1. Gauche : Classer
           if (archiveBtn.parentElement !== row || row.firstElementChild !== archiveBtn) {
             row.insertBefore(archiveBtn, row.firstChild);
           }
           styleArchiveBtn(archiveBtn, isDone, false, 'justify-self-start');
 
-          // 2. Centre : Retour au texte
           if (backBtn.parentElement !== row || backBtn.nextElementSibling !== submitBtn) {
             row.insertBefore(backBtn, submitBtn);
           }
@@ -5660,91 +5650,55 @@ Réponds UNIQUEMENT en JSON valide avec exactement ${openQs.length} éléments d
             oldWrapper.remove();
           }
 
-          // 3. Droite : Valider
           styleCompactSubmitBtn(submitBtn);
         });
       }
 
-      // Réapplique l'alignement à chaque rendu, validation ou réinitialisation de quiz
       const _origRenderBook = renderBookSpace;
-      renderBookSpace = function() {
-        _origRenderBook.apply(this, arguments);
-        injectCompactActionRow();
-      };
-
+      renderBookSpace = function() { _origRenderBook.apply(this, arguments); injectCompactActionRow(); };
       const _origRenderDebates = renderDebatesSpace;
-      renderDebatesSpace = function() {
-        _origRenderDebates.apply(this, arguments);
-        injectCompactActionRow();
-      };
-
+      renderDebatesSpace = function() { _origRenderDebates.apply(this, arguments); injectCompactActionRow(); };
       const _origRenderPieces = renderPiecesSpace;
-      renderPiecesSpace = function() {
-        _origRenderPieces.apply(this, arguments);
-        injectCompactActionRow();
-      };
-
+      renderPiecesSpace = function() { _origRenderPieces.apply(this, arguments); injectCompactActionRow(); };
       const _origRenderActus = renderActusSpace;
-      renderActusSpace = function() {
-        _origRenderActus.apply(this, arguments);
-        injectCompactActionRow();
-      };
+      renderActusSpace = function() { _origRenderActus.apply(this, arguments); injectCompactActionRow(); };
 
       if (typeof window.toggleBookReadStatus === 'function') {
-        const _origToggleBook = window.toggleBookReadStatus;
-        window.toggleBookReadStatus = function() {
-          const res = _origToggleBook.apply(this, arguments);
-          injectCompactActionRow();
-          return res;
-        };
+        const _orig = window.toggleBookReadStatus;
+        window.toggleBookReadStatus = function() { const r = _orig.apply(this, arguments); injectCompactActionRow(); return r; };
       }
-
       if (typeof window.toggleDebateReadStatus === 'function') {
-        const _origToggleDebate = window.toggleDebateReadStatus;
-        window.toggleDebateReadStatus = function() {
-          const res = _origToggleDebate.apply(this, arguments);
-          injectCompactActionRow();
-          return res;
-        };
+        const _orig = window.toggleDebateReadStatus;
+        window.toggleDebateReadStatus = function() { const r = _orig.apply(this, arguments); injectCompactActionRow(); return r; };
       }
-
       if (typeof submitBookQuiz === 'function') {
-        const _origSubmitBookQuiz = submitBookQuiz;
+        const _orig = submitBookQuiz;
         submitBookQuiz = async function() {
-          const p = _origSubmitBookQuiz.apply(this, arguments);
+          const p = _orig.apply(this, arguments);
           styleCompactSubmitBtn(document.getElementById('submit-book-quiz-btn'));
           await p;
           injectCompactActionRow();
         };
       }
-
       if (typeof submitDebateQuiz === 'function') {
-        const _origSubmitDebateQuiz = submitDebateQuiz;
+        const _orig = submitDebateQuiz;
         submitDebateQuiz = async function() {
-          const p = _origSubmitDebateQuiz.apply(this, arguments);
+          const p = _orig.apply(this, arguments);
           styleCompactSubmitBtn(document.getElementById('submit-debate-quiz-btn'));
           await p;
           injectCompactActionRow();
         };
       }
-
       if (typeof resetBookQuiz === 'function') {
-        const _origResetBookQuiz = resetBookQuiz;
-        resetBookQuiz = function() {
-          _origResetBookQuiz.apply(this, arguments);
-          injectCompactActionRow();
-        };
+        const _orig = resetBookQuiz;
+        resetBookQuiz = function() { _orig.apply(this, arguments); injectCompactActionRow(); };
       }
-
       if (typeof resetDebateQuiz === 'function') {
-        const _origResetDebateQuiz = resetDebateQuiz;
-        resetDebateQuiz = function() {
-          _origResetDebateQuiz.apply(this, arguments);
-          injectCompactActionRow();
-        };
+        const _orig = resetDebateQuiz;
+        resetDebateQuiz = function() { _orig.apply(this, arguments); injectCompactActionRow(); };
       }
 
-      // 2. Sauvegarde sur Cloudflare KV et ouvre le menu de partage natif du téléphone
+      // 2. Partage natif (Livres, Débats, Cultures & Actus)
       window.shareCurrentItem = async function(type) {
         const map = {
           book: { store: appState.books, id: appState.currentBookId, label: 'ce résumé de livre', btnId: 'share-book-bottom-btn' },
@@ -5777,7 +5731,7 @@ Réponds UNIQUEMENT en JSON valide avec exactement ${openQs.length} éléments d
             }
           }
         } catch (e) {
-          console.warn('Sauvegarde KV partage ignorée (mode hors-ligne) :', e);
+          console.warn('Sauvegarde KV partage ignorée :', e);
         } finally {
           if (btn) {
             btn.disabled = false;
@@ -5790,11 +5744,7 @@ Réponds UNIQUEMENT en JSON valide avec exactement ${openQs.length} éléments d
 
         if (navigator.share) {
           try {
-            await navigator.share({
-              title: `${item.title} — CultuBook`,
-              text: shareText,
-              url: shareUrl
-            });
+            await navigator.share({ title: `${item.title} — CultuBook`, text: shareText, url: shareUrl });
             return;
           } catch (err) {
             if (err?.name === 'AbortError') return;
@@ -5809,46 +5759,101 @@ Réponds UNIQUEMENT en JSON valide avec exactement ${openQs.length} éléments d
         }
       };
 
-      // 3. Intercepte la demande d'un titre de livre précis pour réutiliser le résumé commun s'il existe
+      // Fonctions utilitaires pour interroger et alimenter le catalogue Cloudflare KV
+      function getExcludedLists(storeObj, completedObj) {
+        const excludeTitles = [
+          ...Object.values(storeObj || {}).map(x => x.title),
+          ...Object.values(completedObj || {}).map(x => x.title)
+        ].filter(Boolean);
+
+        const excludeIds = [
+          ...Object.keys(storeObj || {}),
+          ...Object.keys(completedObj || {}),
+          ...(Array.isArray(appState.deletedIds) ? appState.deletedIds : [])
+        ];
+
+        return { excludeTitles, excludeIds };
+      }
+
+      async function tryPickFromCloudflare(type, filter, storeObj, completedObj) {
+        const { excludeTitles, excludeIds } = getExcludedLists(storeObj, completedObj);
+        const res = await fetch(`${GEMINI_PROXY_URL}?action=pick-item`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ type, filter, excludeTitles, excludeIds })
+        });
+        if (!res.ok) return null;
+        const data = await res.json();
+        return data?.hit && data?.item?.id && data?.item?.title ? data.item : null;
+      }
+
+      function pushItemToCloudflare(type, item, filter = '', requestedQuery = '') {
+        if (!item?.title) return;
+        fetch(`${GEMINI_PROXY_URL}?action=cache-item`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ type, item, filter, requestedQuery })
+        }).catch(() => {});
+      }
+
+      // 3A. LIVRES : Recherche titre précis OU pioche catalogue commun, sinon Gemini + sauvegarde KV
       const _origHandleGenerateBookClick = handleGenerateBookClick;
       handleGenerateBookClick = async function() {
         const customInput = document.getElementById('custom-book-input');
+        const themeSelect = document.getElementById('book-theme-select');
         const requestedTitle = (customInput?.value || '').trim();
+        const selectedTheme = (themeSelect?.value || 'Surprise incontournable tous thèmes').trim();
 
-        if (requestedTitle.length >= 3 && navigator.onLine) {
-          const normReq = requestedTitle.toLowerCase();
-          const localMatch = Object.values(appState.books).find(
-            b => (b.title || '').toLowerCase() === normReq
-          );
-          if (localMatch) {
-            document.getElementById('book-gen-panel')?.classList.add('hidden');
-            customInput.value = '';
-            openBookDetail(localMatch.id);
-            showToast(`« ${localMatch.title} » est déjà dans votre bibliothèque !`, 'info');
-            return;
-          }
-
-          try {
-            setLoading(true, `Recherche de « ${requestedTitle} »...`, 'Vérification dans la bibliothèque partagée CultuBook...', 30);
-            const res = await fetch(`${GEMINI_PROXY_URL}?book=${encodeURIComponent(requestedTitle)}`);
-            if (res.ok) {
-              const data = await res.json();
-              if (data?.hit && data?.item?.title && data?.item?.contentHtml) {
-                const sharedBook = data.item;
-                appState.books[sharedBook.id] = sharedBook;
-                customInput.value = '';
-                document.getElementById('book-gen-panel')?.classList.add('hidden');
+        if (navigator.onLine) {
+          if (requestedTitle.length >= 3) {
+            const normReq = requestedTitle.toLowerCase();
+            const localMatch = Object.values(appState.books).find(b => (b.title || '').toLowerCase() === normReq);
+            if (localMatch) {
+              document.getElementById('book-gen-panel')?.classList.add('hidden');
+              customInput.value = '';
+              openBookDetail(localMatch.id);
+              showToast(`« ${localMatch.title} » est déjà dans votre bibliothèque !`, 'info');
+              return;
+            }
+            try {
+              setLoading(true, `Recherche de « ${requestedTitle} »...`, 'Vérification dans la bibliothèque CultuBook...', 30);
+              const res = await fetch(`${GEMINI_PROXY_URL}?type=book&query=${encodeURIComponent(requestedTitle)}`);
+              if (res.ok) {
+                const data = await res.json();
+                if (data?.hit && data?.item?.title && data?.item?.contentHtml) {
+                  appState.books[data.item.id] = data.item;
+                  customInput.value = '';
+                  document.getElementById('book-gen-panel')?.classList.add('hidden');
+                  saveState();
+                  setLoading(false);
+                  refreshUIAfterBackgroundGen('livre');
+                  showToast(`Nouveau livre prêt : « ${data.item.title} » !`, 'success');
+                  return;
+                }
+              }
+            } catch (e) {
+              console.warn('Cache titre livre ignoré :', e);
+            } finally {
+              setLoading(false);
+            }
+          } else {
+            try {
+              document.getElementById('book-gen-panel')?.classList.add('hidden');
+              setLoading(true, 'Sélection d’un livre...', 'Recherche dans la bibliothèque CultuBook...', 35);
+              const picked = await tryPickFromCloudflare('book', selectedTheme, appState.books, appState.completedBooks);
+              if (picked && picked.contentHtml) {
+                appState.books[picked.id] = picked;
                 saveState();
                 setLoading(false);
                 refreshUIAfterBackgroundGen('livre');
-                showToast(`Livre chargé instantanément : « ${sharedBook.title} » !`, 'success');
+                showToast(`Nouveau livre prêt : « ${picked.title} » !`, 'success');
                 return;
               }
+            } catch (e) {
+              console.warn('Pioche catalogue livres ignorée :', e);
+            } finally {
+              setLoading(false);
             }
-          } catch (e) {
-            console.warn('Lecture cache KV livre ignorée :', e);
-          } finally {
-            setLoading(false);
           }
         }
 
@@ -5857,18 +5862,138 @@ Réponds UNIQUEMENT en JSON valide avec exactement ${openQs.length} éléments d
 
         const createdId = Object.keys(appState.books).find(id => !beforeIds.has(id));
         if (createdId && appState.books[createdId]) {
-          fetch(`${GEMINI_PROXY_URL}?action=cache-book`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              item: appState.books[createdId],
-              requestedQuery: requestedTitle
-            })
-          }).catch(() => {});
+          pushItemToCloudflare('book', appState.books[createdId], selectedTheme, requestedTitle);
         }
       };
 
-      // 4. Ouvre automatiquement un article partagé si l'URL contient ?share=...
+      // 3B. DÉBATS : Recherche question précise OU pioche catalogue commun, sinon Gemini + sauvegarde KV
+      const _origHandleGenerateDebateClick = handleGenerateDebateClick;
+      handleGenerateDebateClick = async function() {
+        const customInput = document.getElementById('custom-debate-input');
+        const themeSelect = document.getElementById('debate-theme-select');
+        const requestedQuestion = (customInput?.value || '').trim();
+        const selectedTheme = (themeSelect?.value || "Surprise grand débat d'actualité").trim();
+
+        if (navigator.onLine) {
+          if (requestedQuestion.length >= 4) {
+            const normReq = requestedQuestion.toLowerCase();
+            const localMatch = Object.values(appState.debates).find(d => (d.title || '').toLowerCase() === normReq);
+            if (localMatch) {
+              document.getElementById('debate-gen-panel')?.classList.add('hidden');
+              customInput.value = '';
+              openDebateDetail(localMatch.id);
+              showToast(`Ce débat est déjà dans votre bibliothèque !`, 'info');
+              return;
+            }
+            try {
+              setLoading(true, `Recherche du débat...`, 'Vérification dans la bibliothèque CultuBook...', 30);
+              const res = await fetch(`${GEMINI_PROXY_URL}?type=debate&query=${encodeURIComponent(requestedQuestion)}`);
+              if (res.ok) {
+                const data = await res.json();
+                if (data?.hit && data?.item?.title && Array.isArray(data?.item?.pros)) {
+                  appState.debates[data.item.id] = data.item;
+                  customInput.value = '';
+                  document.getElementById('debate-gen-panel')?.classList.add('hidden');
+                  saveState();
+                  setLoading(false);
+                  refreshUIAfterBackgroundGen('debats');
+                  showToast(`Nouveau débat prêt : « ${data.item.title} » !`, 'success');
+                  return;
+                }
+              }
+            } catch (e) {
+              console.warn('Cache question débat ignoré :', e);
+            } finally {
+              setLoading(false);
+            }
+          } else {
+            try {
+              document.getElementById('debate-gen-panel')?.classList.add('hidden');
+              setLoading(true, 'Sélection d’un débat...', 'Recherche dans la bibliothèque CultuBook...', 35);
+              const picked = await tryPickFromCloudflare('debate', selectedTheme, appState.debates, appState.completedDebates);
+              if (picked && Array.isArray(picked.pros)) {
+                appState.debates[picked.id] = picked;
+                saveState();
+                setLoading(false);
+                refreshUIAfterBackgroundGen('debats');
+                showToast(`Nouveau débat prêt : « ${picked.title} » !`, 'success');
+                return;
+              }
+            } catch (e) {
+              console.warn('Pioche catalogue débats ignorée :', e);
+            } finally {
+              setLoading(false);
+            }
+          }
+        }
+
+        const beforeIds = new Set(Object.keys(appState.debates));
+        await _origHandleGenerateDebateClick.apply(this, arguments);
+
+        const createdId = Object.keys(appState.debates).find(id => !beforeIds.has(id));
+        if (createdId && appState.debates[createdId]) {
+          pushItemToCloudflare('debate', appState.debates[createdId], selectedTheme, requestedQuestion);
+        }
+      };
+
+      // 3C. CULTURES : Pioche dans la rubrique choisie (ou aléatoire si "Toutes"), sinon Gemini + sauvegarde KV
+      const _origGenerateNewEpisode = generateNewEpisodeForCurrentRubrique;
+      generateNewEpisodeForCurrentRubrique = async function(forcedRubriqueId = null) {
+        const rubId = forcedRubriqueId || appState.activeRubriqueId;
+
+        if (navigator.onLine) {
+          try {
+            setLoading(true, 'Sélection d’un épisode Culture...', 'Recherche dans la bibliothèque CultuBook...', 35);
+            const picked = await tryPickFromCloudflare('capsule', rubId, appState.capsules, appState.completedCapsules);
+            if (picked && picked.contentHtml) {
+              appState.capsules[picked.id] = picked;
+              saveState();
+              setLoading(false);
+              refreshUIAfterBackgroundGen('pieces');
+              showToast(`Nouvelle pièce débloquée : « ${picked.title} » !`, 'success');
+              return;
+            }
+          } catch (e) {
+            console.warn('Pioche catalogue culture ignorée :', e);
+          } finally {
+            setLoading(false);
+          }
+        }
+
+        const beforeIds = new Set(Object.keys(appState.capsules));
+        await _origGenerateNewEpisode.apply(this, arguments);
+
+        const createdId = Object.keys(appState.capsules).find(id => !beforeIds.has(id));
+        if (createdId && appState.capsules[createdId]) {
+          pushItemToCloudflare('capsule', appState.capsules[createdId], appState.capsules[createdId].rubriqueId, '');
+        }
+      };
+
+      // Si l'utilisateur est sur "✨ Toutes" dans Cultures, on cherche dans tout le catalogue Culture avant d'appeler Gemini
+      generateRandomCapsule = async function() {
+        if (navigator.onLine) {
+          try {
+            setLoading(true, 'Sélection d’un épisode Culture...', 'Recherche dans la bibliothèque CultuBook...', 35);
+            const picked = await tryPickFromCloudflare('capsule', 'all', appState.capsules, appState.completedCapsules);
+            if (picked && picked.contentHtml) {
+              appState.capsules[picked.id] = picked;
+              saveState();
+              setLoading(false);
+              refreshUIAfterBackgroundGen('pieces');
+              showToast(`Nouvelle pièce débloquée : « ${picked.title} » !`, 'success');
+              return;
+            }
+          } catch (e) {
+            console.warn('Pioche aléatoire culture ignorée :', e);
+          } finally {
+            setLoading(false);
+          }
+        }
+        const randomRub = RUBRIQUES_META[Math.floor(Math.random() * RUBRIQUES_META.length)];
+        await generateNewEpisodeForCurrentRubrique(randomRub.id);
+      };
+
+      // 4. Ouvre automatiquement un dossier partagé si l'URL contient ?share=...
       async function checkIncomingSharedLink() {
         const params = new URLSearchParams(window.location.search);
         const shareId = params.get('share');
